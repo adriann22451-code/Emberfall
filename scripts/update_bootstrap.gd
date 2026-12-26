@@ -1,0 +1,323 @@
+extends Control
+
+
+
+
+
+
+
+
+
+const BUNDLED_LABEL: = 27
+const BUNDLED_VERSION: = "v3.6"
+const MANIFEST_URL: = "https://adriann22451-code.github.io/monster-hunt/monster-hunt-online/apk-update.json"
+const MAIN_SCENE: = "res://scenes/main.tscn"
+const CACHE_PACK: = "user://emberfall_update.pck"
+const TMP_PACK: = "user://emberfall_update_tmp.pck"
+const STATE_PATH: = "user://emberfall_update.cfg"
+
+var _status: Label
+var _bar: ProgressBar
+var _ver_label: Label
+var _http: HTTPRequest
+var _current_label: = BUNDLED_LABEL
+var _current_version: = BUNDLED_VERSION
+var _manifest_url: = MANIFEST_URL
+var _downloading: = false
+var _download_total: = 0
+var _target_version: = ""
+var _finished: = false
+
+
+func _ready() -> void :
+	_build_splash()
+	var args: = OS.get_cmdline_user_args()
+	for a in args:
+		if a.begins_with("--apk-manifest="):
+			_manifest_url = a.trim_prefix("--apk-manifest=")
+		if a.begins_with("--apk-bundled-label="):
+			_current_label = int(a.trim_prefix("--apk-bundled-label="))
+	if "--qa-apk37" in args:
+		_qa_apk37()
+		return
+	if "--shot-apk37" in args:
+		_shot_apk37()
+		return
+	var force: = "--apk-force-update" in args
+	if not OS.has_feature("android") and not force:
+		_enter_game()
+		return
+	_run_update()
+
+
+func _build_splash() -> void :
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg: = ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.027, 0.063, 0.122)
+	add_child(bg)
+	var center: = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var vbox: = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 10)
+	center.add_child(vbox)
+	if ResourceLoader.exists("res://assets/android/emberfall_logo_512.jpg"):
+		var logo: = TextureRect.new()
+		logo.texture = load("res://assets/android/emberfall_logo_512.jpg")
+		logo.custom_minimum_size = Vector2(230, 230)
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		vbox.add_child(logo)
+	var studio: = Label.new()
+	studio.text = "ZVX LABS"
+	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	studio.add_theme_font_size_override("font_size", 15)
+	studio.add_theme_color_override("font_color", Color(0.85, 0.68, 0.38))
+	vbox.add_child(studio)
+	_status = Label.new()
+	_status.text = "Memeriksa update..."
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.add_theme_font_size_override("font_size", 17)
+	_status.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
+	vbox.add_child(_status)
+	_bar = ProgressBar.new()
+	_bar.custom_minimum_size = Vector2(430, 16)
+	_bar.min_value = 0.0
+	_bar.max_value = 100.0
+	_bar.value = 0.0
+	_bar.show_percentage = false
+	var bar_bg: = StyleBoxFlat.new()
+	bar_bg.bg_color = Color(0.1, 0.14, 0.24)
+	bar_bg.corner_radius_top_left = 8
+	bar_bg.corner_radius_top_right = 8
+	bar_bg.corner_radius_bottom_left = 8
+	bar_bg.corner_radius_bottom_right = 8
+	bar_bg.border_color = Color(0.85, 0.68, 0.38)
+	bar_bg.set_border_width_all(1)
+	var bar_fill: = StyleBoxFlat.new()
+	bar_fill.bg_color = Color(0.98, 0.55, 0.16)
+	bar_fill.corner_radius_top_left = 8
+	bar_fill.corner_radius_top_right = 8
+	bar_fill.corner_radius_bottom_left = 8
+	bar_fill.corner_radius_bottom_right = 8
+	_bar.add_theme_stylebox_override("background", bar_bg)
+	_bar.add_theme_stylebox_override("fill", bar_fill)
+	vbox.add_child(_bar)
+	_ver_label = Label.new()
+	_ver_label.text = "Emberfall " + BUNDLED_VERSION
+	_ver_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ver_label.add_theme_font_size_override("font_size", 13)
+	_ver_label.add_theme_color_override("font_color", Color(0.7, 0.74, 0.84))
+	vbox.add_child(_ver_label)
+
+
+func _set_status(text: String, pct: float) -> void :
+	if _status:
+		_status.text = text
+	if _bar:
+		_bar.value = clampf(pct, 0.0, 100.0)
+
+
+func _process(_delta: float) -> void :
+	if _downloading and _http and _download_total > 0:
+		var got: = _http.get_downloaded_bytes()
+		var pct: = clampf(float(got) / float(_download_total) * 100.0, 0.0, 100.0)
+		_set_status("Mengunduh update %s... %d%%" % [_target_version, int(pct)], pct)
+
+
+func _read_state() -> Dictionary:
+	var cfg: = ConfigFile.new()
+	if cfg.load(STATE_PATH) != OK:
+		return {}
+	return {
+		"label": int(cfg.get_value("update", "label", 0)), 
+		"version": str(cfg.get_value("update", "version", "")), 
+		"sha256": str(cfg.get_value("update", "sha256", "")), 
+	}
+
+
+func _write_state(label: int, version: String, sha: String) -> void :
+	var cfg: = ConfigFile.new()
+	cfg.set_value("update", "label", label)
+	cfg.set_value("update", "version", version)
+	cfg.set_value("update", "sha256", sha)
+	cfg.save(STATE_PATH)
+
+
+func _parse_manifest(body: PackedByteArray) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if not (parsed is Dictionary):
+		return {}
+	var m: Dictionary = parsed
+	var label: = int(m.get("label", 0))
+	var url: = str(m.get("pack_url", ""))
+	var sha: = str(m.get("sha256", "")).to_lower()
+	var size: = int(m.get("size", 0))
+	if label <= 0 or size < 1000000 or sha.length() != 64:
+		return {}
+	if not (url.begins_with("https://") or url.begins_with("http://127.0.0.1")):
+		return {}
+	return {"label": label, "version": str(m.get("version", "")), 
+		"pack_url": url, "sha256": sha, "size": size}
+
+
+func _run_update() -> void :
+
+
+	var state: = _read_state()
+	var cached_label: = int(state.get("label", 0))
+	if cached_label > _current_label and FileAccess.file_exists(CACHE_PACK):
+		if ProjectSettings.load_resource_pack(CACHE_PACK, true):
+			_current_label = cached_label
+			_current_version = str(state.get("version", _current_version))
+			print("APK_UPDATE cached label=", _current_label)
+	_ver_label.text = "Emberfall " + _current_version
+	_set_status("Memeriksa update...", 8.0)
+	_http = HTTPRequest.new()
+	_http.timeout = 8.0
+	add_child(_http)
+	_http.request_completed.connect(_on_manifest_done)
+	var err: = _http.request(_manifest_url + "?ts=" + str(Time.get_unix_time_from_system()))
+	if err != OK:
+		_enter_game()
+
+
+func _on_manifest_done(result: int, code: int, _headers: PackedStringArray, 
+		body: PackedByteArray) -> void :
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		_set_status("Offline - lanjut versi terpasang", 100.0)
+		_enter_game(0.6)
+		return
+	var m: = _parse_manifest(body)
+	if m.is_empty() or int(m["label"]) <= _current_label:
+		_set_status("Sudah versi terbaru", 100.0)
+		_enter_game(0.4)
+		return
+	_target_version = str(m["version"])
+	_download_total = int(m["size"])
+	_set_status("Mengunduh update %s... 0%%" % _target_version, 0.0)
+	_http.request_completed.disconnect(_on_manifest_done)
+	_http.timeout = 300.0
+	_http.download_file = TMP_PACK
+	_http.request_completed.connect(_on_pack_done.bind(m))
+	_downloading = true
+	if _http.request(str(m["pack_url"])) != OK:
+		_downloading = false
+		_enter_game()
+
+
+func _on_pack_done(result: int, code: int, _headers: PackedStringArray, 
+		_body: PackedByteArray, m: Dictionary) -> void :
+	_downloading = false
+	var ok: = result == HTTPRequest.RESULT_SUCCESS and code == 200\
+	and FileAccess.file_exists(TMP_PACK)
+	if ok:
+		var f: = FileAccess.open(TMP_PACK, FileAccess.READ)
+		ok = f != null and f.get_length() == int(m["size"])
+		if f:
+			f.close()
+	if ok:
+		ok = FileAccess.get_sha256(TMP_PACK) == str(m["sha256"])
+	if ok:
+		if FileAccess.file_exists(CACHE_PACK):
+			DirAccess.remove_absolute(CACHE_PACK)
+		ok = DirAccess.rename_absolute(TMP_PACK, CACHE_PACK) == OK
+	if ok:
+		ok = ProjectSettings.load_resource_pack(CACHE_PACK, true)
+	if ok:
+		_write_state(int(m["label"]), str(m["version"]), str(m["sha256"]))
+		_current_label = int(m["label"])
+		_current_version = str(m["version"])
+		_ver_label.text = "Emberfall " + _current_version
+		_set_status("Update selesai - Emberfall " + _current_version, 100.0)
+		print("APK_UPDATE updated label=", _current_label)
+		_enter_game(0.8)
+	else:
+		if FileAccess.file_exists(TMP_PACK):
+			DirAccess.remove_absolute(TMP_PACK)
+		_set_status("Update gagal - lanjut versi terpasang", 100.0)
+		print("APK_UPDATE failed, keep label=", _current_label)
+		_enter_game(0.8)
+
+
+func _enter_game(delay: = 0.0) -> void :
+	if _finished:
+		return
+	_finished = true
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	get_tree().change_scene_to_file(MAIN_SCENE)
+
+
+
+
+func _qa_apk37() -> void :
+	var log: Array = []
+	var good: = _parse_manifest(JSON.stringify({
+		"label": 28, "version": "v3.7", 
+		"pack_url": "https://adriann22451-code.github.io/monster-hunt/monster-hunt-online/index_emberfall28.pck", 
+		"sha256": "a".repeat(64), "size": 24880493}).to_utf8_buffer())
+	log.append("manifest_ok=%s" % str(int(good.get("label", 0)) == 28))
+	log.append("manifest_bad_ditolak=%s" % str(_parse_manifest(
+		"{\"label\":28}".to_utf8_buffer()).is_empty()))
+	log.append("manifest_http_ditolak=%s" % str(_parse_manifest(JSON.stringify({
+		"label": 28, "pack_url": "http://contoh.com/x.pck", 
+		"sha256": "a".repeat(64), "size": 2000000}).to_utf8_buffer()).is_empty()))
+	var tmp: = "user://qa_apk37.bin"
+	var f: = FileAccess.open(tmp, FileAccess.WRITE)
+	f.store_string("emberfall")
+	f.close()
+	log.append("sha256=%s" % str(FileAccess.get_sha256(tmp) == 
+		"emberfall".sha256_text()))
+	DirAccess.remove_absolute(tmp)
+	log.append("bundled=%d/%s" % [BUNDLED_LABEL, BUNDLED_VERSION])
+	log.append("logo=%s" % str(ResourceLoader.exists(
+		"res://assets/android/emberfall_logo_512.jpg")))
+	log.append("splash=%s" % str(_status != null and _bar != null))
+	var ok: = not log.has("manifest_ok=false")\
+	and not log.has("manifest_bad_ditolak=false")\
+	and not log.has("manifest_http_ditolak=false")\
+	and not log.has("sha256=false") and not log.has("logo=false")\
+	and not log.has("splash=false")
+	print("APK37_QA ", "PASS" if ok else "FAIL", " | ", " | ".join(log))
+	get_tree().quit(0 if ok else 1)
+
+
+func _shot_apk37() -> void :
+	var dir: = "res://shots_emberfall27/frames_apk37"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var states: = [
+		["Memeriksa update...", 8.0, "cek"], 
+		["Mengunduh update v3.7... 47%", 47.0, "unduh"], 
+		["Update selesai - Emberfall v3.7", 100.0, "selesai"], 
+	]
+	_ver_label.text = "Emberfall " + BUNDLED_VERSION
+	for s in states:
+		_set_status(str(s[0]), float(s[1]))
+		if str(s[2]) == "selesai":
+			_ver_label.text = "Emberfall v3.7"
+		await get_tree().create_timer(0.35).timeout
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_emberfall27/apk-update-%s-20261226-1430-1600x720.png"
+				%str(s[2])))
+
+	_ver_label.text = "Emberfall " + BUNDLED_VERSION
+	for i in range(24):
+		var pct: = float(i) / 23.0 * 100.0
+		if i < 3:
+			_set_status("Memeriksa update...", 8.0)
+		elif i < 21:
+			_set_status("Mengunduh update v3.7... %d%%" % int(pct), pct)
+		else:
+			_ver_label.text = "Emberfall v3.7"
+			_set_status("Update selesai - Emberfall v3.7", 100.0)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path("%s/apk37-%02d.png" % [dir, i]))
+	print("SHOT_APK37 done vp=", get_viewport_rect().size)
+	get_tree().quit(0)
