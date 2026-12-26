@@ -17,8 +17,9 @@ lossy 0.7, bukan PNG asli).
   (`scripts/save_persistence.gd`) — mirror save ke localStorage +
   restore saat boot, mengatasi flush IndexedDB asinkron yang bisa
   menghilangkan progres saat reload cepat.
-- Game yang tayang tetap v3.7 dari repo `monster-hunt` sampai ekspor
-  v3.8 diputuskan.
+- v3.8: label versi dinaikkan, autoload SavePersistence ikut ter-ekspor.
+  Deploy v3.8 menggantikan v3.7 di repo `monster-hunt` (pack baru,
+  pack v3.7 tetap ada untuk rollback).
 
 ## Catatan repo
 Snapshot push lewat konektor GitHub terbatas file teks (maks 2.000 file /

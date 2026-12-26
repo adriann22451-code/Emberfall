@@ -4995,7 +4995,7 @@ const BOSS_CORE_DROP_CHANCE: = 0.08
 const JUNK_DROP_CHANCE: = 0.45
 const SAVE_PATH: = "user://monster_hunt_online.cfg"
 const GAME_NAME: = "Emberfall"
-const GAME_VERSION: = "v3.7"
+const GAME_VERSION: = "v3.8"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -32424,7 +32424,7 @@ func _qa_poise45() -> void :
 
 
 
-	var ok: = GAME_VERSION == "v3.7"
+	var ok: = GAME_VERSION == "v3.8"
 	var log45: Array = []
 	auto_mode = false
 	lv = 150;hp = _hp_max_total();mp = _mp_max_total()
