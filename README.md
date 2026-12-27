@@ -71,3 +71,23 @@ Rencana migrasi saat server ready:
    hash lokal hanya bukti kepemilikan di perangkat.
 3. Sesudah terimpor, klien beralih membaca/menulis save dari server;
    file lokal tetap jadi cache/backup offline.
+
+## Build + deploy otomatis (GitHub Actions)
+Sejak 27 Des 2026 rilis web tidak lagi upload manual. Workflow
+`.github/workflows/deploy-pages.yml` jalan tiap push ke `main`:
+runner mengunduh pack asal publik `index_emberfall28.pck` dari repo
+`monster-hunt` (verifikasi sha256), memulihkan ASET saja ke `assets/`
+(skrip/scene repo tidak ditimpa; `tools/ci/extract_assets.py` +
+`recover_audio.gd` + `decode_adpcm.py`), mengambil 3 BGM dari repo
+lama, membuat ikon dari logo, mengunduh Godot 4.8 + template web
+(di-cache), impor + ekspor headless, memecah pack/wasm <25 MB, lalu
+deploy ke Pages sebagai artifact (`upload-pages-artifact` +
+`deploy-pages`). Shell kustom ada di `web/shell.html` (placeholder
+versi/ukuran/pack diisi `tools/ci/assemble_site.py`), versi rilis di
+`version.json` (label numerik APK + versi tampilan + nama pack);
+`apk-update.json` dibuat workflow dari pack hasil build.
+Syarat sekali saja: Settings -> Pages -> Source: **GitHub Actions**.
+Rilis berikutnya cukup: naikkan `version.json`, push source teks.
+Catatan: aset biner BARU tidak ikut pipeline kecuali bisa diturunkan
+dari sumber publik / dibuat skrip; folder `docs/` lama tidak lagi
+dilayani sesudah Source diganti ke GitHub Actions.
