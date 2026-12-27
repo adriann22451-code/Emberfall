@@ -5002,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v2.4"
+const GAME_VERSION: = "v2.5"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -6062,6 +6062,7 @@ var story_cinema_dots2: Array = []
 var story_cinema_idx2: = 0
 var story_cinema_t2: = 0.0
 var story_cinema_fade2: = 0.0
+var story_cinema_snap_prev: = [true, true]
 var story_cinema_textures2: Array = []
 
 var story_narration_player3: AudioStreamPlayer
@@ -13143,6 +13144,9 @@ func _ready() -> void :
 	if "--shot-cinema1" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_shot_cinema1")
+	if "--qa-cinema-smooth" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_cinema_smooth")
 	if "--shot-story-ui" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_shot_story_ui")
@@ -29280,6 +29284,46 @@ func _force_emberfall_title2() -> void :
 			"document.title='Emberfall';")
 
 
+func _qa_cinema_smooth() -> void :
+	# Ukur posisi/skala gambar antar-frame simulasi 60 fps:
+	# harus monoton, langkah kecil merata, tanpa lonjakan.
+	_start_story_cinema2()
+	var vp: = get_viewport()
+	var snap_off: bool = not vp.snap_2d_transforms_to_pixel \
+		and not vp.snap_2d_vertices_to_pixel
+	var prev_pos: Vector2 = story_cinema_img_a2.position
+	var prev_scale: float = story_cinema_img_a2.scale.x
+	var max_step: = 0.0
+	var max_scale_step: = 0.0
+	var mono: = true
+	var frames: = 240
+	for i in range(frames):
+		_story_cinema_tick2(1.0 / 60.0)
+		var pos: Vector2 = story_cinema_img_a2.position
+		var sc: float = story_cinema_img_a2.scale.x
+		max_step = maxf(max_step, pos.distance_to(prev_pos))
+		max_scale_step = maxf(max_scale_step, absf(sc - prev_scale))
+		if sc < prev_scale - 0.000001:
+			mono = false
+		prev_pos = pos
+		prev_scale = sc
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	_nav_shot("cinema-smooth.png")
+	_finish_story_cinema2()
+	var snap_restored: bool = vp.snap_2d_transforms_to_pixel \
+		and vp.snap_2d_vertices_to_pixel
+	var ok: bool = snap_off and snap_restored and mono \
+		and max_step < 0.25 and max_scale_step < 0.001
+	print("CINEMA_SMOOTH snap_off=", snap_off,
+		" snap_restored=", snap_restored,
+		" mono=", mono,
+		" max_pos_step_px=", snappedf(max_step, 0.0001),
+		" max_scale_step=", snappedf(max_scale_step, 0.000001),
+		" frames=", frames)
+	print("CINEMA_SMOOTH ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
 func _shot_cinema1() -> void :
 	_start_story_cinema2()
 	var win: = DisplayServer.window_get_size()
@@ -29486,7 +29530,9 @@ func _build_story_cinema2() -> void :
 func _story_cinema_transform2(img: TextureRect, 
 		scene: Dictionary, progress: float) -> void :
 	var p: = clampf(progress, 0.0, 1.0)
-	var smooth: = p * p * (3.0 - 2.0 * p)
+	# Smootherstep (kuintik): turunan nol di kedua ujung,
+	# kecepatan berubah sangat halus, tanpa hentakan.
+	var smooth: = p * p * p * (p * (p * 6.0 - 15.0) + 10.0)
 	# Full Rect Keep Aspect Covered menutup SELURUH viewport
 	# (termasuk area expand di luar desain 844x390), jadi tidak
 	# ada tepi hitam di 16:9 maupun 20:9. Zoom Ken Burns dan
@@ -29589,6 +29635,14 @@ func _start_story_cinema2() -> void :
 		story_cinema_bg2.position = -story_cinema_root2.position
 		story_cinema_bg2.size = vp_size
 	story_cinema_layer2.visible = true
+	# Matikan snap piksel selama cinema: pan/zoom Ken Burns
+	# bergerak jauh di bawah 1 px/frame, snap proyek membuat
+	# gambar diam lalu melompat 1 px utuh (goyang gempa).
+	# Layar tertutup penuh cinema, dipulihkan saat selesai.
+	var vp_snap: = get_viewport()
+	story_cinema_snap_prev = [vp_snap.snap_2d_transforms_to_pixel, vp_snap.snap_2d_vertices_to_pixel]
+	vp_snap.snap_2d_transforms_to_pixel = false
+	vp_snap.snap_2d_vertices_to_pixel = false
 	story_cinema_active2 = true
 	story_cinema_fade2 = 0.0
 	auto_mode = false
@@ -29606,6 +29660,9 @@ func _finish_story_cinema2() -> void :
 	if not story_cinema_active2:
 		return
 	story_cinema_active2 = false
+	var vp_snap2: = get_viewport()
+	vp_snap2.snap_2d_transforms_to_pixel = bool(story_cinema_snap_prev[0])
+	vp_snap2.snap_2d_vertices_to_pixel = bool(story_cinema_snap_prev[1])
 	story_cinema_seen2 = true
 	if story_narration_player3:
 		story_narration_player3.stop()
