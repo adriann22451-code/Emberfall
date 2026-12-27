@@ -5002,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v2.5"
+const GAME_VERSION: = "v2.6"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -6058,11 +6058,14 @@ var story_cinema_chapter2: Label
 var story_cinema_skip2: Button
 var story_cinema_next2: Label
 var story_cinema_next_btn: Button
+var story_cinema_panel2: Panel
+var story_cinema_top_bar2: ColorRect
 var story_cinema_dots2: Array = []
 var story_cinema_idx2: = 0
 var story_cinema_t2: = 0.0
 var story_cinema_fade2: = 0.0
 var story_cinema_snap_prev: = [true, true]
+var story_cinema_zoom_tween: Tween
 var story_cinema_textures2: Array = []
 
 var story_narration_player3: AudioStreamPlayer
@@ -6430,6 +6433,7 @@ var bag_content41: Control
 var bag_bg41: TextureRect
 var bag_back41: Button
 var bag_cat_scroll41: ScrollContainer
+var bag_empty_label41: Label
 var bag_cat_box41: VBoxContainer
 var bag_grid_scroll41: ScrollContainer
 var bag_detail_panel41: PanelContainer
@@ -13141,6 +13145,12 @@ func _ready() -> void :
 	if "--shot-codex-boss-shop-ui" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_shot_codex_boss_shop_ui")
+	if "--qa-codex-tabs" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_codex_tabs")
+	if "--qa-bag-junk" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_bag_junk")
 	if "--shot-cinema1" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_shot_cinema1")
@@ -29285,41 +29295,92 @@ func _force_emberfall_title2() -> void :
 
 
 func _qa_cinema_smooth() -> void :
-	# Ukur posisi/skala gambar antar-frame simulasi 60 fps:
-	# harus monoton, langkah kecil merata, tanpa lonjakan.
+	# Bukti: tidak ada shake/acak/pan. Posisi gambar tetap,
+	# satu Tween zoom 1.00->1.06/8 dtk TRANS_SINE pivot
+	# tengah, teks/bar/tombol diam, tween lama mati saat
+	# pindah scene, snap mati selama cinema lalu pulih.
 	_start_story_cinema2()
 	var vp: = get_viewport()
 	var snap_off: bool = not vp.snap_2d_transforms_to_pixel \
 		and not vp.snap_2d_vertices_to_pixel
-	var prev_pos: Vector2 = story_cinema_img_a2.position
-	var prev_scale: float = story_cinema_img_a2.scale.x
-	var max_step: = 0.0
-	var max_scale_step: = 0.0
+	var img: = story_cinema_img_a2
+	var pos0: Vector2 = img.position
+	var pivot_ok: bool = img.pivot_offset == \
+		get_viewport_rect().size / 2.0
+	var scale0: float = img.scale.x
+	var ui0: Array = [story_cinema_title2.position,
+		story_cinema_body2.position,
+		story_cinema_skip2.position,
+		story_cinema_next_btn.position,
+		story_cinema_chapter2.position]
+	var tween1: = story_cinema_zoom_tween
+	var pos_fixed: = true
 	var mono: = true
-	var frames: = 240
-	for i in range(frames):
-		_story_cinema_tick2(1.0 / 60.0)
-		var pos: Vector2 = story_cinema_img_a2.position
-		var sc: float = story_cinema_img_a2.scale.x
-		max_step = maxf(max_step, pos.distance_to(prev_pos))
-		max_scale_step = maxf(max_scale_step, absf(sc - prev_scale))
-		if sc < prev_scale - 0.000001:
+	var prev_scale: float = img.scale.x
+	var frames: = 0
+	var t_end: = Time.get_ticks_msec() + 1200
+	while Time.get_ticks_msec() < t_end:
+		await get_tree().process_frame
+		frames += 1
+		if img.position != pos0:
+			pos_fixed = false
+		if img.scale.x < prev_scale - 0.000001:
 			mono = false
-		prev_pos = pos
-		prev_scale = sc
+		prev_scale = img.scale.x
+	var scale_mid: float = img.scale.x
+	var ui_fixed: bool = ui0 == [story_cinema_title2.position,
+		story_cinema_body2.position,
+		story_cinema_skip2.position,
+		story_cinema_next_btn.position,
+		story_cinema_chapter2.position]
+	# Pindah scene: tween lama harus mati, scale mulai 1.00.
+	_next_story_cinema2()
+	var old_dead: bool = tween1 == null or not tween1.is_valid()
+	var scale_reset: float = img.scale.x
+	# Scene 2: offset tetap 30 + base_scale 1.16, tepi
+	# atas/bawah global tetap menutup viewport.
+	var vp_size: = get_viewport_rect().size
+	var img_top: float = story_cinema_root2.position.y \
+		+ img.position.y
+	var scene2_offset_ok: bool = story_cinema_idx2 == 1 \
+		and absf(img.size.y - vp_size.y * 1.16) < 0.5 \
+		and img_top <= 0.5 \
+		and img_top + img.size.y >= vp_size.y - 0.5
+	var tween2_ok: bool = story_cinema_zoom_tween != null \
+		and story_cinema_zoom_tween.is_valid() \
+		and story_cinema_zoom_tween != tween1
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	_nav_shot("cinema-smooth.png")
 	_finish_story_cinema2()
 	var snap_restored: bool = vp.snap_2d_transforms_to_pixel \
 		and vp.snap_2d_vertices_to_pixel
-	var ok: bool = snap_off and snap_restored and mono \
-		and max_step < 0.25 and max_scale_step < 0.001
+	var compact_ok: bool = story_cinema_panel2.size.y <= 127.0 \
+		and story_cinema_top_bar2.size.y <= 43.0 \
+		and story_cinema_title2.get_theme_font_size("font_size") == 24 \
+		and story_cinema_body2.get_theme_font_size("font_size") == 17 \
+		and story_cinema_next_btn.position.y >= \
+		story_cinema_body2.position.y + story_cinema_body2.size.y
+	var ok: bool = compact_ok and snap_off and snap_restored and pivot_ok \
+		and pos_fixed and mono and ui_fixed and old_dead \
+		and tween2_ok and absf(scale0 - 1.0) < 0.001 \
+		and scale_mid > 1.0 and scale_mid < 1.06 \
+		and absf(scale_reset - 1.0) < 0.001 \
+		and scene2_offset_ok
+	print("CINEMA_COMPACT panel_h=", story_cinema_panel2.size.y,
+		" top_bar_h=", story_cinema_top_bar2.size.y,
+		" compact_ok=", compact_ok)
 	print("CINEMA_SMOOTH snap_off=", snap_off,
 		" snap_restored=", snap_restored,
-		" mono=", mono,
-		" max_pos_step_px=", snappedf(max_step, 0.0001),
-		" max_scale_step=", snappedf(max_scale_step, 0.000001),
+		" pivot_center=", pivot_ok,
+		" pos_fixed=", pos_fixed, " pos=", pos0,
+		" scale0=", snappedf(scale0, 0.0001),
+		" scale_1.2s=", snappedf(scale_mid, 0.0001),
+		" mono=", mono, " ui_fixed=", ui_fixed,
+		" old_tween_dead=", old_dead,
+		" scale_reset=", snappedf(scale_reset, 0.0001),
+		" scene2_offset_ok=", scene2_offset_ok,
+		" scene2_top=", snappedf(img_top, 0.1),
 		" frames=", frames)
 	print("CINEMA_SMOOTH ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
@@ -29340,6 +29401,14 @@ func _shot_cinema1() -> void :
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		_nav_shot("cinema%d-" % (i + 1) + suffix + ".png")
+		var body_lines: int = story_cinema_body2.get_line_count()
+		var body_need: float = body_lines * story_cinema_body2.get_line_height()
+		print("CINEMA_TEXT scene=", i + 1,
+			" lines=", body_lines, " need=", body_need,
+			" body_h=", story_cinema_body2.size.y,
+			" fits=", body_need <= story_cinema_body2.size.y + 0.5,
+			" panel_h=", story_cinema_panel2.size.y,
+			" top_bar_h=", story_cinema_top_bar2.size.y)
 		print("CINEMA scene=", i + 1, " win=", win,
 			" img_pos=", story_cinema_img_a2.position,
 			" img_size=", story_cinema_img_a2.size,
@@ -29357,33 +29426,28 @@ func _story_cinema_scenes2() -> Array:
 		{"img": "res://assets/story/cinema_01.jpg", 
 			"audio": "res://assets/story/audio/narration_01.mp3", 
 			"title": "THE STOLEN CRYSTAL", 
-			"body": "High above the world, Nyxara, the Void Hydra, stole the Sky Ember Crystal from Eryndal.", 
-			"from_y": -4.0, "to_y": -14.0, "pan_x": -8.0}, 
+			"body": "High above the world, Nyxara, the Void Hydra, stole the Sky Ember Crystal from Eryndal."}, 
 		{"img": "res://assets/story/cinema_02.jpg", 
+			"offset_y": 30.0, "base_scale": 1.16, 
 			"audio": "res://assets/story/audio/narration_02.mp3", 
 			"title": "THE GUARDIAN'S CHASE", 
-			"body": "Seraphon, guardian of the crystal, gave chase. In their battle, the crystal fell from the sky.", 
-			"from_y": -10.0, "to_y": -18.0, "pan_x": 10.0, "shift_y": 22.0}, 
+			"body": "Seraphon, guardian of the crystal, gave chase. In their battle, the crystal fell from the sky."}, 
 		{"img": "res://assets/story/cinema_03.jpg", 
 			"audio": "res://assets/story/audio/narration_03.mp3", 
 			"title": "TWENTY WOUNDED LANDS", 
-			"body": "It shattered across twenty lands. Its shards awakened the Elites and made the monsters fierce.", 
-			"from_y": -10.0, "to_y": -20.0, "pan_x": -8.0}, 
+			"body": "It shattered across twenty lands. Its shards awakened the Elites and made the monsters fierce."}, 
 		{"img": "res://assets/story/cinema_04.jpg", 
 			"audio": "res://assets/story/audio/narration_04.mp3", 
 			"title": "THE HUNTERS GATHER", 
-			"body": "Hunters gathered beneath Emberfall's griffin statue, joined the guild, and took their first quests.", 
-			"from_y": -4.0, "to_y": -12.0, "pan_x": 8.0}, 
+			"body": "Hunters gathered beneath Emberfall's griffin statue, joined the guild, and took their first quests."}, 
 		{"img": "res://assets/story/cinema_05.jpg", 
 			"audio": "res://assets/story/audio/narration_05.mp3", 
 			"title": "THE LONG HUNT", 
-			"body": "From Verdant Forest to the highest sanctum, every hunt would reveal another piece of the truth.", 
-			"from_y": -2.0, "to_y": -10.0, "pan_x": -10.0}, 
+			"body": "From Verdant Forest to the highest sanctum, every hunt would reveal another piece of the truth."}, 
 		{"img": "res://assets/story/cinema_06.jpg", 
 			"audio": "res://assets/story/audio/narration_06.mp3", 
 			"title": "THE FINAL CHOICE", 
-			"body": "Seraphon was never the villain. Return the crystal to the sky... or claim its power for yourself.", 
-			"from_y": -2.0, "to_y": -10.0, "pan_x": 8.0}, 
+			"body": "Seraphon was never the villain. Return the crystal to the sky... or claim its power for yourself."}, 
 	]
 
 func _story_cinema_image2(parent: Node) -> TextureRect:
@@ -29435,16 +29499,18 @@ func _build_story_cinema2() -> void :
 	embers.color = Color(1.0, 0.62, 0.22, 0.72)
 	story_cinema_root2.add_child(embers)
 	var top_bar: = ColorRect.new()
-	top_bar.size = Vector2(844, 54)
+	# Bar atas lebih tipis: 54 -> 42.
+	top_bar.size = Vector2(844, 42)
+	story_cinema_top_bar2 = top_bar
 	top_bar.color = Color(0.0, 0.01, 0.04, 0.48)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	story_cinema_root2.add_child(top_bar)
 	story_cinema_chapter2 = _label("EMBERFALL", 
-		Vector2(24, 15), 15, Color(1, 0.86, 0.58), 
+		Vector2(24, 9), 15, Color(1, 0.86, 0.58), 
 		story_cinema_root2)
 	story_cinema_chapter2.size = Vector2(360, 24)
-	story_cinema_skip2 = _btn("SKIP >>", Vector2(716, 10),
-		Vector2(112, 38), Color(0.06, 0.12, 0.24, 0.94),
+	story_cinema_skip2 = _btn("SKIP >>", Vector2(716, 4),
+		Vector2(112, 34), Color(0.06, 0.12, 0.24, 0.94),
 		story_cinema_root2)
 	story_cinema_skip2.add_theme_font_size_override(
 		"font_size", 15)
@@ -29461,36 +29527,41 @@ func _build_story_cinema2() -> void :
 	story_cinema_skip2.pressed.connect(
 		func() -> void : _finish_story_cinema2())
 	var panel: = Panel.new()
-	panel.position = Vector2(54, 216)
-	panel.size = Vector2(736, 158)
+	# Kotak teks ~20% lebih pendek: 158 -> 126, bawah
+	# tetap y374, padding atas/bawah dikurangi, font tetap.
+	panel.position = Vector2(54, 248)
+	panel.size = Vector2(736, 126)
+	story_cinema_panel2 = panel
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Kotak teks segaya kartu MenuScreen/INVENTORY.
 	panel.add_theme_stylebox_override("panel", MenuScreen.style(
 		Color(0.04, 0.08, 0.17, 0.92),
 		Color(0.96, 0.78, 0.42, 0.95), 2, 14))
 	story_cinema_root2.add_child(panel)
-	story_cinema_title2 = _label("", Vector2(82, 226), 24, 
+	story_cinema_title2 = _label("", Vector2(82, 251), 24, 
 		Color(1, 0.86, 0.52), story_cinema_root2)
-	story_cinema_title2.size = Vector2(680, 30)
+	story_cinema_title2.size = Vector2(680, 28)
 	story_cinema_title2.horizontal_alignment = \
 	HORIZONTAL_ALIGNMENT_CENTER
 	story_cinema_title2.mouse_filter = \
 	Control.MOUSE_FILTER_IGNORE
-	story_cinema_body2 = _label("", Vector2(104, 260), 17, 
+	story_cinema_body2 = _label("", Vector2(104, 279), 17, 
 		Color(0.97, 0.98, 1), story_cinema_root2)
-	story_cinema_body2.size = Vector2(636, 54)
+	story_cinema_body2.size = Vector2(636, 50)
 	story_cinema_body2.horizontal_alignment = \
 	HORIZONTAL_ALIGNMENT_CENTER
 	story_cinema_body2.vertical_alignment = \
 	VERTICAL_ALIGNMENT_TOP
 	story_cinema_body2.autowrap_mode = \
 	TextServer.AUTOWRAP_WORD_SMART
+	story_cinema_body2.text_overrun_behavior = \
+	TextServer.OVERRUN_NO_TRIMMING
 	story_cinema_body2.mouse_filter = \
 	Control.MOUSE_FILTER_IGNORE
 	story_cinema_dots2.clear()
 	for i in range(6):
 		var dot: = Panel.new()
-		dot.position = Vector2(352 + i * 24, 338)
+		dot.position = Vector2(352 + i * 24, 343)
 		dot.size = Vector2(12, 12)
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var dsb: = StyleBoxFlat.new()
@@ -29500,7 +29571,7 @@ func _build_story_cinema2() -> void :
 		story_cinema_root2.add_child(dot)
 		story_cinema_dots2.append(dot)
 	story_cinema_next2 = _label("Tap to continue", 
-		Vector2(654, 338), 13, Color(1, 0.92, 0.76), 
+		Vector2(654, 340), 13, Color(1, 0.92, 0.76), 
 		story_cinema_root2)
 	story_cinema_next2.size = Vector2(166, 20)
 	story_cinema_next2.horizontal_alignment = \
@@ -29508,10 +29579,10 @@ func _build_story_cinema2() -> void :
 	story_cinema_next2.mouse_filter = \
 	Control.MOUSE_FILTER_IGNORE
 	story_cinema_next2.visible = false
-	# Tombol Next di BAWAH paragraf (body berakhir y314), bukan
+	# Tombol Next di BAWAH paragraf (body berakhir y329), bukan
 	# sejajar dengannya. Ketuk layar tetap jalan.
-	story_cinema_next_btn = _btn("NEXT >>", Vector2(640, 324),
-		Vector2(132, 38), Color(0.08, 0.3, 0.18, 0.97),
+	story_cinema_next_btn = _btn("NEXT >>", Vector2(640, 332),
+		Vector2(132, 34), Color(0.08, 0.3, 0.18, 0.97),
 		story_cinema_root2)
 	story_cinema_next_btn.add_theme_font_size_override("font_size", 15)
 	for st3 in ["normal", "hover", "pressed"]:
@@ -29527,38 +29598,51 @@ func _build_story_cinema2() -> void :
 	story_cinema_next_btn.pressed.connect(
 		func() -> void : _next_story_cinema2())
 
-func _story_cinema_transform2(img: TextureRect, 
-		scene: Dictionary, progress: float) -> void :
-	var p: = clampf(progress, 0.0, 1.0)
-	# Smootherstep (kuintik): turunan nol di kedua ujung,
-	# kecepatan berubah sangat halus, tanpa hentakan.
-	var smooth: = p * p * p * (p * (p * 6.0 - 15.0) + 10.0)
-	# Full Rect Keep Aspect Covered menutup SELURUH viewport
-	# (termasuk area expand di luar desain 844x390), jadi tidak
-	# ada tepi hitam di 16:9 maupun 20:9. Zoom Ken Burns dan
-	# geser pan hanya bergerak di dalam margin overflow skala,
-	# sehingga tepi gambar tidak pernah masuk ke layar.
+func _story_cinema_layout2(img: TextureRect,
+		idx: int = -1) -> void :
+	# Posisi dasar TETAP: Full Rect Keep Aspect Covered
+	# menutup seluruh viewport, pivot tepat di tengah
+	# gambar. Scene 2 punya offset_y tetap (bukan tween)
+	# supaya wajah Seraphon di bawah bar atas, dengan
+	# base_scale sedikit lebih besar supaya tepi atas
+	# tetap tertutup (tanpa tepi hitam 16:9/20:9):
+	# offset 30, base 1.16 -> tepi atas global -1,2 di
+	# H=390 dan -8 di H=475. Zoom tween tetap
+	# 1.00->1.06 di atas ukuran dasar ini.
 	var vp: = get_viewport_rect().size
-	var drift_y: = (float(scene.to_y) - float(scene.from_y)) \
-		* 0.25 * (smooth - 0.5)
-	var offset: = Vector2(
-		float(scene.pan_x) * (smooth - 0.5), 
-		float(scene.get("shift_y", 0.0)) + drift_y)
-	var zoom: = lerpf(1.03, 1.07, smooth)
-	# Skala minimum supaya offset (mis. shift_y scene 2 yang
-	# menurunkan gambar agar wajah Seraphon bebas bar atas)
-	# tetap di dalam margin: |offset| <= vp * (zoom - 1) / 2.
-	var need: = 1.0 + 2.0 * maxf(
-		absf(offset.x) / maxf(vp.x, 1.0), 
-		absf(offset.y) / maxf(vp.y, 1.0)) + 0.01
-	zoom = maxf(zoom, need)
-	img.size = vp
-	img.pivot_offset = vp / 2.0
-	img.scale = Vector2(zoom, zoom)
+	var scene_idx: = story_cinema_idx2 if idx < 0 else idx
+	var scenes: = _story_cinema_scenes2()
+	var scene: Dictionary = scenes[clampi(scene_idx,
+		0, scenes.size() - 1)]
+	var base_scale: float = float(scene.get("base_scale", 1.0))
+	var offset_y: float = float(scene.get("offset_y", 0.0))
+	img.size = vp * base_scale
+	img.pivot_offset = img.size / 2.0
 	var root_pos: = Vector2.ZERO
 	if story_cinema_root2:
 		root_pos = story_cinema_root2.position
-	img.position = -root_pos + offset
+	img.position = -root_pos + (vp - img.size) / 2.0 \
+		+ Vector2(0.0, offset_y)
+
+func _story_cinema_kill_zoom2() -> void :
+	if story_cinema_zoom_tween and story_cinema_zoom_tween.is_valid():
+		story_cinema_zoom_tween.kill()
+	story_cinema_zoom_tween = null
+
+func _story_cinema_start_zoom2() -> void :
+	# Satu-satunya gerakan gambar: zoom halus scale
+	# 1.00 -> 1.06 selama 8 detik, TRANS_SINE, pivot
+	# tengah, tanpa geser posisi, tanpa loop. Tween lama
+	# dihentikan dulu supaya tidak menumpuk antar-scene.
+	_story_cinema_kill_zoom2()
+	_story_cinema_layout2(story_cinema_img_a2)
+	story_cinema_img_a2.scale = Vector2.ONE
+	story_cinema_zoom_tween = create_tween()
+	story_cinema_zoom_tween.tween_property(
+		story_cinema_img_a2, "scale",
+		Vector2(1.06, 1.06), 8.0)\
+		.set_trans(Tween.TRANS_SINE)\
+		.set_ease(Tween.EASE_IN_OUT)
 
 func _set_story_cinema_scene2(idx: int) -> void :
 	var scenes: = _story_cinema_scenes2()
@@ -29569,7 +29653,9 @@ func _set_story_cinema_scene2(idx: int) -> void :
 	story_cinema_textures2[story_cinema_idx2]
 	story_cinema_img_a2.modulate.a = 1.0
 	story_cinema_img_b2.modulate.a = 0.0
-	_story_cinema_transform2(story_cinema_img_a2, scene, 0.0)
+	_story_cinema_layout2(story_cinema_img_b2)
+	story_cinema_img_b2.scale = Vector2.ONE
+	_story_cinema_start_zoom2()
 	story_cinema_chapter2.text = \
 	"EMBERFALL  -  CHAPTER %d OF 6" % (story_cinema_idx2 + 1)
 	story_cinema_title2.text = str(scene.title)
@@ -29660,6 +29746,7 @@ func _finish_story_cinema2() -> void :
 	if not story_cinema_active2:
 		return
 	story_cinema_active2 = false
+	_story_cinema_kill_zoom2()
 	var vp_snap2: = get_viewport()
 	vp_snap2.snap_2d_transforms_to_pixel = bool(story_cinema_snap_prev[0])
 	vp_snap2.snap_2d_vertices_to_pixel = bool(story_cinema_snap_prev[1])
@@ -29697,18 +29784,15 @@ func _story_cinema_tick2(delta: float) -> void :
 	var duration: = story_cinema_duration3
 	story_cinema_t2 += delta
 	story_cinema_fade2 = minf(1.0, story_cinema_fade2 + delta / 0.45)
-	var scene: Dictionary = scenes[story_cinema_idx2]
-	var progress: = clampf(story_cinema_t2 / duration, 0.0, 1.0)
-	_story_cinema_transform2(story_cinema_img_a2, scene, progress)
 	story_cinema_img_a2.modulate.a = story_cinema_fade2
 
 	if story_cinema_idx2 < scenes.size() - 1\
 	and story_cinema_t2 > duration - 0.55:
-		var next_scene: Dictionary = scenes[story_cinema_idx2 + 1]
 		story_cinema_img_b2.texture = \
 		story_cinema_textures2[story_cinema_idx2 + 1]
-		_story_cinema_transform2(story_cinema_img_b2, 
-			next_scene, 0.0)
+		_story_cinema_layout2(story_cinema_img_b2,
+			story_cinema_idx2 + 1)
+		story_cinema_img_b2.scale = Vector2.ONE
 		story_cinema_img_b2.modulate.a = clampf(
 			(story_cinema_t2 - (duration - 0.55)) / 0.55, 
 			0.0, 1.0)
@@ -59099,7 +59183,7 @@ func _refresh_ui() -> void :
 func _tap_panel_open() -> bool:
 	for p in [bag_panel, map_panel, region_panel, shop_panel, 
 			bot_panel, equip_panel, more_panel, class_panel, 
-			skill_panel, market_panel, settings_panel, pet_panel, codex_panel, reward_panel171, social_panel171, feature_panel171]:
+			skill_panel, market_panel, settings_panel, pet_panel, codex_panel, reward_panel171, social_panel171, feature_panel171, market_screen, forge_screen, reward_screen]:
 		if p and p.visible:
 			return true
 	if not dialog_npc.is_empty():
@@ -63859,6 +63943,18 @@ func _fmt110(n: int) -> String:
 		out = "." + s.right(3) + out
 		s = s.left(s.length() - 3)
 	return s + out
+
+# Harga disingkat: 100000 -> 100K, 1200000 -> 1.2M.
+func _fmt_short(n: int) -> String:
+	var a: = absi(n)
+	if a < 1000:
+		return str(n)
+	var div: = 1000000.0 if a >= 1000000 else 1000.0
+	var suf: = "M" if a >= 1000000 else "K"
+	var v: = float(n) / div
+	if is_equal_approx(v, roundf(v)):
+		return "%d%s" % [int(roundf(v)), suf]
+	return ("%.1f%s" % [v, suf]).replace(".0" + suf, suf)
 
 func _damage_number(pos: Vector2, dmg: int, kind: String, crit: bool, color: Color) -> void :
 
@@ -73943,41 +74039,398 @@ func _codex_fill_list() -> void :
 			"Tap entri untuk rincian. Geser untuk lihat semua %s.",
 			"Tap an entry for details. Drag to see all %s.") \
 			% _codex_cat_name(codex_cat) if shown > 0 else _tr(
-			"Tidak ada hasil untuk pencarian itu.",
-			"No results for that search.")
+			"Belum ada entri.", "No entries yet.")
 	if codex_scroll:
 		codex_scroll.scroll_vertical = 0
 
 func _codex_cell_screen(e: Dictionary, flow: HFlowContainer) -> Button:
 	var rar: int = clampi(int(e.get("rarity", 0)), 0, 3)
-	var b: = _sc_btn(flow, "", Vector2.ZERO, Vector2(190, 176),
+	var b: = _sc_btn(flow, "", Vector2.ZERO, Vector2(190, 192),
 		Color(0.05, 0.1, 0.2, 0.88), RARITY_COLOR[rar], 20)
+	b.clip_contents = true
+	# VBox: ikon, nama (area tetap 2 baris), keterangan (2 baris).
+	# Tinggi ref: padding 6+6, ikon 56, nama 60, keterangan 52,
+	# separation 4+4 = 188 di dalam kartu 192, tidak saling menimpa.
+	var vb: = VBoxContainer.new()
+	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vb.offset_left = 8.0 * CLASS31_S
+	vb.offset_top = 6.0 * CLASS31_S
+	vb.offset_right = -8.0 * CLASS31_S
+	vb.offset_bottom = -6.0 * CLASS31_S
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_theme_constant_override("separation",
+		int(round(4.0 * CLASS31_S)))
+	b.add_child(vb)
 	var icon: = TextureRect.new()
 	icon.texture = _codex_tex(str(e.tex))
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.position = Vector2(45, 8) * CLASS31_S
-	icon.custom_minimum_size = Vector2.ZERO
-	b.add_child(icon)
-	icon.size = Vector2(100, 84) * CLASS31_S
-	icon.set_deferred("size", Vector2(100, 84) * CLASS31_S)
+	icon.custom_minimum_size = Vector2(88, 56) * CLASS31_S
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	vb.add_child(icon)
 	if e.has("card_key") and not bool(
 			card_album21.get(str(e.card_key), false)):
 		icon.modulate = Color(0.45, 0.45, 0.55, 0.75)
-	var nm: = _sc_label(b, str(e.name), Vector2(8, 96),
-		Vector2(174, 48), 19, Color(1, 0.96, 0.88),
+	# Holder tetap ter-clip: label panjang tidak bisa memaksa VBox
+	# membesar/menimpa; area nama selalu tepat 2 baris.
+	var nm_hold: = Control.new()
+	nm_hold.custom_minimum_size = Vector2(174, 60) * CLASS31_S
+	nm_hold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm_hold.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	nm_hold.clip_contents = true
+	nm_hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(nm_hold)
+	var nm: = _sc_label(nm_hold, str(e.name), Vector2.ZERO,
+		Vector2(174, 60), 19, Color(1, 0.96, 0.88),
 		HORIZONTAL_ALIGNMENT_CENTER, true)
-	nm.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_sc_label(b, str(e.sub), Vector2(8, 146), Vector2(174, 26), 16,
-		Color(0.78, 0.86, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	nm.set_anchors_preset(Control.PRESET_FULL_RECT)
+	nm.max_lines_visible = 2
+	nm.clip_text = false
+	nm.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var sub_hold: = Control.new()
+	sub_hold.custom_minimum_size = Vector2(174, 52) * CLASS31_S
+	sub_hold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sub_hold.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	sub_hold.clip_contents = true
+	sub_hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(sub_hold)
+	var sub: = _sc_label(sub_hold, str(e.sub), Vector2.ZERO,
+		Vector2(174, 52), 16, Color(0.78, 0.86, 1.0),
+		HORIZONTAL_ALIGNMENT_CENTER, true)
+	sub.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sub.max_lines_visible = 2
+	sub.clip_text = false
+	sub.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	sub.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	var detail_text: = "%s - %s\n%s" % [str(e.name), str(e.sub),
 		str(e.get("detail", ""))]
 	b.pressed.connect(func() -> void :
 		if codex_detail and is_instance_valid(codex_detail):
 			codex_detail.text = detail_text)
 	return b
+
+func _qa_codex_tabs() -> void :
+	await get_tree().create_timer(1.2).timeout
+	auto_mode = false
+	zone = "town";in_town = true
+	_apply_zone();_snap_camera();_layout_hud24()
+	_nav_reset_ui()
+	codex_cat = "monster";codex_query = ""
+	_toggle_codex_panel(true)
+	await get_tree().create_timer(0.6).timeout
+	var ok: = true
+	for cat in CODEX_CATS:
+		var btn: Button = null
+		for c in reward_dyn.get_children():
+			if c is Button and (c as Button).text == _codex_cat_name(cat):
+				btn = c
+		if btn == null:
+			print("CODEX_TAB ", cat, " NO_BUTTON")
+			ok = false
+			continue
+		await _tap_btn25(btn)
+		await get_tree().create_timer(0.35).timeout
+		var cells: = 0
+		for g in codex_list.get_children():
+			if g is HFlowContainer:
+				cells += g.get_child_count()
+		var entries: = _codex_entries(cat).size()
+		var tex_null: = 0
+		for e in _codex_entries(cat):
+			if _codex_tex(str(e.tex)) == null:
+				tex_null += 1
+		# Kartu VBox: ikon/nama/keterangan berurutan, tidak menimpa,
+		# semua di dalam kartu; nama area tetap 2 baris (44 ref).
+		var overlap: = 0
+		var name_h: = -1.0
+		for g2 in codex_list.get_children():
+			if not g2 is HFlowContainer:
+				continue
+			for cell in g2.get_children():
+				var vb: = cell.get_child(0) as VBoxContainer
+				if vb == null or vb.get_child_count() != 3:
+					overlap += 1
+					continue
+				var r_icon: = (vb.get_child(0) as Control) \
+					.get_global_rect()
+				var r_name: = (vb.get_child(1) as Control) \
+					.get_global_rect()
+				var r_sub: = (vb.get_child(2) as Control) \
+					.get_global_rect()
+				var r_cell: = (cell as Control).get_global_rect()
+				if name_h < 0.0:
+					name_h = r_name.size.y
+				if r_icon.end.y > r_name.position.y + 0.5 \
+						or r_name.end.y > r_sub.position.y + 0.5 \
+						or r_sub.end.y > r_cell.end.y + 0.5 \
+						or r_icon.position.y < r_cell.position.y - 0.5 \
+						or absf(r_name.size.y - name_h) > 0.5:
+					overlap += 1
+		var pet_fmt: = true
+		if cat == "pet":
+			var subs: Array = []
+			for e2 in _codex_entries("pet"):
+				subs.append(str(e2.sub))
+				pet_fmt = pet_fmt and str(e2.sub).contains("\n")
+			pet_fmt = pet_fmt and subs[0] == "ATK 10\n100K silver" \
+				and subs[subs.size() - 1] == "ATK 70\n1.2M silver"
+			print("CODEX_PET_SUBS ", subs)
+		print("CODEX_TAB ", cat, " cat_now=", codex_cat,
+			" entries=", entries, " cells=", cells,
+			" count=", codex_count.text, " tex_null=", tex_null,
+			" scroll=", codex_scroll.scroll_vertical,
+			" overlap=", overlap, " name_h=", name_h,
+			" detail=", codex_detail.text.left(60))
+		ok = ok and codex_cat == cat and cells == entries \
+			and codex_scroll.scroll_vertical == 0 \
+			and overlap == 0 and pet_fmt
+		await RenderingServer.frame_post_draw
+		_nav_shot("codex-tab-" + cat + ".png")
+	# Kosong (pencarian tanpa hasil) -> No entries yet.
+	codex_query = "zzzqqq"
+	_codex_fill_list()
+	print("CODEX_EMPTY count=", codex_count.text,
+		" detail=", codex_detail.text)
+	ok = ok and (codex_detail.text.contains("entries yet") \
+		or codex_detail.text.contains("Belum ada entri"))
+	codex_query = ""
+	print("CODEX_TABS ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+
+func _bag_selection_cleared_ok(old_name: String) -> bool :
+	# Sesudah ganti tab: pilihan kosong, panel "Select an item",
+	# Equip/Socket/Lock/Sell nonaktif, nama item lama tidak ada
+	# di panel kanan, popup tertutup, mode tandai keluar.
+	return bag_selected == -99 and bag_selected_stack == "" \
+		and bag_detail_name.text == "Select an item" \
+		and (old_name == "" or old_name == "Select an item" \
+			or not bag_detail_label.text.contains(old_name)) \
+		and bag_equip_btn.disabled and bag_card_btn.disabled \
+		and bag_lock_btn.disabled and bag_sell_btn.disabled \
+		and not bag_mark_mode and not _item_popup_open()
+
+func _qa_bag_junk() -> void :
+	await get_tree().create_timer(1.2).timeout
+	auto_mode = false
+	zone = "town";in_town = true
+	_apply_zone();_snap_camera();_layout_hud24()
+	_nav_reset_ui()
+	_bag41_stage()
+	item_stacks["junk_wolf@0"] = 3
+	item_stacks["junk_desert_viper@1"] = 4
+	item_stacks["ember_ore"] = 2
+	item_stacks["mat_rat@0"] = 6
+	_toggle_bag(true)
+	await get_tree().create_timer(0.6).timeout
+	var ok: = true
+	var keys: = ["all", "weapon", "armor", "shoes", "hat",
+		"accessory", "card", "material", "junk", "potion"]
+	var scroll_r: = _screen_rect25(bag_cat_scroll41)
+	print("BAG_JUNK panel_open=", _tap_panel_open(),
+		" scroll_rect=", scroll_r,
+		" scroll_max=", bag_cat_scroll41.get_v_scroll_bar().max_value,
+		" joy_zone_junk=", _joy_zone24(
+			_screen_rect25(bag_cat_btns[8]).get_center()))
+	var drag_from: = _screen_rect25(bag_cat_btns[8]).get_center()
+	var tp_drag: = InputEventScreenTouch.new()
+	tp_drag.index = 7
+	tp_drag.position = _win_pos25(drag_from)
+	tp_drag.pressed = true
+	Input.parse_input_event(tp_drag)
+	for step in range(1, 6):
+		var ev_drag: = InputEventScreenDrag.new()
+		ev_drag.index = 7
+		ev_drag.position = _win_pos25(drag_from
+			+ Vector2(0, -18.0 * step))
+		ev_drag.relative = Vector2(0, -18)
+		Input.parse_input_event(ev_drag)
+		await get_tree().process_frame
+	var tr_drag: = InputEventScreenTouch.new()
+	tr_drag.index = 7
+	tr_drag.position = _win_pos25(drag_from + Vector2(0, -90))
+	tr_drag.pressed = false
+	Input.parse_input_event(tr_drag)
+	await get_tree().create_timer(0.3).timeout
+	print("BAG_CAT_DRAG cat=", bag_cat, " joy_active=", joy_active,
+		" scroll=", bag_cat_scroll41.scroll_vertical)
+	ok = ok and not joy_active
+	# Pilihan dikosongkan saat ganti tab (ketuk sungguhan):
+	# gear di All + popup terbuka -> Weapon.
+	await _tap_btn25(bag_cat_btns[0])
+	await get_tree().create_timer(0.3).timeout
+	await _tap_btn25(bag_grid.get_child(0))
+	await get_tree().create_timer(0.3).timeout
+	var old_gear_name: = bag_detail_name.text
+	_open_item_popup()
+	print("BAG_SELECT before cat=", bag_cat, " name=",
+		old_gear_name, " selected=", bag_selected,
+		" popup=", _item_popup_open())
+	ok = ok and (bag_selected >= 0 \
+		or bag_selected_stack != "") and old_gear_name != "" \
+		and old_gear_name != "Select an item" \
+		and _item_popup_open()
+	await RenderingServer.frame_post_draw
+	_nav_shot("bag-select-before-tab.png")
+	await _tap_btn25(bag_cat_btns[1])
+	await get_tree().create_timer(0.3).timeout
+	print("BAG_SELECT after weapon name=", bag_detail_name.text,
+		" selected=", bag_selected, " stack=", bag_selected_stack,
+		" equip_dis=", bag_equip_btn.disabled,
+		" socket_dis=", bag_card_btn.disabled,
+		" lock_dis=", bag_lock_btn.disabled,
+		" sell_dis=", bag_sell_btn.disabled,
+		" popup=", _item_popup_open())
+	ok = ok and bag_cat == "weapon" \
+		and _bag_selection_cleared_ok(old_gear_name)
+	await RenderingServer.frame_post_draw
+	_nav_shot("bag-select-after-tab-weapon.png")
+	# Stack junk di Junk -> Material.
+	await _tap_btn25(bag_cat_btns[8])
+	await get_tree().create_timer(0.3).timeout
+	await _tap_btn25(bag_grid.get_child(0))
+	await get_tree().create_timer(0.3).timeout
+	var old_stack_name: = bag_detail_name.text
+	print("BAG_SELECT junk name=", old_stack_name,
+		" stack=", bag_selected_stack)
+	ok = ok and bag_selected_stack != "" \
+		and old_stack_name != "Select an item"
+	await RenderingServer.frame_post_draw
+	_nav_shot("bag-select-junk-item.png")
+	await _tap_btn25(bag_cat_btns[7])
+	await get_tree().create_timer(0.3).timeout
+	print("BAG_SELECT after material name=", bag_detail_name.text,
+		" stack=", bag_selected_stack)
+	ok = ok and bag_cat == "material" \
+		and _bag_selection_cleared_ok(old_stack_name)
+	await RenderingServer.frame_post_draw
+	_nav_shot("bag-select-after-tab-material.png")
+	# Mode tandai + tanda aktif -> Supply: mode keluar, tanda
+	# tetap tersimpan, tombol aksi nonaktif.
+	bag_mark_mode = true
+	sell_mark_stacks["junk_rat@0"] = 1
+	bag_selected_stack = "junk_rat@0"
+	bag_selected = -99
+	_refresh_bag()
+	await _tap_btn25(bag_cat_btns[9])
+	await get_tree().create_timer(0.3).timeout
+	print("BAG_SELECT after supply mark_mode=", bag_mark_mode,
+		" marks=", sell_mark_stacks.keys(),
+		" name=", bag_detail_name.text)
+	ok = ok and bag_cat == "potion" \
+		and _bag_selection_cleared_ok("") \
+		and sell_mark_stacks.has("junk_rat@0")
+	sell_mark_stacks.clear()
+	_refresh_bag()
+	for i in range(keys.size()):
+		var btn: Button = bag_cat_btns[i]
+		var r: = _screen_rect25(btn)
+		var visible_in_list: bool = scroll_r.grow(1.0).encloses(r)
+		# Tanam pilihan basi dari tab lain sebelum ketuk:
+		# gear / stack / gear terpasang bergantian.
+		if i % 3 == 0:
+			bag_selected = 0
+			bag_selected_stack = ""
+		elif i % 3 == 1:
+			bag_selected = -99
+			bag_selected_stack = "junk_rat@0"
+		else:
+			bag_selected = -1
+			bag_selected_stack = ""
+		_refresh_bag()
+		var stale_name: = bag_detail_name.text
+		await _tap_btn25(btn)
+		await get_tree().create_timer(0.3).timeout
+		var entries: = _bag_entries()
+		var pure: = true
+		for e in entries:
+			if keys[i] in ["weapon", "armor", "shoes", "hat",
+					"accessory"]:
+				pure = pure and e.kind == "gear" and str(
+					_gear_def(inventory[e.idx]).slot) == keys[i]
+			elif keys[i] == "material":
+				pure = pure and e.kind == "stack" and str(
+					_stack_def(str(e.key)).get("cat", "")) == "material"
+			elif keys[i] == "junk":
+				pure = pure and e.kind == "stack" and str(
+					_stack_def(str(e.key)).get("cat", "")) == "junk"
+			elif keys[i] == "card":
+				pure = pure and e.kind == "stack" and str(
+					_stack_def(str(e.key)).get("cat", "")) == "card"
+			elif keys[i] == "potion":
+				pure = pure and e.kind == "stack" and str(
+					_stack_def(str(e.key)).get("cat", "")) in [
+					"potion", "supply"]
+		var count_label: = int((btn.get_meta("cat_count41")
+			as Label).text)
+		print("BAG_TAB ", keys[i], " cat_now=", bag_cat,
+			" entries=", entries.size(), " count=", count_label,
+			" pure=", pure, " visible=", visible_in_list,
+			" rect=", r, " joy_active=", joy_active,
+			" stale=", stale_name,
+			" detail=", bag_detail_name.text,
+			" cleared=", _bag_selection_cleared_ok(stale_name))
+		ok = ok and bag_cat == keys[i] and pure \
+			and visible_in_list and not joy_active \
+			and count_label == entries.size() \
+			and _bag_selection_cleared_ok(stale_name)
+		await RenderingServer.frame_post_draw
+		_nav_shot("bag-tab-" + keys[i] + ".png")
+	# JUNK+LOW: tandai junk + material rarity<=1 (bukan boss core).
+	var expected_mark: Array = []
+	for key in item_stacks:
+		var c: = str(_stack_def(str(key)).get("cat", ""))
+		if not _stack_locked(str(key)) and (c == "junk" or (
+				c == "material" and _stack_rarity(str(key)) <= 1
+				and _stack_base(str(key)) != "mat_boss_core")):
+			expected_mark.append(str(key))
+	await _tap_btn25(bag_junk_btn)
+	await get_tree().create_timer(0.3).timeout
+	var marked: Array = []
+	for k in sell_mark_stacks:
+		marked.append(str(k))
+	expected_mark.sort();marked.sort()
+	print("BAG_JUNKLOW expected=", expected_mark, " marked=", marked)
+	ok = ok and marked == expected_mark
+	sell_mark_stacks.clear();bag_mark_mode = false
+	_refresh_bag()
+	# Auto sell: hanya junk hilang, material tetap (fixture QA).
+	var silver0: = silver
+	var sold: = _auto_sell_junk171()
+	var junk_left: = 0
+	for key in item_stacks:
+		if str(_stack_def(str(key)).get("cat", "")) == "junk":
+			junk_left += 1
+	print("BAG_AUTOSELL sold_silver=", sold, " junk_left=", junk_left,
+		" mat_wolf=", _stack_count("mat_wolf@0"),
+		" ember_ore=", _stack_count("ember_ore"))
+	ok = ok and sold > 0 and silver > silver0 and junk_left == 0 \
+		and _stack_count("mat_wolf@0") == 5 \
+		and _stack_count("ember_ore") == 2 \
+		and _stack_count("mat_rat@0") == 6
+	# Kosong: tab Junk tanpa junk -> "No junk items".
+	_refresh_bag()
+	await _tap_btn25(bag_cat_btns[8])
+	await get_tree().create_timer(0.3).timeout
+	var empty_text: = ""
+	if bag_empty_label41 != null:
+		empty_text = bag_empty_label41.text
+	print("BAG_JUNK_EMPTY cat=", bag_cat, " entries=",
+		_bag_entries().size(), " empty_label=", empty_text,
+		" empty_visible=", bag_empty_label41 != null
+		and bag_empty_label41.visible)
+	ok = ok and bag_cat == "junk" and _bag_entries().is_empty() \
+		and bag_empty_label41 != null \
+		and bag_empty_label41.visible \
+		and empty_text.contains("No junk items")
+	await RenderingServer.frame_post_draw
+	_nav_shot("bag-tab-junk-empty.png")
+	print("BAG_JUNK ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
 
 func _mira_goods() -> Array:
 	# Barang + harga + jumlah per bundel sama persis panel lama.
@@ -78195,8 +78648,8 @@ func _codex_entries(cat: String) -> Array:
 				out.append({"name": str(pd.name), 
 					"tex": "pet_%s_down_walk1" % str(pd.key), 
 					"rarity": 2, "group": _tr("Pet Nara", "Nara's Pets"), 
-					"sub": "ATK %d  %s silver" % [int(pd.atk), 
-						_fmt110(int(pd.price))], 
+					"sub": "ATK %d\n%s silver" % [int(pd.atk), 
+						_fmt_short(int(pd.price))], 
 					"detail": str(pd.desc_en if _is_en() else pd.desc) + 
 						_tr(" Beli di Pet Stable Nara.", " Buy at Nara's Pet Stable.")})
 	return out
@@ -82428,10 +82881,30 @@ func _refresh_bag_detail_header169g() -> void :
 		bag_detail_sub.text = "%s  -  %s" % [_rarity_name(rarity), _gear_type_name(sel)]
 	else:
 		bag_detail_icon.texture = _tex103_get("ui_bag_ai")
-		bag_detail_name.text = _tr("Pilih Item", "Select Item")
+		bag_detail_name.text = _tr("Pilih item", "Select an item")
 		bag_detail_sub.text = _tr("Tap kartu di grid", "Tap a card in the grid")
 		bag_detail_name.add_theme_color_override("font_color", Color.WHITE)
 		bag_detail_sub.add_theme_color_override("font_color", Color.WHITE)
+		# Bingkai netral: warna rarity item sebelumnya tidak tertinggal.
+		var empty_fsb: = _c31_style(Color(0.03, 0.07, 0.16, 0.95),
+			Color(0.45, 0.55, 0.75, 0.55), 3,
+			int(round(_c31(14))))
+		empty_fsb.shadow_size = 0
+		bag_detail_frame.add_theme_stylebox_override(
+			"panel", empty_fsb)
+		if bag_detail_panel41:
+			var empty_accent41: = _skill_accent39()
+			bag_detail_panel41.add_theme_stylebox_override("panel",
+				_c31_style(Color(0.03, 0.07, 0.16, 0.78),
+					Color(empty_accent41.r, empty_accent41.g,
+						empty_accent41.b, 0.65),
+					1, int(round(_c31(12)))))
+			var empty_dsb41: = bag_detail_panel41 \
+				.get_theme_stylebox("panel") as StyleBoxFlat
+			empty_dsb41.content_margin_left = _c31(24)
+			empty_dsb41.content_margin_right = _c31(24)
+			empty_dsb41.content_margin_top = _c31(18)
+			empty_dsb41.content_margin_bottom = _c31(14)
 		_bag42_detail_text()
 		return
 	var accent: Color = RARITY_COLOR[rarity]
@@ -82768,7 +83241,7 @@ func _build_bag(ui: CanvasLayer) -> void :
 	bag_content41.add_child(bag_cat_scroll41)
 	bag_cat_box41 = VBoxContainer.new()
 	bag_cat_box41.add_theme_constant_override("separation", 
-		int(round(_c31(10))))
+		int(round(_c31(2))))
 	bag_cat_box41.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bag_cat_scroll41.add_child(bag_cat_box41)
 	var cats41: = [["all", "All", "ui_bag_ai"], 
@@ -82785,14 +83258,14 @@ func _build_bag(ui: CanvasLayer) -> void :
 	for ci41 in range(cats41.size()):
 		var cat41: String = cats41[ci41][0]
 		var cb41: = _c31_btn(bag_cat_box41, "", 
-			Vector2.ZERO, Vector2(320, 76), 
+			Vector2.ZERO, Vector2(320, 55), 
 			Color(0.05, 0.1, 0.2, 0.88), 
 			Color(0.45, 0.55, 0.75, 0.55), 24)
 		cb41.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_ensure_tex103(cats41[ci41][2])
 		var cicon41: = TextureRect.new()
-		cicon41.position = Vector2(16, 16) * CLASS31_S
-		cicon41.size = Vector2(44, 44) * CLASS31_S
+		cicon41.position = Vector2(14, 9) * CLASS31_S
+		cicon41.size = Vector2(36, 36) * CLASS31_S
 		cicon41.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cicon41.stretch_mode = \
 		TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -82801,16 +83274,25 @@ func _build_bag(ui: CanvasLayer) -> void :
 		cicon41.texture = _tex103_get(cats41[ci41][2])
 		cb41.add_child(cicon41)
 		var clab41: = _c31_label(cb41, cats41[ci41][1], 
-			Vector2(76, 0), Vector2(168, 76), 24, 
+			Vector2(64, 0), Vector2(180, 55), 24, 
 			Color(1, 0.96, 0.88))
 		var ccount41: = _c31_label(cb41, "", 
-			Vector2(244, 0), Vector2(60, 76), 20, 
+			Vector2(244, 0), Vector2(60, 55), 20, 
 			Color(0.82, 0.89, 1), HORIZONTAL_ALIGNMENT_RIGHT)
 		cb41.set_meta("cat_label41", clab41)
 		cb41.set_meta("cat_count41", ccount41)
 		cb41.pressed.connect( func() -> void :
+			# Ganti tab selalu mengosongkan pilihan: panel kanan
+			# "Select an item", Equip/Socket/Lock/Sell nonaktif,
+			# tidak ada item tab lama yang tertinggal.
 			bag_cat = cat41
 			bag_page = 0
+			bag_selected = -99
+			bag_selected_stack = ""
+			bag_mark_mode = false
+			bag_sell_confirm = false
+			_close_item_popup()
+			_bag41_confirm_hide()
 			if bag_grid_scroll41:
 				bag_grid_scroll41.scroll_vertical = 0
 			_refresh_bag())
@@ -82836,6 +83318,10 @@ func _build_bag(ui: CanvasLayer) -> void :
 		int(round(_c31(16))))
 	bag_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bag_grid_scroll41.add_child(bag_grid)
+	bag_empty_label41 = _c31_label(bag_content41, "", 
+		Vector2(368, 340), Vector2(744, 48), 26, 
+		Color(0.82, 0.88, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	bag_empty_label41.visible = false
 
 	bag_mark_btn = _c31_btn(bag_content41, "MARK SELL", 
 		Vector2(368, 632), Vector2(240, 64), 
@@ -83418,6 +83904,11 @@ func _refresh_bag() -> void :
 				ebg41, eborder41, 3 if esel41 else 2, 
 				int(_c31(12))))
 	var entries: = _bag_entries()
+	if bag_empty_label41:
+		bag_empty_label41.visible = entries.is_empty()
+		bag_empty_label41.text = _tr("Tidak ada item junk", 
+			"No junk items") if bag_cat == "junk" else _tr(
+			"Tidak ada item", "No items")
 
 
 
@@ -83655,7 +84146,7 @@ func _refresh_bag() -> void :
 	var sel: = _selected_item()
 	if sel.is_empty():
 		bag_detail_label.text = _tr("Pilih item di grid.\n\nMonster drop material, junk, potion, koin, weapon/armor - semua masuk sini.\n\nJunk jual jadi silver di Mira.", 
-			"Pick an item in the grid.\n\nMonsters drop materials, junk, potions, coins, weapons/armor - all stored here.\n\nSell junk for silver at Mira's.")
+			"Select an item in the grid.\n\nMonsters drop materials, junk, potions, coins, weapons/armor - all stored here.\n\nSell junk for silver at Mira's.")
 		bag_detail_label.add_theme_color_override(
 			"default_color", Color.WHITE)
 		bag_equip_btn.text = _tr("PAKAI", "EQUIP")
