@@ -3865,7 +3865,7 @@ const REGIONS: = [
 			{"tex": "moor_ogre", "name": "Cursed Ogre", "mat": "Ogre War Chain", "mat_id": "Rantai Perang Ogre", "junk": "Broken Chain Link", "junk_id": "Mata Rantai Patah"}], 
 		"boss_name": "Morvain", "boss_tex": "moor_bonedragon", "elite": true}, 
 	{"name": "Pegunungan Frostpeak", "lv": [21, 25], "element": "Es", "biome": "frost", 
-		"desc": "Danau es tertutup di tengah, elite Thalassyr\ntrail cincin + 4 lengan portal", "color": Color(0.55, 0.85, 1.0), 
+		"desc": "Danau es di tengah, tidak bisa dilintasi, elite Thalassyr\njalur tipis cincin + 4 lengan portal", "color": Color(0.55, 0.85, 1.0), 
 		"ground": Color(0.8, 0.88, 0.95, 0.96), "patch1": Color(0.92, 0.96, 1.0, 0.6), 
 		"patch2": Color(0.62, 0.76, 0.9, 0.5), "path1": Color(0.66, 0.78, 0.9, 0.82), 
 		"path2": Color(0.82, 0.9, 0.98, 0.82), "tree_tint": Color(1, 1, 1), 
@@ -3887,7 +3887,7 @@ const REGIONS: = [
 			{"tex": "frost_yeti", "name": "Frostpeak Yeti", "mat": "Yeti Fur", "mat_id": "Bulu Yeti", "junk": "Frozen Tuft", "junk_id": "Jambul Beku"}], 
 		"boss_name": "Thalassyr", "boss_tex": "frost_thalassyr", "elite": true}, 
 	{"name": "Danau Angker Gloomfen", "lv": [26, 30], "element": "Gelap", "biome": "haunted", 
-		"desc": "Danau angker, elite Umbraath\ntanpa jalan/boardwalk", "color": Color(0.62, 0.95, 0.72), 
+		"desc": "Danau angker di tengah, elite Umbraath\ntrail cincin berlampu mengelilingi danau", "color": Color(0.62, 0.95, 0.72), 
 		"ground": Color(0.11, 0.17, 0.17, 0.94), "patch1": Color(0.16, 0.26, 0.22, 0.58), 
 		"patch2": Color(0.2, 0.14, 0.3, 0.52), "path1": Color(0.24, 0.22, 0.2, 0.8), 
 		"path2": Color(0.34, 0.32, 0.28, 0.8), "tree_tint": Color(1, 1, 1), 
@@ -3931,7 +3931,7 @@ const REGIONS: = [
 			{"tex": "volcano_dragon", "name": "Ember Dragon", "mat": "Dragon Ember Scale", "mat_id": "Sisik Bara Naga", "junk": "Torn Dragon Wing", "junk_id": "Sayap Naga Robek"}], 
 		"boss_name": "Ignivaroth", "boss_tex": "volcano_ignivaroth", "elite": true}, 
 	{"name": "Cekungan Witchwood", "lv": [36, 41], "element": "Sihir", "biome": "witchwood", 
-		"desc": "Lingkaran rune ungu, elite Elder Leshen\nrawa teal, tanpa jalan", "color": Color(0.72, 0.45, 1.0), 
+		"desc": "Lingkaran rune ungu di tengah, elite Elder Leshen\ndanau teal tenggara, trail salib", "color": Color(0.72, 0.45, 1.0), 
 		"ground": Color(0.13, 0.2, 0.16, 0.96), "patch1": Color(0.18, 0.28, 0.2, 0.58), 
 		"patch2": Color(0.22, 0.16, 0.3, 0.52), "path1": Color(0.36, 0.3, 0.22, 0.82), 
 		"path2": Color(0.48, 0.4, 0.3, 0.82), "tree_tint": Color(1, 1, 1), 
@@ -4085,7 +4085,7 @@ const REGIONS: = [
 			{"tex": "noct_warden", "name": "Throne Warden", "mat": "Throne Warden Core", "mat_id": "Inti Penjaga Takhta", "junk": "Dented Throne Shield", "junk_id": "Perisai Takhta Penyok"}], 
 		"boss_name": "Vaelgor", "boss_tex": "noct_king", "elite": true}, 
 	{"name": "Alam Liar Morgath", "lv": [91, 100], "element": "Blight", "biome": "morgath", 
-		"desc": "Jantung pohon terkutuk, elite Vesskar\nkawah spora + tulang leviathan", "color": Color(0.35, 0.95, 0.45), 
+		"desc": "Jantung pohon terkutuk, elite Vesskar\nkawah spora + tulang leviathan, tanpa jalan", "color": Color(0.35, 0.95, 0.45), 
 		"ground": Color(0.08, 0.13, 0.09, 0.96), "patch1": Color(0.13, 0.22, 0.13, 0.58), 
 		"patch2": Color(0.22, 0.18, 0.11, 0.52), "path1": Color(0.2, 0.3, 0.18, 0.85), 
 		"path2": Color(0.32, 0.44, 0.24, 0.85), "tree_tint": Color(1, 1, 1), 
@@ -5000,7 +5000,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v1.8"
+const GAME_VERSION: = "v1.9"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -7006,7 +7006,7 @@ const TEXT_PAIRS: = {
 }
 const REGION_NAME_EN: = ["Verdant Forest", "Ashdune Wastes", "Wyvern Steppe", "Cursed Moors", "Frostpeak Mountains", "Gloomfen Haunted Lake", "Ember Caldera", "Witchwood Hollow", "Aetherion Sky Ruins", "Drakemourn Graveyard", "Thornspire Highlands", "Vhaldorn Cathedral Ruins", "Ashkar Bastion Ruins", "Noctharne Royal Ruins", "Morgath Blighted Wilds", "Sablemere Drowned Court", "Thalorion Starfall Crater", "Vaelthrone Ashen Crown", "Xalvorn Abyssal Rift", "Eryndal Celestial Sanctum"]
 const REGION_ELEMENT_EN: = ["Nature", "Sand", "Savanna", "Curse", "Ice", "Dark", "Fire", "Arcane", "Lightning", "Bone", "Thorn", "Cathedral", "Iron", "Royal", "Blight", "Water", "Star", "Ash", "Abyss", "Celestial"]
-const REGION_DESC_EN: = ["West river, 3 bridges, dirt trails\nelite Terramorg", "Central oasis, cross+ring trails\nelite Dunemaw", "West river, 3 bridges, dirt trails\nelite Ignivar", "Altar hub, cross+ring mud trails\nelite Morvain, demon-tree cave", "Frozen lake, walk the ice, elite Thalassyr\nno roads or bridges", "Haunted lake, elite Umbraath\nno roads or boardwalks", "Closed lava ring, 4 stone bridges\ncross trails, elite Ignivaroth", "Violet rune circle, elite Elder Leshen\nglowing teal pond, no roads", "Open sky ruins, elite Voltharion\nno roads, bridges or rivers", "Open bone graveyard, elite Ossivane\nno roads, rivers or bridges", "Open thorn highlands, elite Malachar\nno rivers, bridges or roads", "Open cathedral ruins, elite Malphas\nno rivers, bridges or roads", "Open iron bastion ruins, elite Varghul\nno rivers, bridges or roads", "Dark royal palace, central throne, elite Vaelgor\nprocession carpet + four palace wings", "Open blighted wilds, elite Vesskar\nno roads, houses or rivers", "Drowned court, elite Queen Sableth\ntidal rotunda + S-shaped channel", "Starfall crater, elite King Thalorion\nstar core + diagonal impact scar", "Ashen crown, elite Emperor Vaelthrone\ncrown throne + southern ash fan", "Abyssal rift, elite Archon Xalvorn\nrift maw + branching vertical scar", "Celestial sanctum, elite Seraphon Eryndal\nsun throne + dawn wings"]
+const REGION_DESC_EN: = ["West river, 3 bridges, dirt trails\nelite Terramorg", "Central oasis, cross+ring trails\nelite Dunemaw", "West river, 3 bridges, dirt trails\nelite Ignivar", "Altar hub, cross+ring mud trails\nelite Morvain, demon-tree cave", "Frozen lake, cannot be crossed, elite Thalassyr\nthin ring trail + 4 portal arms", "Haunted lake, elite Umbraath\nlamp-lit ring trail around the lake", "Closed lava ring, 4 stone bridges\ncross trails, elite Ignivaroth", "Violet rune circle, elite Elder Leshen\nteal lake southeast, cross trails", "Open sky ruins, elite Voltharion\nno roads, bridges or rivers", "Open bone graveyard, elite Ossivane\nno roads, rivers or bridges", "Open thorn highlands, elite Malachar\nno rivers, bridges or roads", "Open cathedral ruins, elite Malphas\nno rivers, bridges or roads", "Open iron bastion ruins, elite Varghul\nno rivers, bridges or roads", "Dark royal palace, central throne, elite Vaelgor\nprocession carpet + four palace wings", "Cursed heart tree, elite Vesskar\nspore crater + leviathan bones, no roads", "Drowned court, elite Queen Sableth\ntidal rotunda + S-shaped channel", "Starfall crater, elite King Thalorion\nstar core + diagonal impact scar", "Ashen crown, elite Emperor Vaelthrone\ncrown throne + southern ash fan", "Abyssal rift, elite Archon Xalvorn\nrift maw + branching vertical scar", "Celestial sanctum, elite Seraphon Eryndal\nsun throne + dawn wings"]
 const RARITY_NAME_ID: = ["Biasa", "Langka", "Epik", "Legendaris"]
 const ITEM_NAME_EN: = {
 	"elixir": "Grand Elixir", "tonic_atk": "Fire Tonic", "tonic_def": "Shield Tonic", 
@@ -29768,7 +29768,7 @@ func _qa_emberfall7() -> void :
 	and _hero_dir8_name(5) == "upright"\
 	and _hero_dir8_name(6) == "up"\
 	and _hero_dir8_name(7) == "upright"
-	var ok7: bool = GAME_VERSION in ["v1.6", "v1.7", "v1.8"] and tex_ok and sector_ok\
+	var ok7: bool = GAME_VERSION in ["v1.6", "v1.7", "v1.8", "v1.9"] and tex_ok and sector_ok\
 	and name_ok and SAVE_PATH == "user://monster_hunt_online.cfg"
 	print("EMBERFALL7_QA ", "PASS" if ok7 else "FAIL", 
 		" | version=", GAME_VERSION, " jobs=", jobs7.size(), 
@@ -29782,7 +29782,7 @@ func _qa_emberfall8() -> void :
 
 
 
-	var ok8: = GAME_VERSION in ["v1.7", "v1.8"]\
+	var ok8: = GAME_VERSION in ["v1.7", "v1.8", "v1.9"]\
 	and SAVE_PATH == "user://monster_hunt_online.cfg"
 	var fps8: Array = []
 	for jk8 in HERO_STRIDE_CYCLE:
@@ -33546,7 +33546,7 @@ func _qa_emberfall9() -> void :
 
 
 
-	var ok9: = GAME_VERSION == "v1.8"\
+	var ok9: = GAME_VERSION == "v1.9"\
 	and SAVE_PATH == "user://monster_hunt_online.cfg"
 	var hashes9: Array = []
 	var tex_ok9: = true
