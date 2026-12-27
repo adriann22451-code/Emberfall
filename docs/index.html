@@ -125,9 +125,9 @@ body {
 			parts: ["godot/index.wasm.part1", "godot/index.wasm.part2"],
 			size: 32012415, type: "application/wasm"
 		},
-		"index_emberfall_v1_0.pck": {
-			parts: ["index_emberfall_v1_0.pck.part1", "index_emberfall_v1_0.pck.part2"],
-			size: 31576832, type: "application/octet-stream"
+		"index_emberfall_v1_1.pck": {
+			parts: ["index_emberfall_v1_1.pck.part1", "index_emberfall_v1_1.pck.part2"],
+			size: 32122988, type: "application/octet-stream"
 		}
 	};
 	var originalFetch = window.fetch.bind(window);
@@ -176,7 +176,7 @@ body {
 })();
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"godot/index","experimentalVK":false,"fileSizes":{"godot/index.wasm":32012415,"index_emberfall_v1_0.pck":31576832},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall_v1_0.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"godot/index","experimentalVK":false,"fileSizes":{"godot/index.wasm":32012415,"index_emberfall_v1_1.pck":32122988},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall_v1_1.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -477,7 +477,7 @@ animation:mh-rise linear infinite}
 <div class="barwrap"><div class="bar" id="mh-bar"><div class="track">
 <div class="fill" id="mh-fill"></div></div><div class="seg"></div>
 <div class="head"></div></div></div>
-<div class="verline">Emberfall v1.0</div>
+<div class="verline">Emberfall v1.1</div>
 <div class="tip" id="mh-tip"></div>
 <button id="mh-retry" style="display:none;margin-top:10px;padding:10px 22px;
 border:2px solid #ffd76a;border-radius:999px;background:rgba(20,36,70,.92);
@@ -522,7 +522,7 @@ var retry=document.getElementById('mh-retry');
 retry.textContent=id?'Coba Lagi':'Retry';
 retry.onclick=function(){
  var u=new URL(location.href);
- u.searchParams.set('v','emberfall_v1_0');
+ u.searchParams.set('v','emberfall_v1_1');
  u.searchParams.set('r',Date.now());
  location.replace(u.toString());};
 /* emberfall18: bersihkan cache pack lama sesudah loading
@@ -535,7 +535,7 @@ setTimeout(function(){try{
      c.keys().then(function(reqs){
       reqs.forEach(function(req){
        if((req.url.indexOf('/index_lumi')>=0||req.url.indexOf('/index_emberfall')>=0)&&
-          req.url.indexOf('index_emberfall_v1_0.pck')<0)c.delete(req);});});});});});}
+          req.url.indexOf('index_emberfall_v1_1.pck')<0)c.delete(req);});});});});});}
 }catch(e){}},4000);
 var shown=-1,lastChange=Date.now(),started=Date.now(),stalled=false;
 function phase(txt){tip.style.opacity=.96;tip.textContent=txt;}
@@ -546,7 +546,7 @@ function phase(txt){tip.style.opacity=.96;tip.textContent=txt;}
    dobel dengan BGM di dalam game. */
 var mhMusic=null,mhMusicDone=false;
 try{
- mhMusic=new Audio('bgm_town.mp3?v=emberfall_v1_0');
+ mhMusic=new Audio('bgm_town.mp3?v=emberfall_v1_1');
  mhMusic.loop=true;mhMusic.volume=0.32;mhMusic.preload='auto';
  var mhTry=function(){if(!mhMusicDone&&mhMusic.paused)
   mhMusic.play().catch(function(){});};

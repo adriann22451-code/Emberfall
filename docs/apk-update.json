@@ -1,11 +1,11 @@
 {
-  "label": 1,
-  "version": "v1.0",
-  "pack_url": "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_0.pck",
-  "sha256": "de1d1850b4e8a332bce7999dbed288efc6956768dd27bd60072812c4eba020eb",
-  "size": 31576832,
+  "label": 2,
+  "version": "v1.1",
+  "pack_url": "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_1.pck",
+  "sha256": "a0b52696b6e5feebc3759d851fae2ccfafde47e3aacb9acc6dd67454e0d0b7e7",
+  "size": 32122988,
   "pack_parts": [
-    "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_0.pck.part1",
-    "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_0.pck.part2"
+    "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_1.pck.part1",
+    "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_1.pck.part2"
   ]
 }
