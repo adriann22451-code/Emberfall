@@ -62,13 +62,18 @@ def split_file(src, dest_base):
             parts.append(part)
             i += 1
     print(f"split {src} ({size}) -> {[os.path.basename(p) for p in parts]}")
-    return size
+    return size, parts
 
 
-wasm_size = split_file(os.path.join(EXPORT, "index.wasm"),
-                       os.path.join(SITE, "godot", "index.wasm"))
+wasm_size, wasm_parts = split_file(
+    os.path.join(EXPORT, "index.wasm"),
+    os.path.join(SITE, "godot", "index.wasm"))
 pack_src = os.path.join(EXPORT, "index.pck")
-pack_size = split_file(pack_src, os.path.join(SITE, pack_name))
+pack_size, pack_parts = split_file(pack_src, os.path.join(SITE, pack_name))
+# Part lists are dynamic: a pack over 32 MiB needs a .part3, and the
+# shell/manifest must name every part or the game loads truncated.
+wasm_part_names = ["godot/" + os.path.basename(p) for p in wasm_parts]
+pack_part_names = [os.path.basename(p) for p in pack_parts]
 pack_sha = hashlib.sha256(open(pack_src, "rb").read()).hexdigest()
 
 for name in ("index.js", "index.audio.worklet.js",
@@ -84,7 +89,9 @@ shutil.copy(os.path.join(ROOT, "web/manifest.webmanifest"),
             os.path.join(SITE, "manifest.webmanifest"))
 
 shell = open(os.path.join(ROOT, "web/shell.html")).read()
-shell = (shell.replace("__PACK_NAME__", pack_name)
+shell = (shell.replace("__PACK_PARTS__", json.dumps(pack_part_names))
+              .replace("__WASM_PARTS__", json.dumps(wasm_part_names))
+              .replace("__PACK_NAME__", pack_name)
               .replace("__PACK_SIZE__", str(pack_size))
               .replace("__WASM_SIZE__", str(wasm_size))
               .replace("__VERSION__", version["version"]))
@@ -97,7 +104,7 @@ manifest = {
     "pack_url": f"{BASE}/{pack_name}",
     "sha256": pack_sha,
     "size": pack_size,
-    "pack_parts": [f"{BASE}/{pack_name}.part1", f"{BASE}/{pack_name}.part2"],
+    "pack_parts": [f"{BASE}/{name}" for name in pack_part_names],
 }
 with open(os.path.join(SITE, "apk-update.json"), "w") as f:
     json.dump(manifest, f, indent=2)

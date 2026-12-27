@@ -122,12 +122,12 @@ body {
 (function () {
 	var SPLIT_FILES = {
 		"godot/index.wasm": {
-			parts: ["godot/index.wasm.part1", "godot/index.wasm.part2"],
+			parts: __WASM_PARTS__,
 			size: __WASM_SIZE__, type: "application/wasm"
 		},
 		"__PACK_NAME__": {
-			parts: ["__PACK_NAME__.part1", "__PACK_NAME__.part2"],
-			size: 32122988, type: "application/octet-stream"
+			parts: __PACK_PARTS__,
+			size: __PACK_SIZE__, type: "application/octet-stream"
 		}
 	};
 	var originalFetch = window.fetch.bind(window);
@@ -176,7 +176,7 @@ body {
 })();
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"godot/index","experimentalVK":false,"fileSizes":{"godot/index.wasm":__WASM_SIZE__,"__PACK_NAME__":__PACK_SIZE__},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"__PACK_NAME__"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"godot/index","experimentalVK":true,"fileSizes":{"godot/index.wasm":__WASM_SIZE__,"__PACK_NAME__":__PACK_SIZE__},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"__PACK_NAME__"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
