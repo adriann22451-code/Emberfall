@@ -2974,6 +2974,8 @@ extends Node2D
 
 const AssetPaths: = preload("res://scripts/asset_paths.gd")
 const WorldMap: = preload("res://scripts/world_map.gd")
+const MenuScreen: = preload("res://scripts/menu_screen.gd")
+const ConfirmDialog: = preload("res://scripts/confirm_dialog.gd")
 const WORLD: = Rect2(-750, -650, 4790, 2820)
 const TOWN: = Rect2(-750, -650, 2800, 2820)
 
@@ -5000,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v2.0"
+const GAME_VERSION: = "v2.1"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -6040,6 +6042,8 @@ var save65_time: = ""
 var save65_toast_t: = 0.0
 var portrait65_label: Label
 var server65_root: Control
+var popup_layer120: CanvasLayer
+var server65_design: Control
 var tutorial65_next_btn: Button
 var tutorial65_skip_btn: Button
 var story_cinema_active2: = false
@@ -6631,6 +6635,16 @@ var feature_sub171: Label
 var feature_mode171: = "auction"
 var auction_tab171: = "buy"
 var auction_page171: = 0
+var market_screen: Panel
+var market_dyn: Control
+var forge_screen: Panel
+var forge_dyn: Control
+var forge_sel_id: = ""
+var forge_page: = 0
+var forge_stock_cache: = {}
+var reward_screen: Panel
+var reward_dyn: Control
+var misc_mode: = ""
 var pet_evo171: = {}
 var pet_evo_sel171: = ""
 
@@ -13080,6 +13094,18 @@ func _ready() -> void :
 	if "--shot-market21" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_shot_market21")
+	if "--shot-forge-ui" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_shot_forge_ui")
+	if "--shot-misc-ui" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_shot_misc_ui")
+	if "--qa-claims-ui" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_claims_ui")
+	if "--qa-save-compat" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_save_compat")
 	if "--qa-cards21" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_qa_cards21")
@@ -30420,6 +30446,382 @@ func _shot_market21() -> void :
 		" sales=", market_sales21.size(), " silver=", silver)
 	get_tree().quit(0)
 
+
+func _shot_forge_ui() -> void :
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://shots_emberfall21"))
+	auto_mode = false
+	lv = 40;hp_max = 99999.0;mp_max = 9999.0;atk = 600
+	hp = _hp_max_total();mp = _mp_max_total()
+	silver = 25000
+	zone = "town";in_town = true
+	party171 = [];party_hp171 = {};_sync_party_nodes21()
+	item_stacks = {"mat_wolf@0": 60, "mat_boss_core@0": 6,
+		"ember_ore": 6, "aegis_ore": 6, "potion_hp": 6}
+	inventory = []
+	equipped = {"weapon": _roll_item("bow_ember", 0.1),
+		"armor": _roll_item("armor_iron", 0.1),
+		"accessory": _roll_item("acc_bronze_ring", 0.1),
+		"shoes": _roll_item("shoes_ember", 0.1),
+		"hat": _roll_item("hat_ranger", 0.1)}
+	_apply_zone();_snap_camera();_refresh_ui()
+	if toast_label:
+		toast_label.visible = false
+	toast_t = 0.0
+	# Audit harga Ranger Hood: nilai jual, harga referensi, dan harga
+	# listing NPC terendah dari 100x roll pasar.
+	var hood: = _roll_item("hat_ranger", 0.1)
+	var hood_sell: = _item_sell_silver(hood)
+	var hood_ref: = _market_ref_price21({"kind": "gear",
+		"item": hood, "price": 1})
+	var hood_min: = 999999
+	for i in range(100):
+		_roll_market_listings()
+		for li in market_listings:
+			if str(li.get("kind", "")) == "gear" \
+					and str(li.item.key) == "hat_ranger":
+				hood_min = mini(hood_min, int(li.price))
+	print("RANGER_AUDIT sell=", hood_sell, " ref=", hood_ref,
+		" min_listing_100roll=", hood_min, " stats=",
+		_item_stat_text(hood))
+	# Audit label harga potion (laporan saja, ekonomi tidak diubah):
+	# harga listing NPC = max(10, sell x jumlah) x acak 1,35-2,55;
+	# referensi label = max(5, sell x jumlah x 2).
+	for pg in [["potion_hp", 4, 30], ["potion_sp", 3, 25],
+			["tonic_atk", 2, 0], ["elixir", 1, 90],
+			["tonic_def", 1, 0]]:
+		var pkey: String = str(pg[0])
+		var pn: int = int(pg[1])
+		var psell: = _stack_sell_silver(pkey)
+		var pbase: = maxi(10, psell * pn)
+		var pref: = _market_ref_price21({"kind": "stack",
+			"key": pkey, "count": pn, "price": 1})
+		print("POTION_AUDIT ", pkey, " x", pn,
+			" sell_each=", psell, " shop_each=", int(pg[2]),
+			" listing_range=", int(pbase * 1.35), "-",
+			int(pbase * 2.55), " ref=", pref,
+			" ratio_range=", snappedf(
+				float(int(pbase * 1.35)) / float(pref), 0.01),
+			"-", snappedf(
+				float(int(pbase * 2.55)) / float(pref), 0.01))
+	print("FORGE_STOCK ", _forge_stock())
+	# FORGE Craft: pilih resep Epic pertama.
+	craft_cat = "gear";forge_page = 0;forge_sel_id = ""
+	_toggle_market_panel(true, "craft")
+	var entries: = _forge_entries()
+	for i in range(entries.size()):
+		var rkey: String = str(entries[i].recipe.key)
+		if int(GEAR_DEFS[rkey].rarity) == 2:
+			forge_page = i / 4
+			forge_sel_id = str(entries[i].id)
+			break
+	_refresh_forge_screen()
+	await get_tree().create_timer(0.7).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/forge-ui-craft.png"))
+	# Konfirmasi craft Epic (ConfirmDialog).
+	for entry in entries:
+		if str(entry.id) == forge_sel_id:
+			_forge_action(entry)
+	await get_tree().create_timer(0.7).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/forge-ui-craft-confirm.png"))
+	_refresh_forge_screen()
+	market_tab = "enchant";forge_page = 0;forge_sel_id = ""
+	_refresh_forge_screen()
+	await get_tree().create_timer(0.7).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/forge-ui-enchant.png"))
+	item_stacks["ember_ore"] = 0
+	item_stacks["aegis_ore"] = 0
+	equipped["weapon"] = _roll_item("dagger_bronze", 0.0)
+	market_tab = "refine";forge_page = 0;forge_sel_id = ""
+	_refresh_forge_screen()
+	print("FORGE_STOCK_REFINE ", forge_stock_cache,
+		" action_enabled=", _forge_action_enabled(
+			_forge_entries()[0]))
+	await get_tree().create_timer(0.7).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/forge-ui-refine.png"))
+	# ConfirmDialog yang sama untuk cancel listing MARKET.
+	_toggle_market_panel(false)
+	my_market_listings = [{"kind": "gear",
+		"item": _roll_item("hat_ranger", 0.1), "price": 240,
+		"mult": 1.25, "shop": 1}]
+	auction_tab171 = "mine";auction_page171 = 0
+	_toggle_feature171("auction", true)
+	_market_cancel_confirm(0)
+	await get_tree().create_timer(0.7).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/forge-ui-market-cancel.png"))
+	_toggle_feature171("", false)
+	kills = 120;lv = 12
+	achieve_claimed171 = {"hunt1": true}
+	daily_day171 = "";daily_streak171 = 2
+	_toggle_reward171("achieve", true)
+	await get_tree().create_timer(0.7).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/achieve-ui.png"))
+	_toggle_reward171("daily", true)
+	await get_tree().create_timer(0.7).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/daily-ui.png"))
+	print("SHOT_FORGE_UI done")
+	get_tree().quit(0)
+
+
+func _shot_misc_ui() -> void :
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://shots_emberfall21"))
+	auto_mode = false
+	lv = 40;hp_max = 99999.0;mp_max = 9999.0;atk = 600
+	hp = _hp_max_total();mp = _mp_max_total()
+	silver = 25000
+	zone = "town";in_town = true
+	party171 = [];party_hp171 = {};_sync_party_nodes21()
+	_apply_zone();_snap_camera();_refresh_ui()
+	if toast_label:
+		toast_label.visible = false
+	toast_t = 0.0
+	var shot: = func(name: String) -> void :
+		await get_tree().create_timer(0.7).timeout
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_emberfall21/" + name))
+	# DAILY streak 1 + ACHIEVEMENT sesudah perbaikan.
+	kills = 120;lv = 12
+	achieve_claimed171 = {"hunt1": true}
+	daily_day171 = "";daily_streak171 = 0
+	_toggle_reward171("daily", true)
+	print("MISC_DAILY streak_label=", reward_screen.stat_label.text)
+	await shot.call("daily-ui2.png")
+	_toggle_reward171("achieve", true)
+	await shot.call("achieve-ui2.png")
+	# MAIL 3 surat.
+	mail171 = [
+		{"id": "m1", "title": "Daily Day 1",
+			"title_id": "Daily Hari 1", "title_en": "Daily Day 1",
+			"silver": 300, "item": "potion_hp", "item_n": 2,
+			"claimed": false},
+		{"id": "m2", "title": "Achievement",
+			"title_id": "Achievement", "title_en": "Achievement",
+			"silver": 500, "item": "", "item_n": 0,
+			"claimed": false},
+		{"id": "m3", "title": "Event Tier 1",
+			"title_id": "Event Tier 1", "title_en": "Event Tier 1",
+			"silver": 500, "item": "potion_sp", "item_n": 3,
+			"claimed": false}]
+	_toggle_reward171("mail", true)
+	await shot.call("mail-ui.png")
+	# EVENT progres tengah, tier 1 bisa diklaim.
+	_ensure_event171()
+	event_prog171 = {"kills": 999, "elite": 999, "mat": 999}
+	quest_claimed = event_quest0_171 + 999
+	var ev: = _event_today171()
+	event_prog171[str(ev.metric)] = int(ev.tiers[1])
+	if str(ev.metric) == "quest":
+		quest_claimed = event_quest0_171 + int(ev.tiers[1])
+	_toggle_feature171("event", true)
+	print("MISC_EVENT prog=", _event_progress171(ev),
+		" tiers=", ev.tiers)
+	await shot.call("event-ui.png")
+	# AUTO PLAY campuran ON/OFF.
+	bot_collect = true;bot_skill = true
+	auto_potion_on = true;auto_sp_on = false
+	bot_sell_junk171 = false;bot_auto_return171 = true
+	bot_map_mode = 0
+	_toggle_bot_panel(true)
+	await shot.call("auto-ui.png")
+	_toggle_bot_panel(false)
+	# SERVER & SAVE popup + konfirmasi Reload.
+	server65_root.visible = true
+	_server65_refresh()
+	await shot.call("server-ui.png")
+	for c in server65_design.get_children():
+		if c is Button and ("Reload" in c.text
+				or "Muat Ulang" in c.text):
+			c.pressed.emit()
+			break
+	await shot.call("server-reload-confirm.png")
+	print("SHOT_MISC_UI done")
+	get_tree().quit(0)
+
+
+# QA fungsional klaim dari save baru (file tes terpisah, save asli
+# tidak disentuh): Daily/Event -> Mail, Claim + Claim All sekali
+# saja, sakelar Auto Play persisten sesudah restart (_load_game),
+# overlay popup Full Rect di CanvasLayer 120.
+func _qa_claims_ui() -> void :
+	await get_tree().create_timer(1.2).timeout
+	var ok: = true
+	# _save_game menolak saat qa_mode; matikan supaya persistensi
+	# sungguhan teruji, tapi tetap ke file tes terpisah di bawah.
+	qa_mode = false
+	active_save_path = "user://qa_claims_ui.cfg"
+	if FileAccess.file_exists(active_save_path):
+		DirAccess.remove_absolute(
+			ProjectSettings.globalize_path(active_save_path))
+	# Keadaan save baru.
+	silver = 150
+	item_stacks = {}
+	mail171 = [];mail_seq171 = 0;mail_welcome171 = false
+	daily_day171 = "";daily_streak171 = 0
+	achieve_claimed171 = {}
+	event_day171 = "";event_claimed171 = {}
+	bot_collect = true;bot_skill = true
+	bot_sell_junk171 = true;bot_auto_return171 = true
+	auto_potion_on = true;auto_sp_on = true;bot_map_mode = 0
+	_ensure_welcome_mail171()
+	print("QA_CLAIMS welcome=", mail171)
+	ok = ok and mail171.size() == 1 and int(mail171[0].silver) == 300 \
+		and str(mail171[0].item) == "potion_hp" \
+		and int(mail171[0].item_n) == 2
+	# Daily hari 1: 300 silver, tanpa item (DAILY171[0]).
+	ok = ok and _claim_daily171() and mail171.size() == 2
+	print("QA_CLAIMS daily_mail=", mail171[-1])
+	ok = ok and int(mail171[-1].silver) == 300 \
+		and str(mail171[-1].item) == "" and int(mail171[-1].item_n) == 0
+	ok = ok and not _claim_daily171() and mail171.size() == 2
+	# Event tier 1: 500 silver + potion_hp x2 (_event_reward171(0)).
+	_ensure_event171()
+	var ev: = _event_today171()
+	if str(ev.metric) == "quest":
+		quest_claimed = event_quest0_171 + int(ev.tiers[0])
+	else:
+		event_prog171[str(ev.metric)] = int(ev.tiers[0])
+	ok = ok and _claim_event171(0) and mail171.size() == 3
+	print("QA_CLAIMS event_mail=", mail171[-1], " event=", ev.id)
+	ok = ok and int(mail171[-1].silver) == 500 \
+		and str(mail171[-1].item) == "potion_hp" \
+		and int(mail171[-1].item_n) == 2
+	ok = ok and not _claim_event171(0) and mail171.size() == 3
+	# Claim per surat (welcome): masuk sekali saja.
+	var wid: = str(mail171[0].id)
+	ok = ok and _claim_mail171(wid) and silver == 450 \
+		and _stack_count("potion_hp") == 2 and mail171.size() == 2
+	ok = ok and not _claim_mail171(wid) and silver == 450 \
+		and _stack_count("potion_hp") == 2
+	# Claim All lewat tombol aslinya di layar MAIL.
+	_toggle_reward171("mail", true)
+	await get_tree().create_timer(0.4).timeout
+	var allb: Button = null
+	var stack171: Array = [reward_dyn]
+	while not stack171.is_empty():
+		var n171: Node = stack171.pop_back()
+		if n171 is Button and ("Claim All" in n171.text \
+				or "Ambil Semua" in n171.text):
+			allb = n171
+		for ch171 in n171.get_children():
+			stack171.append(ch171)
+	print("QA_CLAIMS claim_all_btn=", allb != null)
+	ok = ok and allb != null
+	if allb != null:
+		allb.pressed.emit()
+	await get_tree().create_timer(0.4).timeout
+	print("QA_CLAIMS after_all silver=", silver,
+		" hp=", _stack_count("potion_hp"), " mail=", mail171.size())
+	ok = ok and silver == 1250 and _stack_count("potion_hp") == 4 \
+		and mail171.is_empty()
+	# Klaim ulang id lama: tidak dobel.
+	ok = ok and not _claim_mail171("m2") \
+		and not _claim_mail171("m3") and silver == 1250
+	# Sakelar Auto Play + pilih map, lalu restart simulasi.
+	_bot_toggle("collect");_bot_toggle("skill")
+	_bot_toggle("potion_hp");_bot_toggle("sell_junk")
+	_bot_map_step(1)
+	print("QA_CLAIMS bot_set collect=", bot_collect, " skill=",
+		bot_skill, " potion_hp=", auto_potion_on, " sell=",
+		bot_sell_junk171, " map_mode=", bot_map_mode)
+	bot_collect = true;bot_skill = true
+	bot_sell_junk171 = true;auto_potion_on = true;bot_map_mode = 0
+	_load_game()
+	print("QA_CLAIMS bot_after_restart collect=", bot_collect,
+		" skill=", bot_skill, " potion_hp=", auto_potion_on,
+		" sell=", bot_sell_junk171, " map_mode=", bot_map_mode,
+		" silver=", silver, " mail=", mail171.size())
+	ok = ok and not bot_collect and not bot_skill \
+		and not auto_potion_on and not bot_sell_junk171 \
+		and bot_map_mode == 1
+	# Keadaan klaim ikut persisten: Daily/Event tidak bisa ulang.
+	ok = ok and not _claim_daily171() and not _claim_event171(0)
+	# Overlay: Server & Save Full Rect layer 120 + screenshot.
+	server65_root.visible = true
+	_server65_refresh()
+	await get_tree().create_timer(0.5).timeout
+	var vp: = get_viewport_rect().size
+	var dim65: ColorRect = server65_root.get_child(0)
+	print("QA_CLAIMS overlay layer=", popup_layer120.layer,
+		" root_rect=", server65_root.get_global_rect(),
+		" dim_rect=", dim65.get_global_rect(), " vp=", vp)
+	ok = ok and popup_layer120.layer == 120 \
+		and dim65.get_global_rect().size == vp
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/qa-server-overlay.png"))
+	for c in server65_design.get_children():
+		if c is Button and ("Reload" in c.text
+				or "Muat Ulang" in c.text):
+			c.pressed.emit()
+			break
+	await get_tree().create_timer(0.5).timeout
+	var dlg_layer: = -1
+	var dlg_dim: = Rect2()
+	for node121 in get_tree().root.get_children():
+		if node121 is CanvasLayer and node121.layer == 121:
+			dlg_layer = node121.layer
+			if node121.get_child_count() > 0 \
+					and node121.get_child(0).get_child_count() > 0:
+				dlg_dim = node121.get_child(0).get_child(0)\
+					.get_global_rect()
+	print("QA_CLAIMS confirm layer=", dlg_layer,
+		" dim_rect=", dlg_dim, " vp=", vp)
+	ok = ok and dlg_layer == 121 and dlg_dim.size == vp
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/qa-confirm-overlay.png"))
+	print("QA_CLAIMS ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func _qa_save_compat() -> void :
+	await get_tree().create_timer(1.2).timeout
+	# Tes update: save gaya v2.0 (fixture qa_save_v20.cfg di user://)
+	# harus terbaca persis oleh kode versi ini.
+	active_save_path = "user://qa_save_v20.cfg"
+	_load_game()
+	var inv_keys: Array = []
+	for it in inventory:
+		if it is Dictionary:
+			inv_keys.append(str(it.get("key", "")))
+	print("QA_SAVE silver=", silver, " gold=", gold, " lv=", lv,
+		" exp=", exp, "/", exp_next, " kills=", kills,
+		" class=", class_key, " region=", region_idx,
+		" stacks=", item_stacks, " inv=", inv_keys,
+		" lang=", language, " cam_near=", cam_near170,
+		" bot_collect=", bot_collect, " bot_skill=", bot_skill,
+		" sell_junk=", bot_sell_junk171, " map_mode=", bot_map_mode,
+		" auto_potion=", auto_potion_on, " auto_sp=", auto_sp_on)
+	var ok: = silver == 123456 and gold == 789 and lv == 42 \
+		and kills == 7777 and class_key == "hunter" \
+		and region_idx == 2 and forge_lv == 3 \
+		and _stack_count("potion_hp") == 7 \
+		and _stack_count("potion_sp") == 5 \
+		and _stack_count("arrow") == 321 \
+		and _stack_count("elixir") == 2 \
+		and inv_keys == ["bow_wood", "hat_ranger"] \
+		and language == "id" and cam_near170 \
+		and not bot_collect and bot_skill \
+		and not bot_sell_junk171 and bot_auto_return171 \
+		and bot_map_mode == 2 \
+		and not auto_potion_on and auto_sp_on
+	print("QA_SAVE ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
 
 func _qa_plaza22() -> void :
 
@@ -55322,41 +55724,123 @@ func _build_polish65_ui() -> void :
 		_tutorial65_refresh()
 		_save_game())
 
+	# Overlay Full Rect di CanvasLayer paling atas (120, di atas story
+	# cinema 100): dim menutup seluruh layar apa pun aspect-nya;
+	# kartu desain 844x390 tetap di tengah lewat holder beranchor.
+	popup_layer120 = CanvasLayer.new()
+	popup_layer120.layer = 120
+	add_child(popup_layer120)
 	server65_root = Control.new()
-	server65_root.position = Vector2.ZERO
-	server65_root.size = VIEW
-	server65_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui_root27.add_child(server65_root)
-	server65_panel = _panel(Vector2(VIEW.x * 0.5 - 210, 92), Vector2(420, 210), server65_root)
+	server65_root.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT)
+	server65_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	popup_layer120.add_child(server65_root)
+	var dim65: = ColorRect.new()
+	dim65.color = Color(0, 0, 0, 0.55)
+	dim65.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim65.mouse_filter = Control.MOUSE_FILTER_STOP
+	server65_root.add_child(dim65)
+	server65_design = Control.new()
+	server65_design.set_anchors_preset(Control.PRESET_CENTER)
+	# Skala 0,75 sama seperti ui_root lama: ukuran kartu tidak berubah,
+	# hanya dim-nya yang kini benar-benar selebar layar.
+	server65_design.pivot_offset = VIEW * 0.5
+	server65_design.scale = Vector2.ONE * UI_SCALE170
+	server65_design.offset_left = -VIEW.x * 0.5
+	server65_design.offset_top = -VIEW.y * 0.5
+	server65_design.offset_right = VIEW.x * 0.5
+	server65_design.offset_bottom = VIEW.y * 0.5
+	server65_design.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	server65_root.add_child(server65_design)
+	# Popup kecil segaya INVENTORY/MenuScreen: dim + kartu tengah,
+	# semua teks di dalam kartu.
+	server65_panel = _panel(Vector2(VIEW.x * 0.5 - 230, 78),
+		Vector2(460, 234), server65_design)
+	server65_panel.add_theme_stylebox_override("panel",
+		MenuScreen.style(Color(0.04, 0.08, 0.17, 0.98),
+			Color(0.96, 0.78, 0.42, 0.95), 2, 10))
 	server65_root.visible = false
-	var title65: = _label(_tr("SERVER & SAVE", "SERVER & SAVE"), Vector2(VIEW.x * 0.5 - 190, 104), 16, Color(1, 0.86, 0.52), server65_root)
-	title65.size = Vector2(380, 22)
-	server65_label = _label("", Vector2(VIEW.x * 0.5 - 190, 134), 12, Color(0.96, 0.93, 0.86), server65_root)
-	server65_label.size = Vector2(380, 86)
+	_ensure_tex103("ui_server_ai")
+	var stex65: = _tex103_get("ui_server_ai")
+	if stex65 == null:
+		stex65 = load(AssetPaths.p("ui_server_ai"))
+	if stex65 != null:
+		_icon_rect169(server65_design, stex65,
+			Vector2(VIEW.x * 0.5 - 214, 90), Vector2(40, 40))
+	var title65: = _label(_tr("SERVER & SAVE", "SERVER & SAVE"),
+		Vector2(VIEW.x * 0.5 - 164, 92), 17,
+		Color(1, 0.92, 0.7), server65_design)
+	title65.size = Vector2(330, 36)
+	title65.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var inner65: = Panel.new()
+	inner65.position = Vector2(VIEW.x * 0.5 - 214, 138)
+	inner65.size = Vector2(428, 96)
+	inner65.add_theme_stylebox_override("panel",
+		MenuScreen.style(Color(0.05, 0.1, 0.2, 0.88),
+			Color(0.45, 0.55, 0.75, 0.55), 1, 8))
+	inner65.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	server65_design.add_child(inner65)
+	server65_label = _label("", Vector2(VIEW.x * 0.5 - 198, 146),
+		12, Color(0.96, 0.93, 0.86), server65_design)
+	server65_label.size = Vector2(396, 80)
 	server65_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var save_btn65: = _btn(_tr("Simpan Sekarang", "Save Now"), Vector2(VIEW.x * 0.5 - 190, 238), Vector2(80, 30), Color(0.2, 0.3, 0.5), server65_root)
-	save_btn65.size = Vector2(120, 34)
-	save_btn65.pressed.connect( func() -> void :
+	server65_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var save_btn65: = _btn(_tr("Simpan Sekarang", "Save Now"),
+		Vector2(VIEW.x * 0.5 - 214, 246), Vector2(80, 30),
+		Color(0.08, 0.3, 0.18, 0.97), server65_design)
+	save_btn65.size = Vector2(132, 48)
+	save_btn65.add_theme_font_size_override("font_size", 14)
+	for st65 in ["normal", "hover", "pressed"]:
+		save_btn65.add_theme_stylebox_override(st65,
+			MenuScreen.style(Color(0.08, 0.3, 0.18, 0.97),
+				Color(0.45, 0.95, 0.62, 0.9), 1, 8))
+	save_btn65.pressed.connect(func() -> void :
 		save65_toast_t = 0.0
 		_save_game()
 		_server65_refresh())
-	var reload_btn65: = _btn(_tr("Muat Ulang Save", "Reload Save"), Vector2(VIEW.x * 0.5 - 58, 238), Vector2(80, 30), Color(0.2, 0.3, 0.5), server65_root)
-	reload_btn65.size = Vector2(130, 34)
-	reload_btn65.pressed.connect( func() -> void :
-		_load_game()
-		_apply_region(region_idx)
-		_apply_zone()
-		_refresh_ui()
-		_server65_refresh()
-		_toast("Save dimuat ulang.", "Save reloaded."))
-	var tut_btn65: = _btn(_tr("Tutorial", "Tutorial"), Vector2(VIEW.x * 0.5 + 84, 238), Vector2(80, 30), Color(0.2, 0.3, 0.5), server65_root)
-	tut_btn65.size = Vector2(96, 34)
-	tut_btn65.pressed.connect( func() -> void :
+	var reload_btn65: = _btn(_tr("Muat Ulang Save", "Reload Save"),
+		Vector2(VIEW.x * 0.5 - 66, 246), Vector2(80, 30),
+		Color(0.38, 0.14, 0.14, 0.97), server65_design)
+	reload_btn65.size = Vector2(148, 48)
+	reload_btn65.add_theme_font_size_override("font_size", 14)
+	for st65 in ["normal", "hover", "pressed"]:
+		reload_btn65.add_theme_stylebox_override(st65,
+			MenuScreen.style(Color(0.38, 0.14, 0.14, 0.97),
+				Color(1.0, 0.55, 0.45, 0.9), 1, 8))
+	# Reload Save minta konfirmasi (ConfirmDialog bersama).
+	reload_btn65.pressed.connect(func() -> void :
+		ConfirmDialog.show_dialog(server65_root,
+			_tr("MUAT ULANG SAVE?", "RELOAD SAVE?"),
+			_tr("Progres yang belum tersimpan akan hilang dan save terakhir dimuat ulang.",
+				"Unsaved progress will be lost and the last save will be reloaded."),
+			_tr("Ya, Muat Ulang", "Yes, Reload"),
+			_tr("Batal", "Cancel"),
+			func() -> void :
+				_load_game()
+				_apply_region(region_idx)
+				_apply_zone()
+				_refresh_ui()
+				_server65_refresh()
+				_toast("Save dimuat ulang.", "Save reloaded."),
+			Callable(), true))
+	var tut_btn65: = _btn(_tr("Tutorial", "Tutorial"),
+		Vector2(VIEW.x * 0.5 + 98, 246), Vector2(80, 30),
+		Color(0.22, 0.24, 0.28, 0.97), server65_design)
+	tut_btn65.size = Vector2(116, 48)
+	tut_btn65.add_theme_font_size_override("font_size", 14)
+	for st65 in ["normal", "hover", "pressed"]:
+		tut_btn65.add_theme_stylebox_override(st65,
+			MenuScreen.style(Color(0.22, 0.24, 0.28, 0.97),
+				Color(0.55, 0.58, 0.64, 0.9), 1, 8))
+	tut_btn65.pressed.connect(func() -> void :
 		server65_root.visible = false
 		_tutorial65_start())
-	var close65: = _btn("X", Vector2(VIEW.x * 0.5 + 176, 100), Vector2(80, 30), Color(0.2, 0.3, 0.5), server65_root)
-	close65.size = Vector2(30, 30)
-	close65.pressed.connect( func() -> void : server65_root.visible = false)
+	var close65: = _btn("X", Vector2(VIEW.x * 0.5 + 184, 88),
+		Vector2(80, 30), Color(0.22, 0.24, 0.28, 0.97),
+		server65_design)
+	close65.size = Vector2(34, 34)
+	close65.pressed.connect(func() -> void :
+		server65_root.visible = false)
 
 
 
@@ -66360,7 +66844,19 @@ func _bot_region_target() -> int:
 			best = i
 	return best
 
+func _bot_map_step(dir: int) -> void :
+	bot_map_mode = posmod(bot_map_mode + dir,
+		REGIONS.size() + 1)
+	_toast("Bot map: " + _bot_map_text(),
+		"Bot map: " + _bot_map_text())
+	_refresh_bot_panel()
+	_save_game()
+
 func _refresh_bot_panel() -> void :
+	if misc_mode == "auto" and reward_screen \
+			and reward_screen.visible:
+		_refresh_misc_screen()
+		return
 	if bot_btns.size() < 8:
 		return
 
@@ -66379,6 +66875,15 @@ func _refresh_bot_panel() -> void :
 func _toggle_bot_panel(force = null) -> void :
 	if not bot_panel:
 		return
+	# AUTO PLAY memakai MenuScreen sendiri; panel lama disembunyikan.
+	var aopen: bool = (misc_mode != "auto"
+		or not (reward_screen and reward_screen.visible)) \
+		if force == null else bool(force)
+	if aopen:
+		_open_misc("auto")
+	elif misc_mode == "auto":
+		_close_misc()
+	return
 	var open: bool = ( not bot_panel.visible) if force == null else bool(force)
 	if open:
 		_close_dialog();_set_shop(false);_toggle_bag(false);_toggle_map_panel(false)
@@ -67343,10 +67848,46 @@ func _build_reward171(ui: CanvasLayer) -> void :
 		_menu_rule169f(ui, Vector2(102, 80), 640.0)]
 	for c in reward_ui171:
 		c.visible = false
+	_build_reward_screen(ui)
 
 func _toggle_reward171(mode: String, force = null) -> void :
 	if not reward_panel171:
 		return
+	# ACHIEVEMENT + DAILY + MAIL memakai MenuScreen sendiri.
+	if mode == "mail":
+		reward_mode171 = "mail"
+		_open_misc("mail")
+		return
+	if mode in ["daily", "achieve"] or (mode == ""
+			and reward_screen and reward_screen.visible
+			and misc_mode == ""):
+		if mode != "":
+			misc_mode = ""
+			reward_mode171 = mode
+		var ropen: bool = (not reward_screen.visible) \
+			if force == null else bool(force)
+		if mode != "":
+			ropen = true
+		if ropen:
+			_close_dialog();_set_shop(false);_toggle_bag(false)
+			_toggle_map_panel(false);_toggle_bot_panel(false)
+			_toggle_equip_panel(false);_toggle_class_panel(false)
+			_toggle_skill_panel(false);_toggle_settings_panel(false)
+			_toggle_more_panel(false);_toggle_social171("", false)
+			_toggle_feature171("", false)
+			_toggle_market_panel(false);_toggle_pet_panel(false)
+			for c in reward_ui171:
+				c.visible = false
+			_layout_reward_screen()
+			reward_screen.visible = true
+			_refresh_reward_screen()
+		else:
+			reward_screen.visible = false
+		_refresh_reward_badge171()
+		_refresh_party_frame171()
+		return
+	if reward_screen:
+		reward_screen.visible = false
 	var open: bool = ( not reward_panel171.visible) if force == null\
 	else bool(force)
 	if mode != "":
@@ -67391,6 +67932,10 @@ func _reward_card171(pos: Vector2, size_v: Vector2, icon_key: String,
 	d.set_deferred("size", d.size)
 
 func _refresh_reward171() -> void :
+	if reward_screen and reward_screen.visible \
+			and reward_mode171 in ["daily", "achieve", "mail"]:
+		_refresh_reward_screen()
+		return
 	if not reward_content171:
 		return
 	for c in reward_content171.get_children():
@@ -67402,7 +67947,7 @@ func _refresh_reward171() -> void :
 		reward_title171.text = "DAILY LOGIN"
 		reward_sub171.text = _tr(
 			"Login tiap hari, klaim sekali, reward masuk Mail. Streak: %d hari", 
-			"Log in daily, claim once, reward goes to Mail. Streak: %d days")\
+			"Log in daily, claim once, reward goes to Mail. Streak: %d day" if int(st.streak) == 1 else "Log in daily, claim once, reward goes to Mail. Streak: %d days")\
 			%int(st.streak)
 		for i in range(7):
 			var rw: Dictionary = DAILY171[i]
@@ -67908,7 +68453,10 @@ func _refresh_party_frame171() -> void :
 	var panel_open: bool = (social_panel171 and social_panel171.visible)\
 	or (more_panel and more_panel.visible)\
 	or (reward_panel171 and reward_panel171.visible)\
+	or (reward_screen and reward_screen.visible)\
 	or (feature_panel171 and feature_panel171.visible)\
+	or (market_screen and market_screen.visible)\
+	or (forge_screen and forge_screen.visible)\
 	or (pet_panel and pet_panel.visible) or (bag_panel and bag_panel.visible)\
 	or (market_panel and market_panel.visible) or (map_panel and map_panel.visible)\
 	or (class_panel and class_panel.visible) or (skill_panel and skill_panel.visible)\
@@ -68780,10 +69328,10 @@ func _market_deal21(li: Dictionary) -> Array:
 	var ratio21: = float(int(li.price)) / float(maxi(1, 
 		_market_ref_price21(li)))
 	if ratio21 <= 0.88:
-		return [_tr("Murah", "Great deal"), Color(0.55, 1.0, 0.62)]
+		return [_tr("Murah", "Great deal"), Color(0.45, 1.0, 0.5)]
 	if ratio21 <= 1.12:
-		return [_tr("Wajar", "Fair price"), Color(1, 0.9, 0.55)]
-	return [_tr("Mahal", "Pricey"), Color(1, 0.62, 0.52)]
+		return [_tr("Wajar", "Fair price"), Color(1.0, 0.85, 0.25)]
+	return [_tr("Mahal", "Pricey"), Color(1.0, 0.4, 0.35)]
 
 func _market_filtered21() -> Array:
 	var out21: Array = []
@@ -68848,10 +69396,60 @@ func _build_feature171(ui: CanvasLayer) -> void :
 	for c in feature_ui171:
 		c.visible = false
 	_ensure_event171()
+	_build_market_screen(ui)
+	_build_forge_screen(ui)
 
 func _toggle_feature171(mode: String, force = null) -> void :
 	if not feature_panel171:
 		return
+	# EVENT memakai MenuScreen sendiri.
+	if mode == "event" or (mode == "" and force == null
+			and misc_mode == "event"
+			and reward_screen and reward_screen.visible):
+		feature_mode171 = "event"
+		var eopen: bool = (misc_mode != "event"
+			or not reward_screen.visible) \
+			if force == null else bool(force)
+		if mode != "":
+			eopen = true
+		if eopen:
+			_hide_card_banner21()
+			_open_misc("event")
+		else:
+			_close_misc()
+		return
+	if mode == "" and misc_mode == "event":
+		_close_misc()
+	# MARKET memakai MenuScreen sendiri; mode lain tetap panel lama.
+	if mode == "auction" or (mode == "" and force == null
+			and feature_mode171 == "auction"
+			and market_screen and market_screen.visible):
+		feature_mode171 = "auction"
+		var mopen: bool = (not market_screen.visible)\
+		if force == null else bool(force)
+		if mopen:
+			_hide_card_banner21()
+			_ensure_tex103_prefix(["gear_", "mat_", "junk_", "card_",
+				"item_", "pet_", "ui_"])
+			_close_dialog();_set_shop(false);_toggle_bag(false)
+			_toggle_map_panel(false);_toggle_bot_panel(false)
+			_toggle_equip_panel(false);_toggle_class_panel(false)
+			_toggle_skill_panel(false);_toggle_settings_panel(false)
+			_toggle_more_panel(false);_toggle_reward171("", false)
+			_toggle_social171("", false)
+			_toggle_market_panel(false);_toggle_pet_panel(false)
+			for c in feature_ui171:
+				c.visible = false
+			evo_overlay171.visible = false
+			_layout_market_screen()
+			market_screen.visible = true
+			_refresh_market_screen()
+		else:
+			market_screen.visible = false
+		_refresh_party_frame171()
+		return
+	if market_screen:
+		market_screen.visible = false
 	var open: bool = ( not feature_panel171.visible)\
 	if force == null else bool(force)
 	if mode != "":
@@ -68877,6 +69475,1508 @@ func _toggle_feature171(mode: String, force = null) -> void :
 	if not open:
 		evo_overlay171.visible = false
 	_refresh_party_frame171()
+
+# --- MARKET (MenuScreen, segaya INVENTORY) ---
+# Hanya tampilan: variabel + callback logika sama persis dengan panel lama
+# (auction_tab171/auction_page171/market_filter21/market_sort21/
+# market_seller21/market_price_mult21/market_shop_idx21 dan
+# _market_buy_listing/_market_list_entry/_market_cancel_listing).
+
+func _build_market_screen(_ui: CanvasLayer) -> void :
+	market_screen = MenuScreen.new()
+	market_screen.theme = _fantasy_theme27()
+	ui_root27.add_child(market_screen)
+	market_screen.back_btn.tooltip_text = _tr("Kembali", "Back")
+	market_screen.back_pressed.connect(
+		func() -> void : _toggle_feature171("", false))
+	market_dyn = Control.new()
+	market_dyn.size = Vector2(1600, 720) * CLASS31_S
+	market_dyn.mouse_filter = Control.MOUSE_FILTER_PASS
+	market_screen.content.add_child(market_dyn)
+	market_screen.visible = false
+	get_viewport().size_changed.connect(_layout_market_screen)
+	_layout_market_screen()
+
+func _layout_market_screen() -> void :
+	if market_screen == null:
+		return
+	market_screen.layout_screen(get_viewport_rect().size, UI_SCALE170,
+		ui_layer172.offset + ui_root27.position)
+
+func _ms_label(text: String, pos: Vector2, size_ref: Vector2,
+		font_ref: float, color: Color,
+		align: = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	return MenuScreen.make_label(market_dyn, text, pos, size_ref,
+		font_ref, color, align)
+
+func _ms_btn(text: String, pos: Vector2, size_ref: Vector2, bg: Color,
+		border: Color, font_ref: float) -> Button:
+	var b: = MenuScreen.make_btn(market_dyn, text, pos, size_ref, bg,
+		border, font_ref)
+	b.pressed.connect(func() -> void : _sfx("ui_click", -6.0))
+	return b
+
+func _ms_card(pos: Vector2, size_ref: Vector2,
+		bg: = Color(0.05, 0.1, 0.2, 0.88),
+		border: = Color(0.45, 0.55, 0.75, 0.55)) -> Panel:
+	return MenuScreen.make_card(market_dyn, pos, size_ref, bg, border)
+
+func _ms_icon(icon_key: String, pos: Vector2, size_ref: Vector2) -> void :
+	_ensure_tex103(icon_key)
+	var tex: = _tex103_get(icon_key)
+	if tex == null:
+		tex = load(AssetPaths.p(icon_key))
+	if tex == null:
+		return
+	var icon: = TextureRect.new()
+	icon.texture = tex
+	icon.position = pos * CLASS31_S
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.custom_minimum_size = Vector2.ZERO
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	market_dyn.add_child(icon)
+	icon.size = size_ref * CLASS31_S
+	icon.set_deferred("size", size_ref * CLASS31_S)
+
+## Bingkai rarity ikon item, pola slot INVENTORY: border RARITY_COLOR,
+## latar ditint warna rarity. Digambar sebelum ikonnya.
+func _ms_item_frame(pos: Vector2, rarity: int) -> void :
+	var rc: Color = RARITY_COLOR[clampi(rarity, 0, 3)]
+	_ms_card(pos + Vector2(10, 10), Vector2(84, 84),
+		Color(0.05 + rc.r * 0.07, 0.1 + rc.g * 0.05,
+			0.2 + rc.b * 0.05, 0.92), rc)
+
+## Koin + harga dalam satu HBoxContainer (jarak 6), rata kanan
+## di dalam rect desain [pos, pos+size_ref], di samping tombol aksi.
+func _ms_price(pos: Vector2, size_ref: Vector2, price: int,
+		coin_ref: float, font_ref: float) -> void :
+	var row: = HBoxContainer.new()
+	row.position = pos * CLASS31_S
+	row.size = size_ref * CLASS31_S
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation",
+		int(round(6.0 * CLASS31_S)))
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	market_dyn.add_child(row)
+	_ensure_tex103("ui_silver_ai")
+	var coin: = TextureRect.new()
+	coin.texture = _tex103_get("ui_silver_ai")
+	coin.custom_minimum_size = Vector2(coin_ref, coin_ref) * CLASS31_S
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(coin)
+	var lab: = Label.new()
+	lab.text = _fmt_price(price)
+	lab.add_theme_font_size_override("font_size",
+		maxi(8, int(round(font_ref * CLASS31_S))))
+	lab.add_theme_color_override("font_color", Color(1, 0.9, 0.55))
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(lab)
+
+## Konfirmasi batal listing: komponen ConfirmDialog bersama,
+## logika batal tetap _market_cancel_listing sesudah konfirmasi.
+func _market_cancel_confirm(idx: int) -> void :
+	if idx < 0 or idx >= my_market_listings.size():
+		return
+	var li: Dictionary = my_market_listings[idx]
+	var nm: = _item_name(li.item) if str(li.kind) == "gear"\
+		else "%s x%d" % [_stack_name(str(li.key)), int(li.count)]
+	ConfirmDialog.show_dialog(market_dyn,
+		_tr("BATALKAN LISTING?", "CANCEL LISTING?"),
+		_tr("%s seharga %s silver akan ditarik dari lapak dan kembali ke tas.",
+			"%s listed for %s silver will be pulled from your stall and returned to your bag.")
+			% [nm, _fmt_price(int(li.price))],
+		_tr("Ya, Batalkan", "Yes, Cancel"),
+		_tr("Tetap Jual", "Keep Selling"),
+		func() -> void : _market_cancel_listing(idx),
+		func() -> void : _refresh_market_screen())
+
+func _ms_pager(pages: int, label_text: String,
+		on_next_beyond: = Callable()) -> void :
+	var prev_b: = _ms_btn("<", Vector2(368, 648), Vector2(72, 48),
+		Color(0.06, 0.12, 0.24, 0.92), Color(0.85, 0.68, 0.36, 0.9), 24)
+	prev_b.disabled = auction_page171 <= 0
+	prev_b.pressed.connect(func() -> void :
+		auction_page171 -= 1
+		_refresh_market_screen())
+	_ms_card(Vector2(452, 648), Vector2(1012, 48))
+	_ms_label(label_text, Vector2(452, 648), Vector2(1012, 48), 20,
+		Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+	var next_b: = _ms_btn(">", Vector2(1476, 648), Vector2(72, 48),
+		Color(0.06, 0.12, 0.24, 0.92), Color(0.85, 0.68, 0.36, 0.9), 24)
+	next_b.disabled = auction_page171 + 1 >= pages\
+		and not on_next_beyond.is_valid()
+	next_b.pressed.connect(func() -> void :
+		if auction_page171 + 1 >= pages and on_next_beyond.is_valid():
+			on_next_beyond.call()
+		else:
+			auction_page171 += 1
+		_refresh_market_screen())
+
+func _refresh_market_screen() -> void :
+	if market_dyn == null:
+		return
+	for c in market_dyn.get_children():
+		market_dyn.remove_child(c)
+		c.queue_free()
+	market_screen.title_label.text = _tr("PASAR ANTARPLAYER",
+		"PLAYER MARKET")
+	market_screen.stat_label.text = "Silver: %s" % _fmt_price(silver)
+	var gold: = Color(0.96, 0.78, 0.42, 0.95)
+	# Tab kiri, pola kolom kategori INVENTORY.
+	var tabs: = [["buy", _tr("Lihat Lapak", "Browse Stalls"),
+			"ui_auction_ai"],
+		["sell", _tr("Buka Lapak", "Open Stall"), "ui_gold_ai"],
+		["mine", _tr("Lapakku", "My Stall"), "ui_bag_ai"]]
+	for i in range(tabs.size()):
+		var tab: String = tabs[i][0]
+		var active: bool = auction_tab171 == tab
+		var tb: = _ms_btn("", Vector2(24, 104 + i * 114),
+			Vector2(320, 100),
+			Color(0.42, 0.32, 0.1, 0.97) if active
+			else Color(0.05, 0.1, 0.2, 0.88),
+			Color(0.96, 0.78, 0.42, 0.95) if active
+			else Color(0.45, 0.55, 0.75, 0.55), 24)
+		_ms_icon(str(tabs[i][2]), Vector2(40, 128 + i * 114),
+			Vector2(52, 52))
+		_ms_label(str(tabs[i][1]), Vector2(108, 104 + i * 114),
+			Vector2(224, 100), 24, Color(1, 0.96, 0.88))
+		tb.pressed.connect(func() -> void :
+			auction_tab171 = tab
+			auction_page171 = 0
+			_refresh_market_screen())
+	# Kartu info kiri bawah: semua teks keterangan di dalam kartu.
+	_ms_card(Vector2(24, 460), Vector2(320, 236))
+	var info: = _tr(
+		"Lapak hunter simulasi sampai multiplayer rilis.\nSilver saja, pajak 5%.",
+		"Simulated hunter stalls until multiplayer launches.\nSilver only, 5% tax.")
+	if auction_tab171 == "buy" and market_seller21 != "":
+		info += "\n" + _tr("Lapak: %s (%s)\nKetuk Semua untuk semua lapak.",
+			"Stall: %s (%s)\nTap All for every stall") % [
+			_market_shop_name21(market_seller21), market_seller21]
+	elif auction_tab171 == "mine":
+		info = _tr("Papan lapak: %s\nBarang %d/10 - pajak pasar 5%%",
+			"Stall sign: %s\nGoods %d/10 - 5%% market tax") % [
+			_market_own_shop21(), my_market_listings.size()]
+		if not market_sales21.is_empty():
+			var last: Dictionary = market_sales21[market_sales21.size() - 1]
+			info += "\n" + _tr("Terakhir laku: %s ke %s\n+%s silver (pajak %s)",
+				"Last sale: %s to %s\n+%s silver (tax %s)") % [
+				str(last.name), str(last.buyer),
+				_fmt_price(int(last.net)), _fmt_price(int(last.tax))]
+	var info_lab: = _ms_label(info, Vector2(44, 480), Vector2(280, 196),
+		17, Color(0.92, 0.95, 1))
+	info_lab.custom_minimum_size = Vector2.ZERO
+	info_lab.set_deferred("size", Vector2(280, 196) * CLASS31_S)
+	info_lab.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	info_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_lab.clip_text = true
+	info_lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if auction_tab171 == "buy":
+		_market_screen_buy(gold)
+	elif auction_tab171 == "sell":
+		_market_screen_sell()
+	else:
+		_market_screen_mine(gold)
+
+func _market_screen_buy(gold: Color) -> void :
+	var filters: = [["all", _tr("Semua", "All")], ["gear", "Gear"],
+		["card", _tr("Kartu", "Cards")],
+		["material", _tr("Material", "Materials")],
+		["supply", _tr("Bekal", "Supplies")]]
+	for fi in range(filters.size()):
+		var fkey: String = filters[fi][0]
+		var fb: = _ms_btn(str(filters[fi][1]),
+			Vector2(368 + fi * 192, 104), Vector2(180, 64),
+			Color(0.42, 0.32, 0.1, 0.97)
+			if market_filter21 == fkey and market_seller21 == ""
+			else Color(0.05, 0.1, 0.2, 0.88),
+			Color(0.96, 0.78, 0.42, 0.95)
+			if market_filter21 == fkey and market_seller21 == ""
+			else Color(0.45, 0.55, 0.75, 0.55), 21)
+		fb.pressed.connect(func() -> void :
+			market_filter21 = fkey
+			market_seller21 = ""
+			auction_page171 = 0
+			_refresh_market_screen())
+	var sort_txt: String = {"cheap": _tr("Urut: Termurah", "Sort: Cheapest"),
+		"pricey": _tr("Urut: Termahal", "Sort: Priciest"),
+		"rarity": _tr("Urut: Langka", "Sort: Rarity")}[market_sort21]
+	var sort_b: = _ms_btn(sort_txt, Vector2(1328, 104), Vector2(248, 64),
+		Color(0.08, 0.3, 0.18, 0.97), Color(0.45, 0.95, 0.62, 0.9), 21)
+	sort_b.pressed.connect(func() -> void :
+		market_sort21 = {"cheap": "pricey", "pricey": "rarity",
+			"rarity": "cheap"}[market_sort21]
+		auction_page171 = 0
+		_refresh_market_screen())
+	var shown: = _market_filtered21()
+	var pages: = maxi(1, int(ceil(float(shown.size()) / 4.0)))
+	auction_page171 = clampi(auction_page171, 0, pages - 1)
+	if shown.is_empty():
+		_ms_card(Vector2(368, 184), Vector2(1208, 104))
+		_ms_label(_tr("Tidak ada barang di filter ini.",
+			"No goods in this filter."), Vector2(368, 184),
+			Vector2(1208, 104), 24, Color(0.96, 0.93, 0.86),
+			HORIZONTAL_ALIGNMENT_CENTER)
+	for slot in range(4):
+		var si: = auction_page171 * 4 + slot
+		if si >= shown.size():
+			break
+		var ii: int = shown[si]
+		var li: Dictionary = market_listings[ii]
+		var pos: = Vector2(368, 184 + slot * 116)
+		_ms_card(pos, Vector2(1208, 104),
+			Color(0.05, 0.1, 0.2, 0.88),
+			Color(gold.r, gold.g, gold.b, 0.55))
+		var nm: = ""
+		var sub: = ""
+		_ms_item_frame(pos, _market_listing_rarity21(li))
+		if str(li.get("kind", "gear")) == "gear":
+			_ms_icon("gear_" + str(li.item.key), pos + Vector2(16, 16),
+				Vector2(72, 72))
+			nm = _item_name(li.item)
+			sub = _item_stat_text(li.item)
+		else:
+			_ms_icon(str(_stack_def(str(li.key)).icon),
+				pos + Vector2(16, 16), Vector2(72, 72))
+			nm = "%s x%d" % [_stack_name(str(li.key)), int(li.count)]
+			if str(_stack_def(str(li.key)).get("cat", "")) == "card":
+				var cdef: = _stack_def(str(li.key))
+				sub = "%s %s" % [{"weapon": "WPN", "armor": "ARM",
+					"accessory": "ACC"}[str(cdef.slot)],
+					_card_stat_text(cdef)]
+			else:
+				sub = _stack_cat_label(str(li.key))
+		var deal: = _market_deal21(li)
+		_ms_label(nm, pos + Vector2(104, 10), Vector2(560, 42), 27,
+			Color.WHITE)
+		_ms_label("%s - %s" % [
+			str(li.seller) if sub.begins_with("WPN ")
+			or sub.begins_with("ARM ") or sub.begins_with("ACC ")
+			else _market_shop_name21(str(li.seller)), sub.left(30)],
+			pos + Vector2(104, 54), Vector2(560, 38), 20,
+			Color(0.82, 0.89, 1))
+		_ms_label(str(deal[0]), pos + Vector2(680, 30),
+			Vector2(184, 44), 20, deal[1], HORIZONTAL_ALIGNMENT_CENTER)
+		_ms_price(pos + Vector2(864, 26), Vector2(176, 52),
+			int(li.price), 36, 26)
+		var buy_b: = _ms_btn(_tr("Beli", "Buy"), pos + Vector2(1056, 20),
+			Vector2(132, 64), Color(0.08, 0.3, 0.18, 0.97),
+			Color(0.45, 0.95, 0.62, 0.9), 23)
+		buy_b.disabled = silver < int(li.price)
+		var idx: = ii
+		buy_b.pressed.connect(func() -> void : _market_buy_listing(idx))
+	_ms_pager(pages, _tr(
+		"Halaman %d/%d - %d barang - lapak baru di halaman akhir",
+		"Page %d/%d - %d goods - fresh stalls after last page")
+		% [auction_page171 + 1, pages, shown.size()],
+		func() -> void :
+			_roll_market_listings()
+			market_seller21 = ""
+			auction_page171 = 0)
+
+func _market_screen_sell() -> void :
+	var tiers: = [[0.75, "-25%"], [1.0, _tr("Pasar", "Market")],
+		[1.25, "+25%"], [1.5, "+50%"]]
+	for ti in range(tiers.size()):
+		var mult: float = tiers[ti][0]
+		var tier_b: = _ms_btn(str(tiers[ti][1]),
+			Vector2(368 + ti * 140, 104), Vector2(128, 64),
+			Color(0.42, 0.32, 0.1, 0.97)
+			if absf(market_price_mult21 - mult) < 0.01
+			else Color(0.05, 0.1, 0.2, 0.88),
+			Color(0.96, 0.78, 0.42, 0.95)
+			if absf(market_price_mult21 - mult) < 0.01
+			else Color(0.45, 0.55, 0.75, 0.55), 21)
+		tier_b.pressed.connect(func() -> void :
+			market_price_mult21 = mult
+			_refresh_market_screen())
+	var shop_b: = _ms_btn(_tr("Papan: %s", "Sign: %s")
+		% _market_own_shop21(), Vector2(928, 104), Vector2(648, 64),
+		Color(0.08, 0.3, 0.18, 0.97), Color(0.45, 0.95, 0.62, 0.9), 21)
+	shop_b.pressed.connect(func() -> void :
+		market_shop_idx21 = (market_shop_idx21 + 1) % 4
+		_sync_own_stall21()
+		_save_game()
+		_refresh_market_screen())
+	var entries: Array = []
+	for i in range(inventory.size()):
+		if not _gear_locked(inventory[i]):
+			entries.append({"kind": "gear", "idx": i})
+	for key in item_stacks:
+		if str(_stack_def(key).get("cat", "")) == "special"\
+				or _stack_locked(str(key)):
+			continue
+		entries.append({"kind": "stack", "key": key})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return _market_entry_price(a) > _market_entry_price(b))
+	if entries.is_empty():
+		_ms_card(Vector2(368, 184), Vector2(1208, 104))
+		_ms_label(_tr("Tas kosong - hunting dulu, lalu buka lapak di sini.",
+			"Bag empty - hunt first, then open your stall here."),
+			Vector2(368, 184), Vector2(1208, 104), 24,
+			Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+	var pages: = maxi(1, int(ceil(float(entries.size()) / 4.0)))
+	auction_page171 = clampi(auction_page171, 0, pages - 1)
+	for slot in range(4):
+		var ii: = auction_page171 * 4 + slot
+		if ii >= entries.size():
+			break
+		var ent: Dictionary = entries[ii]
+		var pos: = Vector2(368, 184 + slot * 116)
+		_ms_card(pos, Vector2(1208, 104))
+		var base: = _market_entry_price(ent)
+		var price: = maxi(1, int(round(float(base)
+			* market_price_mult21)))
+		if str(ent.kind) == "gear":
+			var it: Dictionary = inventory[int(ent.idx)]
+			_ms_item_frame(pos, _item_rarity(it))
+			_ms_icon("gear_" + str(it.key), pos + Vector2(16, 16),
+				Vector2(72, 72))
+			_ms_label(_item_name(it), pos + Vector2(104, 10),
+				Vector2(640, 42), 27, Color.WHITE)
+			_ms_label(_tr("%s - terima %s sesudah pajak",
+				"%s - receive %s after tax") % [
+				_item_stat_text(it).left(24),
+				_fmt_price(_market_net21(price))],
+				pos + Vector2(104, 54), Vector2(640, 38), 20,
+				Color(0.82, 0.89, 1))
+		else:
+			var skey: = str(ent.key)
+			_ms_item_frame(pos, _stack_rarity(skey))
+			_ms_icon(str(_stack_def(skey).icon), pos + Vector2(16, 16),
+				Vector2(72, 72))
+			_ms_label("%s x%d" % [_stack_name(skey),
+				_market_stack_bundle(skey)], pos + Vector2(104, 10),
+				Vector2(640, 42), 27, Color.WHITE)
+			_ms_label(_tr("punya %d - terima %s sesudah pajak",
+				"owned %d - receive %s after tax") % [
+				_stack_count(skey), _fmt_price(_market_net21(price))],
+				pos + Vector2(104, 54), Vector2(640, 38), 20,
+				Color(0.82, 0.89, 1))
+		_ms_price(pos + Vector2(864, 26), Vector2(176, 52),
+			price, 36, 26)
+		var list_b: = _ms_btn(_tr("Pasang", "List"),
+			pos + Vector2(1056, 20), Vector2(132, 64),
+			Color(0.08, 0.3, 0.18, 0.97),
+			Color(0.45, 0.95, 0.62, 0.9), 23)
+		list_b.disabled = my_market_listings.size() >= 10
+		var ent_c: Dictionary = ent
+		list_b.pressed.connect(
+			func() -> void : _market_list_entry(ent_c))
+	_ms_pager(pages, _tr("Halaman %d/%d", "Page %d/%d")
+		% [auction_page171 + 1, pages])
+
+func _market_screen_mine(gold: Color) -> void :
+	if my_market_listings.is_empty():
+		_ms_card(Vector2(368, 104), Vector2(1208, 160))
+		var empty_lab: = _ms_label(_tr(
+			"Lapakmu kosong - pasang barang di tab Buka Lapak.\nPembeli simulasi datang; harga murah lebih cepat laku.",
+			"Your stall is empty - list goods in Open Stall.\nSimulated buyers come by; cheaper goods sell faster."),
+			Vector2(388, 124), Vector2(1168, 120), 23,
+			Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+		empty_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var pages: = maxi(1, int(ceil(float(my_market_listings.size()) / 4.0)))
+	auction_page171 = clampi(auction_page171, 0, pages - 1)
+	for slot in range(4):
+		var ii: = auction_page171 * 4 + slot
+		if ii >= my_market_listings.size():
+			break
+		var li: Dictionary = my_market_listings[ii]
+		var pos: = Vector2(368, 104 + slot * 116)
+		_ms_card(pos, Vector2(1208, 104),
+			Color(0.05, 0.1, 0.2, 0.88),
+			Color(gold.r, gold.g, gold.b, 0.55))
+		_ms_item_frame(pos, _market_listing_rarity21(li))
+		if str(li.kind) == "gear":
+			_ms_icon("gear_" + str(li.item.key), pos + Vector2(16, 16),
+				Vector2(72, 72))
+			_ms_label(_item_name(li.item), pos + Vector2(104, 10),
+				Vector2(560, 42), 27, Color.WHITE)
+			_ms_label(_item_stat_text(li.item), pos + Vector2(104, 54),
+				Vector2(560, 38), 20, Color(0.82, 0.89, 1))
+		else:
+			_ms_icon(str(_stack_def(str(li.key)).icon),
+				pos + Vector2(16, 16), Vector2(72, 72))
+			_ms_label("%s x%d" % [_stack_name(str(li.key)),
+				int(li.count)], pos + Vector2(104, 10),
+				Vector2(560, 42), 27, Color.WHITE)
+			_ms_label(_stack_cat_label(str(li.key)),
+				pos + Vector2(104, 54), Vector2(560, 38), 20,
+				Color(0.82, 0.89, 1))
+		_ms_price(pos + Vector2(820, 12), Vector2(220, 40),
+			int(li.price), 32, 25)
+		_ms_label(_tr("terima %s", "receive %s")
+			% _fmt_price(_market_net21(int(li.price))),
+			pos + Vector2(820, 54), Vector2(220, 36), 19,
+			Color(0.82, 0.89, 1), HORIZONTAL_ALIGNMENT_RIGHT)
+		var cancel_b: = _ms_btn(_tr("Batal", "Cancel"),
+			pos + Vector2(1056, 20), Vector2(132, 64),
+			Color(0.38, 0.14, 0.14, 0.97),
+			Color(1.0, 0.55, 0.45, 0.9), 23)
+		var idx: = ii
+		cancel_b.pressed.connect(
+			func() -> void : _market_cancel_confirm(idx))
+	_ms_pager(pages, _tr("Halaman %d/%d", "Page %d/%d")
+		% [auction_page171 + 1, pages])
+
+
+# --- FORGE (MenuScreen, segaya INVENTORY) ---
+# Hanya tampilan: tab craft/enchant/refine panel lama diganti layar ini,
+# logika sama persis (_craft_item/_craft_accessory/_enchant_item/
+# _refine_item, craft_cat, refine_safeguard21). Tab kiri, resep tengah,
+# detail kanan; bahan kurang berwarna merah; stat daftar = stat detail
+# (satu item pratinjau deterministik yang sama untuk keduanya).
+
+func _build_forge_screen(_ui: CanvasLayer) -> void :
+	forge_screen = MenuScreen.new()
+	forge_screen.theme = _fantasy_theme27()
+	ui_root27.add_child(forge_screen)
+	forge_screen.back_btn.tooltip_text = _tr("Kembali", "Back")
+	forge_screen.back_pressed.connect(
+		func() -> void : _toggle_market_panel(false))
+	forge_dyn = Control.new()
+	forge_dyn.size = Vector2(1600, 720) * CLASS31_S
+	forge_dyn.mouse_filter = Control.MOUSE_FILTER_PASS
+	forge_screen.content.add_child(forge_dyn)
+	forge_screen.visible = false
+	get_viewport().size_changed.connect(_layout_forge_screen)
+	_layout_forge_screen()
+
+func _layout_forge_screen() -> void :
+	if forge_screen == null:
+		return
+	forge_screen.layout_screen(get_viewport_rect().size, UI_SCALE170,
+		ui_layer172.offset + ui_root27.position)
+
+func _fg_label(text: String, pos: Vector2, size_ref: Vector2,
+		font_ref: float, color: Color,
+		align: = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	return MenuScreen.make_label(forge_dyn, text, pos, size_ref,
+		font_ref, color, align)
+
+func _fg_btn(text: String, pos: Vector2, size_ref: Vector2, bg: Color,
+		border: Color, font_ref: float) -> Button:
+	var b: = MenuScreen.make_btn(forge_dyn, text, pos, size_ref, bg,
+		border, font_ref)
+	b.pressed.connect(func() -> void : _sfx("ui_click", -6.0))
+	return b
+
+func _fg_card(pos: Vector2, size_ref: Vector2,
+		bg: = Color(0.05, 0.1, 0.2, 0.88),
+		border: = Color(0.45, 0.55, 0.75, 0.55)) -> Panel:
+	return MenuScreen.make_card(forge_dyn, pos, size_ref, bg, border)
+
+func _fg_icon(icon_key: String, pos: Vector2, size_ref: Vector2) -> void :
+	_ensure_tex103(icon_key)
+	var tex: = _tex103_get(icon_key)
+	if tex == null:
+		tex = load(AssetPaths.p(icon_key))
+	if tex == null:
+		return
+	var icon: = TextureRect.new()
+	icon.texture = tex
+	icon.position = pos * CLASS31_S
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.custom_minimum_size = Vector2.ZERO
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	forge_dyn.add_child(icon)
+	icon.size = size_ref * CLASS31_S
+	icon.set_deferred("size", size_ref * CLASS31_S)
+
+func _fg_item_frame(pos: Vector2, rarity: int) -> void :
+	var rc: Color = RARITY_COLOR[clampi(rarity, 0, 3)]
+	_fg_card(pos + Vector2(10, 10), Vector2(84, 84),
+		Color(0.05 + rc.r * 0.07, 0.1 + rc.g * 0.05,
+			0.2 + rc.b * 0.05, 0.92), rc)
+
+## Item pratinjau deterministik: stat tengah rentang GEAR_DEFS
+## diskalakan bonus craft rarity yang sama dengan _craft_item.
+## Daftar dan detail memakai item ini, jadi statnya selalu sama.
+func _forge_preview_item(key: String) -> Dictionary:
+	var def: Dictionary = GEAR_DEFS[key]
+	var rarity: = int(def.get("rarity", 0))
+	var bonus: float = [0.0, 0.15, 0.25, 0.4][clampi(rarity, 0, 3)]
+	var item: = {"key": key, "atk": 0, "def": 0, "hp": 0, "sp": 0,
+		"crit": 0, "move": 0, "dodge": 0, "refine": 0,
+		"ench_kind": "", "ench_lv": 0, "crafted": false}
+	for stat in ["atk", "def", "hp", "sp", "crit", "move", "dodge"]:
+		if def.has(stat):
+			var r: Array = def[stat]
+			item[stat] = int(round((float(r[0]) + float(r[1])) * 0.5
+				* (1.0 + bonus)))
+	return item
+
+## Entri daftar tab aktif. id stabil untuk seleksi.
+func _forge_entries() -> Array:
+	var out: Array = []
+	if market_tab == "craft":
+		var recipes: Array = []
+		var kind: = "craft"
+		if craft_cat == "gear":
+			recipes = _craft_recipes()
+		elif craft_cat == "accessory":
+			recipes = _accessory_recipes()
+			kind = "accessory"
+		elif craft_cat == "shoeshat":
+			recipes = _shoes_hat_recipes()
+		else:
+			recipes = _set_recipes139()
+		for recipe in recipes:
+			out.append({"id": kind + ":" + str(recipe.key),
+				"kind": kind, "recipe": recipe})
+	elif market_tab == "enchant":
+		for ench in _enchant_options():
+			out.append({"id": "ench:%s:%s" % [str(ench.slot),
+				str(ench.kind)], "kind": "enchant", "ench": ench})
+	else:
+		for slot_key in ["weapon", "armor", "accessory", "shoes",
+				"hat"]:
+			out.append({"id": "refine:" + slot_key,
+				"kind": "refine", "slot": slot_key})
+	return out
+
+## Satu sumber stok FORGE: dihitung sekali per refresh, dipakai kartu
+## info semua tab + baris biaya detail + safeguard, jadi jumlah
+## Ember/Aegis Ore tidak pernah beda antar tab dalam satu tampilan.
+func _forge_stock() -> Dictionary:
+	return {"useful": _useful_material_total(),
+		"cores": _boss_core_total(),
+		"ember_ore": _stack_count("ember_ore"),
+		"aegis_ore": _stack_count("aegis_ore"),
+		"silver": silver}
+
+func _forge_stock_now() -> Dictionary:
+	return forge_stock_cache if not forge_stock_cache.is_empty() \
+		else _forge_stock()
+
+## Baris kebutuhan [teks, cukup] untuk detail; kurang = merah.
+func _forge_cost_lines(entry: Dictionary) -> Array:
+	var st: = _forge_stock_now()
+	var lines: Array = []
+	var kind: String = str(entry.kind)
+	if kind == "craft" or kind == "accessory":
+		var recipe: Dictionary = entry.recipe
+		if kind == "accessory":
+			var mat_key: String = str(recipe.mat_key)
+			lines.append([_tr("%s: %d/%d", "%s: %d/%d") % [
+				_stack_name(mat_key), _stack_count(mat_key),
+				int(recipe.mat_count)],
+				_stack_count(mat_key) >= int(recipe.mat_count)
+				and not _stack_locked(mat_key)])
+		else:
+			lines.append([_tr("Material berguna: %d/%d",
+				"Useful materials: %d/%d") % [
+				int(st.useful), int(recipe.mats)],
+				int(st.useful) >= int(recipe.mats)])
+		if int(recipe.cores) > 0:
+			lines.append([_tr("Inti Boss: %d/%d",
+				"Boss Cores: %d/%d") % [int(st.cores),
+				int(recipe.cores)],
+				int(st.cores) >= int(recipe.cores)])
+		lines.append([_tr("Silver: %s/%s", "Silver: %s/%s") % [
+			_fmt_price(int(st.silver)),
+			_fmt_price(int(recipe.silver))],
+			int(st.silver) >= int(recipe.silver)])
+	elif kind == "enchant":
+		var ench: Dictionary = entry.ench
+		var it: Dictionary = equipped[str(ench.slot)]
+		var cur_lv: = int(it.get("ench_lv", 0)) \
+			if not it.is_empty() \
+			and str(it.get("ench_kind", "")) == str(ench.kind) else 0
+		var next_lv: = cur_lv + 1
+		lines.append([_tr("Material berguna: %d/%d",
+			"Useful materials: %d/%d") % [int(st.useful),
+			2 + next_lv * 2],
+			int(st.useful) >= 2 + next_lv * 2])
+		lines.append([_tr("Silver: %s/%s", "Silver: %s/%s") % [
+			_fmt_price(int(st.silver)),
+			_fmt_price(150 + next_lv * 120)],
+			int(st.silver) >= 150 + next_lv * 120])
+	else:
+		var slot_key: String = str(entry.slot)
+		var it2: Dictionary = equipped[slot_key]
+		if not it2.is_empty():
+			var q21: = _refine_quote21(slot_key)
+			if not bool(q21.get("max", false)):
+				lines.append([_tr("%s: %d/%d", "%s: %d/%d") % [
+					_stack_name(str(q21.ore)),
+					int(st[str(q21.ore)]), int(q21.ore_n)],
+					int(st[str(q21.ore)]) >= int(q21.ore_n)])
+				lines.append([_tr("Silver: %s/%s",
+					"Silver: %s/%s") % [
+					_fmt_price(int(st.silver)),
+					_fmt_price(int(q21.cost))],
+					int(st.silver) >= int(q21.cost)])
+	return lines
+
+func _forge_can(entry: Dictionary) -> bool:
+	for line in _forge_cost_lines(entry):
+		if not bool(line[1]):
+			return false
+	return true
+
+## Tombol aksi aktif hanya bila bahan+silver cukup DAN target valid
+## (gear terpasang, belum MAX). Selain itu abu-abu tidak bisa ditekan.
+func _forge_action_enabled(entry: Dictionary) -> bool:
+	if not _forge_can(entry):
+		return false
+	var kind: String = str(entry.kind)
+	if kind == "enchant":
+		var ench: Dictionary = entry.ench
+		var it: Dictionary = equipped[str(ench.slot)]
+		if it.is_empty():
+			return false
+		var cur_lv: = int(it.get("ench_lv", 0)) \
+			if str(it.get("ench_kind", "")) == str(ench.kind) else 0
+		return cur_lv < 5
+	if kind == "refine":
+		var it2: Dictionary = equipped[str(entry.slot)]
+		return not it2.is_empty() \
+			and not bool(_refine_quote21(str(entry.slot)).get(
+				"max", false))
+	return true
+
+func _refresh_forge_screen() -> void :
+	if forge_dyn == null:
+		return
+	for c in forge_dyn.get_children():
+		forge_dyn.remove_child(c)
+		c.queue_free()
+	forge_stock_cache = _forge_stock()
+	forge_screen.title_label.text = _tr("BENGKEL GARETH",
+		"GARETH'S FORGE")
+	forge_screen.stat_label.text = "Silver: %s" % _fmt_price(silver)
+	var gold: = Color(0.96, 0.78, 0.42, 0.95)
+	# Tab kiri: Craft / Enchant / Refine.
+	var tabs: = [["craft", "Craft", "gear_dagger_ember"],
+		["enchant", "Enchant", "gear_staff_ember"],
+		["refine", "Refine", "item_ember_ore"]]
+	for i in range(tabs.size()):
+		var tab: String = tabs[i][0]
+		var active: bool = market_tab == tab
+		var tb: = _fg_btn("", Vector2(24, 104 + i * 114),
+			Vector2(320, 100),
+			Color(0.42, 0.32, 0.1, 0.97) if active
+			else Color(0.05, 0.1, 0.2, 0.88),
+			gold if active else Color(0.45, 0.55, 0.75, 0.55), 24)
+		_fg_icon(str(tabs[i][2]), Vector2(40, 128 + i * 114),
+			Vector2(52, 52))
+		_fg_label(str(tabs[i][1]), Vector2(108, 104 + i * 114),
+			Vector2(224, 100), 24, Color(1, 0.96, 0.88))
+		tb.pressed.connect(func() -> void :
+			market_tab = tab
+			forge_page = 0
+			forge_sel_id = ""
+			_refresh_forge_screen())
+	# Kartu info kiri bawah: stok bahan, semua teks di dalam kartu.
+	_fg_card(Vector2(24, 460), Vector2(320, 236))
+	var info: = _tr(
+		"Material berguna: %d\nInti Boss: %d\nEmber Ore: %d\nAegis Ore: %d\nSilver: %s",
+		"Useful materials: %d\nBoss Cores: %d\nEmber Ore: %d\nAegis Ore: %d\nSilver: %s") % [
+		int(forge_stock_cache.useful), int(forge_stock_cache.cores),
+		int(forge_stock_cache.ember_ore),
+		int(forge_stock_cache.aegis_ore),
+		_fmt_price(int(forge_stock_cache.silver))]
+	var info_lab: = _fg_label(info, Vector2(44, 480),
+		Vector2(280, 196), 19, Color(0.92, 0.95, 1))
+	info_lab.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	info_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Baris kategori craft / keterangan tab di atas daftar tengah.
+	if market_tab == "craft":
+		var cats: = [["gear", _tr("Senjata/Armor", "Wpn/Armor")],
+			["accessory", _tr("Aksesori", "Accessories")],
+			["shoeshat", _tr("Sepatu/Topi", "Shoes/Hat")],
+			["setgear", _tr("Set Gear", "Set Gear")]]
+		for ci in range(cats.size()):
+			var ckey: String = cats[ci][0]
+			var cb: = _fg_btn(str(cats[ci][1]),
+				Vector2(368 + ci * 160, 104), Vector2(152, 64),
+				Color(0.42, 0.32, 0.1, 0.97) if craft_cat == ckey
+				else Color(0.05, 0.1, 0.2, 0.88),
+				gold if craft_cat == ckey
+				else Color(0.45, 0.55, 0.75, 0.55), 19)
+			cb.pressed.connect(func() -> void :
+				craft_cat = ckey
+				craft_page = 0
+				forge_page = 0
+				forge_sel_id = ""
+				_refresh_forge_screen())
+	else:
+		_fg_card(Vector2(368, 104), Vector2(632, 64))
+		var strip_lab: = _fg_label(_tr("Efek permanen di gear terpasang, maks Lv5.",
+				"Permanent effect on equipped gear, max Lv5.")
+			if market_tab == "enchant" else
+			_tr("Maks +10, +1/+2 pasti. Gagal di +8 ke atas turun 1 level.",
+				"Max +10, +1/+2 sure. Fail at +8 and above drops 1 level."),
+			Vector2(384, 104), Vector2(600, 64), 18,
+			Color(0.92, 0.95, 1), HORIZONTAL_ALIGNMENT_CENTER)
+		strip_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		strip_lab.clip_text = false
+		strip_lab.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	var entries: = _forge_entries()
+	var pages: = maxi(1, int(ceil(float(entries.size()) / 4.0)))
+	forge_page = clampi(forge_page, 0, pages - 1)
+	# Seleksi: pertahankan bila masih ada, selain itu entri pertama halaman.
+	var sel: Dictionary = {}
+	for entry in entries:
+		if str(entry.id) == forge_sel_id:
+			sel = entry
+	if sel.is_empty() and not entries.is_empty():
+		sel = entries[mini(forge_page * 4, entries.size() - 1)]
+		forge_sel_id = str(sel.id)
+	for slot in range(4):
+		var ei: = forge_page * 4 + slot
+		if ei >= entries.size():
+			break
+		_forge_list_card(entries[ei], Vector2(368, 184 + slot * 116),
+			str(entries[ei].id) == forge_sel_id, gold)
+	# Pager daftar tengah.
+	var prev_b: = _fg_btn("<", Vector2(368, 648), Vector2(72, 48),
+		Color(0.06, 0.12, 0.24, 0.92), Color(0.85, 0.68, 0.36, 0.9), 24)
+	prev_b.disabled = forge_page <= 0
+	prev_b.pressed.connect(func() -> void :
+		forge_page -= 1
+		forge_sel_id = ""
+		_refresh_forge_screen())
+	_fg_card(Vector2(452, 648), Vector2(464, 48))
+	_fg_label(_tr("Halaman %d/%d", "Page %d/%d") % [forge_page + 1,
+		pages], Vector2(452, 648), Vector2(464, 48), 20,
+		Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+	var next_b: = _fg_btn(">", Vector2(928, 648), Vector2(72, 48),
+		Color(0.06, 0.12, 0.24, 0.92), Color(0.85, 0.68, 0.36, 0.9), 24)
+	next_b.disabled = forge_page + 1 >= pages
+	next_b.pressed.connect(func() -> void :
+		forge_page += 1
+		forge_sel_id = ""
+		_refresh_forge_screen())
+	if not sel.is_empty():
+		_forge_detail(sel, gold)
+
+## Kartu resep tengah: ketuk untuk memilih, detail tampil di kanan.
+func _forge_list_card(entry: Dictionary, pos: Vector2,
+		selected: bool, gold: Color) -> void :
+	_fg_card(pos, Vector2(632, 104),
+		Color(0.16, 0.13, 0.05, 0.95) if selected
+		else Color(0.05, 0.1, 0.2, 0.88),
+		gold if selected else Color(0.45, 0.55, 0.75, 0.55))
+	var head: = _forge_entry_head(entry)
+	_fg_item_frame(pos, int(head.rarity))
+	_fg_icon(str(head.icon), pos + Vector2(16, 16), Vector2(72, 72))
+	_fg_label(str(head.name), pos + Vector2(104, 8),
+		Vector2(512, 40), 25, Color.WHITE)
+	_fg_label(str(head.stat), pos + Vector2(104, 48),
+		Vector2(512, 30), 19, Color(0.82, 0.89, 1))
+	var can: = _forge_can(entry)
+	var sub_col: = Color(0.75, 0.95, 0.8) if can \
+		else Color(1.0, 0.45, 0.4)
+	if str(entry.kind) == "refine":
+		# Teks peluang refine: merah HANYA bila ada risiko gagal
+		# (rate < 100%); "To +1 - 100%" tidak merah walau ore kurang.
+		var rit: Dictionary = equipped[str(entry.slot)]
+		if not rit.is_empty():
+			var rq: = _refine_quote21(str(entry.slot))
+			sub_col = Color(0.96, 0.85, 0.55) \
+				if bool(rq.get("max", false)) \
+				else (Color(0.75, 0.95, 0.8)
+					if int(rq.rate) >= 100
+					else Color(1.0, 0.45, 0.4))
+	_fg_label(str(head.sub), pos + Vector2(104, 76),
+		Vector2(512, 26), 17, sub_col)
+	if str(head.get("ench_kind", "")) != "":
+		_fg_element_badge(pos + Vector2(76, 2),
+			str(head.ench_kind))
+	var pick: = _fg_btn("", pos, Vector2(632, 104),
+		Color(0, 0, 0, 0), Color(0, 0, 0, 0), 20)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		pick.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	var eid: String = str(entry.id)
+	pick.pressed.connect(func() -> void :
+		forge_sel_id = eid
+		_refresh_forge_screen())
+
+## Hapus awalan simbol enchant (F, *, x, G, +, >) dari teks FORGE;
+## elemen ditunjukkan badge warna, bukan huruf.
+func _forge_clean_ench_text(text: String) -> String:
+	var out: = text
+	for kind in ENCH_DEFS:
+		var d: Dictionary = ENCH_DEFS[kind]
+		for nm in [str(d.name), str(d.name_id)]:
+			out = out.replace("%s %s Lv" % [str(d.symbol), nm],
+				"%s Lv" % nm)
+	return out
+
+## Badge lingkaran warna elemen enchant (ikon elemen khusus tidak ada
+## di aset, jadi warna per elemen di pojok bingkai item).
+func _fg_element_badge(pos: Vector2, kind: String) -> void :
+	var col: Color = {"flame": Color(1.0, 0.45, 0.2),
+		"frost": Color(0.45, 0.85, 1.0),
+		"venom": Color(0.45, 0.95, 0.4),
+		"guardian": Color(0.96, 0.78, 0.42),
+		"vitality": Color(1.0, 0.55, 0.7),
+		"swift": Color(0.4, 0.95, 0.85),
+		"wisdom": Color(0.75, 0.6, 1.0)}.get(kind,
+		Color(0.8, 0.85, 0.95))
+	var badge: = Panel.new()
+	badge.position = pos * CLASS31_S
+	badge.size = Vector2(30, 30) * CLASS31_S
+	badge.add_theme_stylebox_override("panel", MenuScreen.style(
+		col, Color(0.04, 0.08, 0.17, 0.95), 2,
+		int(15.0 * CLASS31_S)))
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	forge_dyn.add_child(badge)
+
+## Nama/stat/subjudul entri; stat dari sumber yang sama dengan detail.
+func _forge_entry_head(entry: Dictionary) -> Dictionary:
+	var kind: String = str(entry.kind)
+	if kind == "craft" or kind == "accessory":
+		var recipe: Dictionary = entry.recipe
+		var key: String = str(recipe.key)
+		var rarity: = int(GEAR_DEFS[key].rarity)
+		var preview: = _forge_preview_item(key)
+		return {"name": "%s (%s)" % [GEAR_DEFS[key].name,
+			RARITY_NAME[rarity] if _is_en()
+			else RARITY_NAME_ID[rarity]],
+			"stat": _forge_clean_ench_text(_item_stat_text(preview)),
+			"ench_kind": "", 
+			"sub": _tr("Biaya %s silver", "Cost %s silver")
+				% _fmt_price(int(recipe.silver)),
+			"icon": "gear_" + key, "rarity": rarity}
+	if kind == "enchant":
+		var ench: Dictionary = entry.ench
+		var slot_key: String = str(ench.slot)
+		var it: Dictionary = equipped[slot_key]
+		var cur_lv: = int(it.get("ench_lv", 0)) \
+			if not it.is_empty() \
+			and str(it.get("ench_kind", "")) == str(ench.kind) else 0
+		var slot_name: String = {"weapon": _tr("Senjata", "Weapon"),
+			"armor": "Armor", "shoes": "Shoes",
+			"hat": "Hat"}[slot_key]
+		return {"name": "%s - %s" % [
+			_tr(str(ENCH_DEFS[str(ench.kind)].name_id),
+				str(ENCH_DEFS[str(ench.kind)].name)), slot_name],
+			"stat": _tr(str(ench.desc_id), str(ench.desc)),
+			"ench_kind": str(ench.kind),
+			"sub": _tr("Pasang gear dulu di TAS",
+					"Equip gear in the BAG first") if it.is_empty()
+				else ("Lv5 MAX" if cur_lv >= 5
+				else "Lv%d -> Lv%d" % [cur_lv, cur_lv + 1]),
+			"icon": "gear_" + str(it.key) if not it.is_empty()
+				else {"weapon": "gear_dagger_ember",
+					"armor": "gear_armor_leather",
+					"shoes": "gear_shoes_traveler",
+					"hat": "gear_hat_traveler"}[slot_key],
+			"rarity": _item_rarity(it) if not it.is_empty() else 0}
+	var slot_key2: String = str(entry.slot)
+	var it2: Dictionary = equipped[slot_key2]
+	if it2.is_empty():
+		return {"name": _tr("%s kosong", "%s empty")
+			% slot_key2.capitalize(),
+			"stat": _tr("Pasang gear di TAS dulu",
+				"Equip gear in the BAG first"), "sub": "",
+			"icon": {"weapon": "gear_dagger_ember",
+				"armor": "gear_armor_leather",
+				"accessory": "gear_acc_bronze_ring",
+				"shoes": "gear_shoes_traveler",
+				"hat": "gear_hat_traveler"}[slot_key2],
+			"rarity": 0, "ench_kind": ""}
+	var q21: = _refine_quote21(slot_key2)
+	return {"name": _forge_clean_ench_text(_item_name(it2)),
+		"stat": _forge_clean_ench_text(_item_stat_text(it2)),
+		"ench_kind": str(it2.get("ench_kind", "")),
+		"sub": "MAX +10" if bool(q21.get("max", false))
+			else _tr("Ke +%d - %d%% - %s", "To +%d - %d%% - %s") % [
+				int(q21.target), int(q21.rate),
+				_refine_gain_text21(q21.gain)],
+		"icon": "gear_" + str(it2.key),
+		"rarity": _item_rarity(it2)}
+
+## Panel detail kanan: stat sama dengan daftar, bahan merah jika kurang,
+## tombol aksi memanggil logika lama persis.
+func _forge_detail(entry: Dictionary, gold: Color) -> void :
+	var pos: = Vector2(1024, 104)
+	_fg_card(pos, Vector2(552, 592),
+		Color(0.04, 0.08, 0.17, 0.95), gold)
+	var head: = _forge_entry_head(entry)
+	_fg_item_frame(pos + Vector2(24, 24), int(head.rarity))
+	_fg_icon(str(head.icon), pos + Vector2(40, 40), Vector2(72, 72))
+	if str(head.get("ench_kind", "")) != "":
+		_fg_element_badge(pos + Vector2(100, 26),
+			str(head.ench_kind))
+	var name_lab: = _fg_label(str(head.name), pos + Vector2(132, 28),
+		Vector2(396, 76), 26, Color.WHITE)
+	name_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_lab.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_fg_label(str(head.stat), pos + Vector2(28, 132),
+		Vector2(496, 36), 21, Color(0.82, 0.89, 1))
+	var note: = ""
+	var kind: String = str(entry.kind)
+	if kind == "craft" or kind == "accessory":
+		note = _tr("Stat contoh tengah; hasil akhir di-roll.",
+			"Mid-range preview; final stats are rolled.")
+		if kind == "accessory":
+			note += "\n" + _tr("Drop material: %s",
+				"Material drops from: %s") % str(entry.recipe.src)
+	elif kind == "enchant":
+		note = str(head.sub)
+	else:
+		var it: Dictionary = equipped[str(entry.slot)]
+		if not it.is_empty():
+			var q21: = _refine_quote21(str(entry.slot))
+			if not bool(q21.get("max", false)):
+				note = _tr("Berhasil: %s\nGagal: %s",
+					"Success: %s\nFail: %s") % [
+					_refine_gain_text21(q21.gain),
+					_tr("turun 1 level", "drops 1 level")
+					if int(q21.target) >= 8
+					else _tr("level aman", "level stays safe")]
+	var note_lab: = _fg_label(note, pos + Vector2(28, 176),
+		Vector2(496, 76), 19, Color(0.92, 0.95, 1))
+	note_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_lab.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var y: = 268.0
+	for line in _forge_cost_lines(entry):
+		_fg_label(str(line[0]), pos + Vector2(28, y),
+			Vector2(496, 34), 20,
+			Color(0.75, 0.95, 0.8) if bool(line[1])
+			else Color(1.0, 0.45, 0.4))
+		y += 40.0
+	if kind == "refine":
+		var sg: = _fg_btn(_tr("Safeguard Inti Boss: %s (punya %d)",
+				"Boss Core Safeguard: %s (have %d)") % [
+				"ON" if refine_safeguard21 else "OFF",
+				int(_forge_stock_now().cores)],
+			pos + Vector2(28, 412), Vector2(496, 56),
+			Color(0.08, 0.3, 0.18, 0.97) if refine_safeguard21
+			else Color(0.05, 0.1, 0.2, 0.88),
+			Color(0.45, 0.95, 0.62, 0.9), 19)
+		sg.pressed.connect(func() -> void :
+			refine_safeguard21 = not refine_safeguard21
+			_refresh_forge_screen())
+	var action_text: String = {"craft": "CRAFT",
+		"accessory": "CRAFT", "enchant": "ENCHANT",
+		"refine": "REFINE"}[kind]
+	var act: = _fg_btn(action_text, pos + Vector2(28, 492),
+		Vector2(496, 72), Color(0.08, 0.3, 0.18, 0.97),
+		Color(0.45, 0.95, 0.62, 0.9), 26)
+	act.disabled = not _forge_action_enabled(entry)
+	var entry_c: Dictionary = entry
+	act.pressed.connect(func() -> void : _forge_action(entry_c))
+
+func _forge_action(entry: Dictionary) -> void :
+	var kind: String = str(entry.kind)
+	if kind == "craft" or kind == "accessory":
+		var recipe: Dictionary = entry.recipe
+		var key: String = str(recipe.key)
+		var rarity: = int(GEAR_DEFS[key].rarity)
+		var do_craft: = func() -> void :
+			if kind == "accessory":
+				_craft_accessory(key)
+			else:
+				_craft_item(key)
+		# Epic/Legendary minta konfirmasi dulu (ConfirmDialog bersama).
+		if rarity >= 2 and _forge_can(entry):
+			ConfirmDialog.show_dialog(forge_dyn,
+				_tr("CRAFT %s?", "CRAFT %s?") % [
+					(RARITY_NAME[rarity] if _is_en()
+					else RARITY_NAME_ID[rarity]).to_upper()],
+				_tr("%s (%s) seharga %s silver akan ditempa. Bahan dan silver terpakai.",
+					"%s (%s) will be forged for %s silver. Materials and silver will be spent.") % [
+					GEAR_DEFS[key].name,
+					RARITY_NAME[rarity] if _is_en()
+					else RARITY_NAME_ID[rarity],
+					_fmt_price(int(recipe.silver))],
+				_tr("Ya, Craft", "Yes, Craft"),
+				_tr("Batal", "Cancel"), do_craft,
+				func() -> void : _refresh_forge_screen(), false)
+		else:
+			do_craft.call()
+	elif kind == "enchant":
+		_enchant_item(str(entry.ench.slot), str(entry.ench.kind))
+	else:
+		_refine_item(str(entry.slot))
+
+# --- ACHIEVEMENT + DAILY (MenuScreen, segaya INVENTORY) ---
+# Hanya tampilan: logika klaim sama persis (_claim_daily171 /
+# _claim_achieve171, _daily_state171, _achieve_defs171).
+
+func _build_reward_screen(_ui: CanvasLayer) -> void :
+	reward_screen = MenuScreen.new()
+	reward_screen.theme = _fantasy_theme27()
+	ui_root27.add_child(reward_screen)
+	reward_screen.back_btn.tooltip_text = _tr("Kembali", "Back")
+	reward_screen.back_pressed.connect(_reward_back)
+	reward_dyn = Control.new()
+	reward_dyn.size = Vector2(1600, 720) * CLASS31_S
+	reward_dyn.mouse_filter = Control.MOUSE_FILTER_PASS
+	reward_screen.content.add_child(reward_dyn)
+	reward_screen.visible = false
+	get_viewport().size_changed.connect(_layout_reward_screen)
+	_layout_reward_screen()
+
+func _layout_reward_screen() -> void :
+	if reward_screen == null:
+		return
+	reward_screen.layout_screen(get_viewport_rect().size, UI_SCALE170,
+		ui_layer172.offset + ui_root27.position)
+
+func _rw_label(text: String, pos: Vector2, size_ref: Vector2,
+		font_ref: float, color: Color,
+		align: = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	return MenuScreen.make_label(reward_dyn, text, pos, size_ref,
+		font_ref, color, align)
+
+func _rw_btn(text: String, pos: Vector2, size_ref: Vector2, bg: Color,
+		border: Color, font_ref: float) -> Button:
+	var b: = MenuScreen.make_btn(reward_dyn, text, pos, size_ref, bg,
+		border, font_ref)
+	b.pressed.connect(func() -> void : _sfx("ui_click", -6.0))
+	return b
+
+func _rw_card(pos: Vector2, size_ref: Vector2,
+		bg: = Color(0.05, 0.1, 0.2, 0.88),
+		border: = Color(0.45, 0.55, 0.75, 0.55)) -> Panel:
+	return MenuScreen.make_card(reward_dyn, pos, size_ref, bg, border)
+
+func _rw_icon(icon_key: String, pos: Vector2, size_ref: Vector2) -> void :
+	_ensure_tex103(icon_key)
+	var tex: = _tex103_get(icon_key)
+	if tex == null:
+		tex = load(AssetPaths.p(icon_key))
+	if tex == null:
+		return
+	var icon: = TextureRect.new()
+	icon.texture = tex
+	icon.position = pos * CLASS31_S
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.custom_minimum_size = Vector2.ZERO
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reward_dyn.add_child(icon)
+	icon.size = size_ref * CLASS31_S
+	icon.set_deferred("size", size_ref * CLASS31_S)
+
+func _refresh_reward_screen() -> void :
+	if reward_dyn == null:
+		return
+	for c in reward_dyn.get_children():
+		reward_dyn.remove_child(c)
+		c.queue_free()
+	var gold: = Color(0.96, 0.78, 0.42, 0.95)
+	if misc_mode == "mail" or reward_mode171 == "mail":
+		_refresh_mail_screen(gold)
+	elif reward_mode171 == "daily":
+		_refresh_daily_screen(gold)
+	else:
+		_refresh_achieve_screen(gold)
+	_refresh_reward_badge171()
+
+func _refresh_daily_screen(gold: Color) -> void :
+	var st: = _daily_state171()
+	reward_screen.title_label.text = "DAILY LOGIN"
+	var streak_n: = int(st.streak)
+	reward_screen.stat_label.text = _tr("Streak: %d hari",
+		"Streak: %d day" if streak_n == 1
+		else "Streak: %d days") % streak_n
+	_rw_card(Vector2(24, 104), Vector2(1552, 64))
+	var sub: = _rw_label(_tr(
+		"Login tiap hari, klaim sekali, reward masuk Mail.",
+		"Log in daily, claim once, reward goes to Mail."),
+		Vector2(40, 104), Vector2(1520, 64), 20,
+		Color(0.92, 0.95, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 7 kartu hari dalam satu baris; semua teks di dalam kartu.
+	for i in range(7):
+		var rw: Dictionary = DAILY171[i]
+		var pos: = Vector2(24 + i * 224, 184)
+		var is_today: bool = i == int(st.day_idx)
+		var claimed: bool = is_today and bool(st.claimed_today)
+		_rw_card(pos, Vector2(208, 300),
+			Color(0.16, 0.13, 0.05, 0.95) if is_today and not claimed
+			else Color(0.05, 0.1, 0.2, 0.88),
+			gold if is_today else Color(0.45, 0.55, 0.75, 0.55))
+		_rw_label(_tr("Hari %d", "Day %d") % (i + 1),
+			pos + Vector2(12, 16), Vector2(184, 40), 26,
+			Color(1, 0.95, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+		_rw_icon("ui_daily_ai", pos + Vector2(60, 64),
+			Vector2(88, 88))
+		var rlab: = _rw_label(_reward_text171(int(rw.silver),
+			str(rw.item), int(rw.item_n)).replace(" + ", "\n+ "),
+			pos + Vector2(12, 164), Vector2(184, 72), 19,
+			Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+		rlab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rlab.clip_text = false
+		rlab.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		rlab.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		_rw_label(_tr("Sudah klaim", "Claimed") if claimed
+			else (_tr("Hari ini", "Today") if is_today else ""),
+			pos + Vector2(12, 244), Vector2(184, 40), 20,
+			Color(0.75, 0.95, 0.8) if claimed else gold,
+			HORIZONTAL_ALIGNMENT_CENTER)
+	var claim: = _rw_btn(_tr("Sudah Klaim", "Claimed")
+		if bool(st.claimed_today)
+		else _tr("Klaim Hari Ini", "Claim Today"),
+		Vector2(540, 516), Vector2(520, 84),
+		Color(0.08, 0.3, 0.18, 0.97),
+		Color(0.45, 0.95, 0.62, 0.9), 28)
+	claim.disabled = bool(st.claimed_today)
+	claim.pressed.connect(func() -> void : _claim_daily171())
+
+func _refresh_achieve_screen(gold: Color) -> void :
+	reward_screen.title_label.text = "ACHIEVEMENT"
+	var defs: = _achieve_defs171()
+	# Yang bisa diklaim di atas, lalu berjalan, lalu sudah diklaim.
+	var rows: Array = []
+	var claimable: = 0
+	for a171 in defs:
+		var done: bool = int(a171.cur) >= int(a171.need)
+		var claimed: bool = bool(
+			achieve_claimed171.get(str(a171.id), false))
+		if done and not claimed:
+			claimable += 1
+		rows.append({"a": a171, "done": done, "claimed": claimed,
+			"rank": 0 if done and not claimed
+				else (2 if claimed else 1)})
+	rows.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+		return int(x.rank) < int(y.rank))
+	reward_screen.stat_label.text = _tr("Bisa diklaim: %d",
+		"Claimable: %d") % claimable
+	_rw_card(Vector2(24, 104), Vector2(1552, 64))
+	var sub: = _rw_label(_tr(
+		"Selesaikan target, klaim sekali, reward masuk Mail.",
+		"Finish targets, claim once, reward goes to Mail."),
+		Vector2(40, 104), Vector2(1520, 64), 20,
+		Color(0.92, 0.95, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 2 kolom kartu + progress bar; semua teks di dalam kartu.
+	for i in range(rows.size()):
+		var a171: Dictionary = rows[i].a
+		var done: bool = bool(rows[i].done)
+		var claimed: bool = bool(rows[i].claimed)
+		var pos: = Vector2(24 + (i % 2) * 784, 184 + (i / 2) * 116)
+		_rw_card(pos, Vector2(768, 104),
+			Color(0.16, 0.13, 0.05, 0.95) if done and not claimed
+			else Color(0.05, 0.1, 0.2, 0.88),
+			gold if done and not claimed
+			else Color(0.45, 0.55, 0.75, 0.55))
+		_rw_icon("ui_achieve_ai", pos + Vector2(16, 16),
+			Vector2(72, 72))
+		_rw_label(str(a171.name), pos + Vector2(104, 8),
+			Vector2(440, 38), 25, Color.WHITE)
+		_rw_label("%s - %s" % [str(a171.desc),
+			_reward_text171(int(a171.silver), str(a171.item),
+			int(a171.item_n))], pos + Vector2(104, 46),
+			Vector2(440, 30), 18, Color(0.82, 0.89, 1))
+		# Progress bar di dalam kartu.
+		var frac: = clampf(float(mini(int(a171.cur),
+			int(a171.need))) / float(maxi(1, int(a171.need))),
+			0.0, 1.0)
+		_rw_card(pos + Vector2(104, 80), Vector2(360, 16),
+			Color(0.03, 0.06, 0.12, 0.95),
+			Color(0.45, 0.55, 0.75, 0.55))
+		if frac > 0.0:
+			_rw_card(pos + Vector2(104, 80),
+				Vector2(maxf(16.0, 360.0 * frac), 16),
+				Color(0.2, 0.75, 0.35, 0.95)
+				if done else Color(0.25, 0.55, 0.95, 0.95),
+				Color(0, 0, 0, 0))
+		_rw_label("%d/%d" % [mini(int(a171.cur), int(a171.need)),
+			int(a171.need)], pos + Vector2(476, 72),
+			Vector2(68, 32), 18, Color(0.96, 0.93, 0.86))
+		var claim_off: bool = claimed or not done
+		var b: = _rw_btn(_tr("Sudah", "Claimed") if claimed
+			else _tr("Klaim", "Claim"),
+			pos + Vector2(560, 24), Vector2(184, 56),
+			Color(0.16, 0.18, 0.22, 0.92) if claim_off
+			else Color(0.08, 0.3, 0.18, 0.97),
+			Color(0.55, 0.58, 0.64, 0.9) if claim_off
+			else Color(0.45, 0.95, 0.62, 0.9), 22)
+		b.disabled = claim_off
+		var aid: = str(a171.id)
+		b.pressed.connect(func() -> void : _claim_achieve171(aid))
+
+
+# --- MAIL / EVENT / AUTO PLAY (MenuScreen, segaya INVENTORY) ---
+# Memakai kerangka reward_screen yang sama; hanya tampilan,
+# logika klaim/toggle lama tidak berubah.
+
+func _reward_back() -> void :
+	if misc_mode == "event":
+		_toggle_feature171("", false)
+	elif misc_mode == "auto":
+		_toggle_bot_panel(false)
+	else:
+		_toggle_reward171("", false)
+
+func _open_misc(mode: String) -> void :
+	misc_mode = mode
+	_close_dialog();_set_shop(false);_toggle_bag(false)
+	_toggle_map_panel(false);_toggle_equip_panel(false)
+	_toggle_class_panel(false);_toggle_skill_panel(false)
+	_toggle_settings_panel(false);_toggle_more_panel(false)
+	_toggle_social171("", false);_toggle_market_panel(false)
+	_toggle_pet_panel(false)
+	for c in reward_ui171:
+		c.visible = false
+	for c in feature_ui171:
+		c.visible = false
+	if market_screen:
+		market_screen.visible = false
+	if forge_screen:
+		forge_screen.visible = false
+	for c in bot_ui:
+		c.visible = false
+	if evo_overlay171:
+		evo_overlay171.visible = false
+	_layout_reward_screen()
+	reward_screen.visible = true
+	_refresh_misc_screen()
+	_refresh_party_frame171()
+
+func _close_misc() -> void :
+	if reward_screen:
+		reward_screen.visible = false
+	misc_mode = ""
+	_refresh_party_frame171()
+
+func _refresh_misc_screen() -> void :
+	if reward_dyn == null:
+		return
+	for c in reward_dyn.get_children():
+		reward_dyn.remove_child(c)
+		c.queue_free()
+	var gold: = Color(0.96, 0.78, 0.42, 0.95)
+	if misc_mode == "mail":
+		_refresh_mail_screen(gold)
+	elif misc_mode == "event":
+		_refresh_event_screen(gold)
+	elif misc_mode == "auto":
+		_refresh_auto_screen(gold)
+	_refresh_reward_badge171()
+
+func _misc_sub(text: String) -> void :
+	_rw_card(Vector2(24, 104), Vector2(1552, 64))
+	var sub: = _rw_label(text, Vector2(40, 104),
+		Vector2(1520, 64), 20, Color(0.92, 0.95, 1),
+		HORIZONTAL_ALIGNMENT_CENTER)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _refresh_mail_screen(gold: Color) -> void :
+	reward_screen.title_label.text = "MAIL"
+	reward_screen.stat_label.text = _tr("Belum diambil: %d",
+		"Unclaimed: %d") % mail171.size()
+	_misc_sub(_tr(
+		"Reward tersimpan di sini sampai diambil. Klaim sekali saja.",
+		"Rewards stay here until claimed. Claim once only."))
+	if mail171.is_empty():
+		_rw_card(Vector2(400, 260), Vector2(800, 180))
+		_rw_icon("ui_mail_ai", Vector2(756, 284), Vector2(88, 88))
+		_rw_label(_tr("Mail kosong. Klaim Daily/Achievement dulu ya.",
+			"Mailbox empty. Claim Daily/Achievement first."),
+			Vector2(440, 380), Vector2(720, 44), 22,
+			Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	# Daftar surat: maks 6 kartu tampil, sisanya disebut di bawah.
+	for i in range(mini(mail171.size(), 6)):
+		var m171: Dictionary = mail171[i]
+		var pos: = Vector2(24, 184 + i * 76)
+		_rw_card(pos, Vector2(1552, 68),
+			Color(0.16, 0.13, 0.05, 0.95), gold)
+		_rw_icon("ui_mail_ai", pos + Vector2(14, 8),
+			Vector2(52, 52))
+		_rw_label(str(m171.get(
+			"title_en" if _is_en() else "title_id", m171.title)),
+			pos + Vector2(84, 6), Vector2(760, 56), 24,
+			Color(1, 0.95, 0.85))
+		_rw_label(_reward_text171(int(m171.silver),
+			str(m171.item), int(m171.item_n)),
+			pos + Vector2(864, 6), Vector2(430, 56), 21,
+			Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_RIGHT)
+		var b: = _rw_btn(_tr("Ambil", "Claim"),
+			pos + Vector2(1320, 10), Vector2(208, 48),
+			Color(0.08, 0.3, 0.18, 0.97),
+			Color(0.45, 0.95, 0.62, 0.9), 22)
+		var mid: = str(m171.id)
+		b.pressed.connect(func() -> void : _claim_mail171(mid))
+	if mail171.size() > 6:
+		_rw_label(_tr("+%d mail lain, ambil yang atas dulu",
+			"+%d more mail, claim the top ones first")
+			% (mail171.size() - 6),
+			Vector2(24, 640), Vector2(900, 40), 19,
+			Color(0.96, 0.93, 0.86))
+	var allb: = _rw_btn(_tr("Ambil Semua", "Claim All"),
+		Vector2(1136, 632), Vector2(440, 64),
+		Color(0.42, 0.3, 0.1, 0.97), gold, 26)
+	allb.pressed.connect(func() -> void :
+		var ids171: Array = []
+		for mm171 in mail171:
+			ids171.append(str(mm171.id))
+		for id171 in ids171:
+			_claim_mail171(id171))
+
+
+func _refresh_event_screen(gold: Color) -> void :
+	_ensure_event171()
+	var ev171: = _event_today171()
+	var prog171: = _event_progress171(ev171)
+	var top171: = int(ev171.tiers[2])
+	reward_screen.title_label.text = "EVENT"
+	reward_screen.stat_label.text = _tr("Progres %d/%d",
+		"Progress %d/%d") % [prog171, top171]
+	# Banner event + progress bar; semua teks di dalam kartu.
+	_rw_card(Vector2(24, 104), Vector2(1552, 190),
+		Color(0.16, 0.13, 0.05, 0.95), gold)
+	_rw_icon("ui_event_ai", Vector2(52, 132), Vector2(134, 134))
+	_rw_label(str(ev171.name), Vector2(216, 120),
+		Vector2(1100, 54), 36, Color(1, 0.95, 0.85))
+	var desc: = _rw_label(str(ev171.desc), Vector2(216, 178),
+		Vector2(1100, 44), 22, Color(0.96, 0.93, 0.86))
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var frac: = clampf(float(prog171) / float(maxi(1, top171)),
+		0.0, 1.0)
+	_rw_card(Vector2(216, 236), Vector2(1040, 26),
+		Color(0.03, 0.06, 0.12, 0.95),
+		Color(0.45, 0.55, 0.75, 0.55))
+	if frac > 0.0:
+		_rw_card(Vector2(216, 236),
+			Vector2(maxf(26.0, 1040.0 * frac), 26),
+			Color(0.2, 0.75, 0.35, 0.95), Color(0, 0, 0, 0))
+	_rw_label("%d/%d" % [prog171, top171], Vector2(1280, 222),
+		Vector2(260, 54), 28, Color(1, 0.9, 0.55),
+		HORIZONTAL_ALIGNMENT_CENTER)
+	# 3 kartu tier.
+	for tier in range(3):
+		var pos: = Vector2(24 + tier * 528, 318)
+		var need171: = int(ev171.tiers[tier])
+		var claimed171: = _event_tier_claimed171(ev171, tier)
+		var done171: bool = prog171 >= need171
+		_rw_card(pos, Vector2(496, 264),
+			Color(0.16, 0.13, 0.05, 0.95)
+			if done171 and not claimed171
+			else Color(0.05, 0.1, 0.2, 0.88),
+			gold if done171 and not claimed171
+			else Color(0.45, 0.55, 0.75, 0.55))
+		_rw_label(_tr("Tier %d", "Tier %d") % (tier + 1),
+			pos + Vector2(24, 18), Vector2(448, 46), 30, gold,
+			HORIZONTAL_ALIGNMENT_CENTER)
+		_rw_label("%d/%d" % [mini(prog171, need171), need171],
+			pos + Vector2(24, 72), Vector2(448, 42), 26,
+			Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		var rw171: = _event_reward171(tier)
+		var rlab: = _rw_label(_reward_text171(int(rw171.silver),
+			str(rw171.item), int(rw171.item_n)),
+			pos + Vector2(24, 120), Vector2(448, 44), 22,
+			Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+		rlab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var claim_off: bool = claimed171 or not done171
+		var claim_b: = _rw_btn(_tr("Sudah Klaim", "Claimed")
+			if claimed171 else _tr("Klaim", "Claim"),
+			pos + Vector2(108, 182), Vector2(280, 60),
+			Color(0.16, 0.18, 0.22, 0.92) if claim_off
+			else Color(0.08, 0.3, 0.18, 0.97),
+			Color(0.55, 0.58, 0.64, 0.9) if claim_off
+			else Color(0.45, 0.95, 0.62, 0.9), 24)
+		claim_b.disabled = claim_off
+		var tier171: = tier
+		claim_b.pressed.connect(
+			func() -> void : _claim_event171(tier171))
+	# Rotasi + besok + catatan reset, di dalam kartu bawah.
+	_rw_card(Vector2(24, 606), Vector2(1552, 90))
+	var defs171: = _event_defs171()
+	var rot171: Array = []
+	for i in range(defs171.size()):
+		rot171.append(("> " if i == _event_idx171() else "")
+			+ str(defs171[i].name))
+	_rw_label(_tr("Rotasi: %s", "Rotation: %s")
+		% " - ".join(rot171),
+		Vector2(40, 612), Vector2(1520, 36), 19,
+		Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+	_rw_label(_tr("Besok: %s. Progres reset tengah malam. Reward belum diklaim tetap di Mail.",
+		"Tomorrow: %s. Progress resets at midnight. Unclaimed rewards stay in Mail.")
+		% str(defs171[(_event_idx171() + 1) % 4].name),
+		Vector2(40, 650), Vector2(1520, 36), 19,
+		Color(0.7, 0.8, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _refresh_auto_screen(gold: Color) -> void :
+	reward_screen.title_label.text = "AUTO PLAY"
+	reward_screen.stat_label.text = _tr("Status: %s", "Status: %s") \
+		% ("ON" if auto_mode else "OFF")
+	_misc_sub(_tr(
+		"Atur perilaku Auto Play. Perubahan langsung tersimpan.",
+		"Set Auto Play behaviour. Changes save immediately."))
+	# Pilih map "<" ">" di kartu atas.
+	_rw_card(Vector2(24, 184), Vector2(1552, 92),
+		Color(0.16, 0.13, 0.05, 0.95), gold)
+	_rw_icon("ui_map_ai", Vector2(48, 202), Vector2(56, 56))
+	_rw_label(_tr("Peta tujuan", "Target map"),
+		Vector2(124, 196), Vector2(330, 68), 26,
+		Color(1, 0.95, 0.85))
+	var prev_b: = _rw_btn("<", Vector2(470, 198), Vector2(84, 64),
+		Color(0.06, 0.12, 0.24, 0.92), gold, 32)
+	prev_b.pressed.connect(func() -> void : _bot_map_step(-1))
+	var map_lab: = _rw_label(_bot_map_text(),
+		Vector2(570, 196), Vector2(620, 68), 25,
+		Color(0.96, 0.93, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
+	map_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var next_b: = _rw_btn(">", Vector2(1206, 198), Vector2(84, 64),
+		Color(0.06, 0.12, 0.24, 0.92), gold, 32)
+	next_b.pressed.connect(func() -> void : _bot_map_step(1))
+	# 2 kolom sakelar ON/OFF; callback _bot_toggle lama persis.
+	var rows: Array = [
+		["auto", "Auto Play",
+			_tr("Berburu otomatis", "Hunt automatically"),
+			auto_mode, "act_auto_ai"],
+		["collect", _tr("Ambil Item", "Item Collect"),
+			_tr("Ambil drop di tanah", "Pick up drops"),
+			bot_collect, "ui_bag_ai"],
+		["skill", "Auto Skill",
+			_tr("Pakai skill otomatis", "Use skills automatically"),
+			bot_skill, "act_skill_ai"],
+		["potion_hp", "Auto Potion HP",
+			_tr("Minum saat HP < 40%", "Drink below 40% HP"),
+			auto_potion_on, "item_potion_hp"],
+		["potion_sp", "Auto Potion SP",
+			_tr("Minum saat SP < 25%", "Drink below 25% SP"),
+			auto_sp_on, "item_potion_sp"],
+		["sell_junk", _tr("Jual Junk Otomatis", "Auto Sell Junk"),
+			_tr("Saat tas penuh", "When the bag is full"),
+			bot_sell_junk171, "junk_rat_tail"],
+		["auto_return", _tr("Pulang Otomatis", "Auto Return"),
+			_tr("Saat potion habis", "When potions run out"),
+			bot_auto_return171, "ui_map_ai"]]
+	for i in range(rows.size()):
+		var row: Array = rows[i]
+		var on: bool = bool(row[3])
+		var pos: = Vector2(24 + (i % 2) * 784, 292 + (i / 2) * 104)
+		_rw_card(pos, Vector2(768, 92),
+			Color(0.08, 0.16, 0.1, 0.92) if on
+			else Color(0.05, 0.1, 0.2, 0.88),
+			Color(0.45, 0.95, 0.62, 0.9) if on
+			else Color(0.45, 0.55, 0.75, 0.55))
+		_rw_icon(str(row[4]), pos + Vector2(16, 18),
+			Vector2(56, 56))
+		_rw_label(str(row[1]), pos + Vector2(88, 10),
+			Vector2(440, 40), 25, Color(1, 0.95, 0.85))
+		_rw_label(str(row[2]), pos + Vector2(88, 50),
+			Vector2(440, 34), 19, Color(0.82, 0.89, 1))
+		var sw: = _rw_btn("ON" if on else "OFF",
+			pos + Vector2(552, 16), Vector2(192, 60),
+			Color(0.08, 0.3, 0.18, 0.97) if on
+			else Color(0.16, 0.18, 0.22, 0.92),
+			Color(0.45, 0.95, 0.62, 0.9) if on
+			else Color(0.55, 0.58, 0.64, 0.9), 26)
+		var key: String = str(row[0])
+		sw.pressed.connect(func() -> void : _bot_toggle(key))
+
 
 func _feature_label171(text: String, pos: Vector2, w: float, 
 		fsize: int, col: Color, center: = false) -> Label:
@@ -68922,6 +71022,14 @@ func _auction_pager171(pages171: int) -> void :
 		_refresh_feature171())
 
 func _refresh_feature171() -> void :
+	if misc_mode == "event" and reward_screen \
+			and reward_screen.visible:
+		_refresh_misc_screen()
+		return
+	if feature_mode171 == "auction" and market_screen\
+			and market_screen.visible:
+		_refresh_market_screen()
+		return
 	if not feature_content171:
 		return
 	for c in feature_content171.get_children():
@@ -75353,6 +77461,9 @@ func _visible_market_tabs() -> Array:
 	return out
 
 func _refresh_market_panel() -> void :
+	if forge_screen and forge_screen.visible:
+		_refresh_forge_screen()
+		return
 	if not market_panel:
 		return
 	_apply_market_tabs(market_panel.visible)
@@ -76515,10 +78626,30 @@ func _refine_item(slot_key: String, force_roll: = -1) -> String:
 func _toggle_market_panel(force = null, tab: = "") -> void :
 	if not market_panel:
 		return
-	var open: bool = ( not market_panel.visible) if force == null else bool(force)
+	var any_open: bool = market_panel.visible\
+		or (forge_screen != null and forge_screen.visible)
+	var open: bool = (not any_open) if force == null else bool(force)
 	if tab != "":
 		market_tab = tab
 	_finish_forge_anim()
+	# FORGE (Craft/Enchant/Refine) memakai MenuScreen sendiri;
+	# tab lain (toko Mira / pasar lama) tetap panel lama.
+	if open and market_tab in ["craft", "enchant", "refine"]:
+		_ensure_tex103_prefix(["gear_", "mat_", "junk_", "item_"])
+		_toggle_feature171("", false)
+		_close_dialog();_toggle_bag(false);_toggle_map_panel(false)
+		_toggle_bot_panel(false);_toggle_equip_panel(false)
+		_toggle_more_panel(false);_toggle_class_panel(false)
+		_toggle_skill_panel(false);_toggle_settings_panel(false)
+		for c in market_ui:
+			c.visible = false
+		_apply_market_tabs(false)
+		_layout_forge_screen()
+		forge_screen.visible = true
+		_refresh_forge_screen()
+		return
+	if forge_screen:
+		forge_screen.visible = false
 	if open:
 		_ensure_tex103_prefix(["gear_", "mat_", "junk_", "item_"])
 		_toggle_feature171("", false)

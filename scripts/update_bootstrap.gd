@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 11
-const BUNDLED_VERSION: = "v2.0"
+const BUNDLED_LABEL: = 12
+const BUNDLED_VERSION: = "v2.1"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
