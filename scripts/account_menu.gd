@@ -1,5 +1,5 @@
 extends Control
-## AccountMenu — Emberfall start menu (v1.4): Create Account / Login /
+## AccountMenu — Emberfall start menu (v1.5): Create Account / Login /
 ## Play as Guest, shown by the bootstrap before the main scene.
 ##
 ## Honest scope: accounts are LOCAL to this device / browser origin
@@ -7,6 +7,15 @@ extends Control
 ## save slot; Guest keeps using the pre-account save file, and a new
 ## account can claim (copy) that guest progress. See account_system.gd
 ## for the migration-ready record format.
+##
+## v1.5 mobile layout (phone test 27 Dec): on the real phone the
+## keyboard covers ~54% of the landscape height, so the free area
+## above it is only ~46% (~178 of 390) — shorter than the v1.4
+## compact panel (200), and the reported keyboard height was
+## over-counted, so bottom-aligning pushed the fields off the top
+## of the screen. Now the compact panel is ~152-162 tall, the
+## keyboard height is clamped to 58% of the viewport, and the
+## shift is hard-clamped so the panel top never leaves the screen.
 ##
 ## v1.4 mobile layout (phone test 27 Dec): the v1.3 panel filled
 ## the whole landscape screen and looked oversized/untidy, and the
@@ -287,8 +296,9 @@ func _set_typing(on: bool) -> void:
 	_tabs.visible = not on
 	_claim_check.visible = not on and _mode == "create" and _claim_available
 	for e in _edits:
-		(e as LineEdit).custom_minimum_size.y = 34.0 if on else 40.0
-	_primary_btn.custom_minimum_size.y = 38.0 if on else 42.0
+		(e as LineEdit).custom_minimum_size.y = 28.0 if on else 40.0
+	_primary_btn.custom_minimum_size.y = 32.0 if on else 42.0
+	_error_label.custom_minimum_size.y = 0.0 if on and _error_label.text == "" else 16.0
 	if not on:
 		_apply_shift(0.0)
 
@@ -320,11 +330,18 @@ func _process(_delta: float) -> void:
 			kb = kb_px * (vp_h / win_h)
 	if kb <= 0.0:
 		# Web does not always report a height; the phone keyboard
-		# takes roughly the lower 46% in landscape.
-		kb = vp_h * 0.46
+		# takes roughly the lower 54% in landscape.
+		kb = vp_h * 0.54
+	# Some phones report the keyboard height in a different unit
+	# than the window size, over-counting it badly (v1.4 phone
+	# test: implied 84% of the screen). Never trust more than 58%.
+	kb = minf(kb, vp_h * 0.58)
 	var panel_h := _panel.size.y
 	var bottom := (vp_h + panel_h) * 0.5
 	var shift := maxf(0.0, bottom - (vp_h - kb - 6.0))
+	# Hard clamp: the panel top must stay on screen no matter what
+	# height the device reports.
+	shift = minf(shift, maxf(0.0, (vp_h - panel_h) * 0.5 - 6.0))
 	_apply_shift(shift)
 
 
