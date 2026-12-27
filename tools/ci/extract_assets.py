@@ -15,6 +15,7 @@ Steps:
 Executes nothing from the pack.
 """
 import io
+import shutil
 import os
 import re
 import struct
@@ -111,6 +112,36 @@ def recover_images(root):
         sys.exit(1)
 
 
+# Story Cinema remake (2400x1080) overrides. The new binary images are
+# not in the origin pack, so CI would restore the old 256x288 images.
+# At release time put cinema_01.jpg .. cinema_06.jpg (q82) in
+# assets_override/story/ in the repo checkout (one manual GitHub web
+# upload, each <1 MB; the connector cannot push binaries). This step
+# copies them over the extracted old images and writes the matching
+# .import (lossy mode=1 quality 0.85, same uid/path as local project)
+# so the exported ctex stays ~jpg size instead of lossless ~2.8 MB
+# per image. Missing override = old image kept, with a warning.
+CINEMA_IMPORTS = {1: '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://dk61f1umsfar8"\npath="res://.godot/imported/cinema_01.jpg-1fdd1b79c4479aff9322db6276ea8d52.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/story/cinema_01.jpg"\ndest_files=["res://.godot/imported/cinema_01.jpg-1fdd1b79c4479aff9322db6276ea8d52.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.85\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 2: '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://cfnncln306uif"\npath="res://.godot/imported/cinema_02.jpg-ccf3963cf7a1935f4a94e28fa5572195.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/story/cinema_02.jpg"\ndest_files=["res://.godot/imported/cinema_02.jpg-ccf3963cf7a1935f4a94e28fa5572195.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.85\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 3: '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://b4c2m2y6je3tv"\npath="res://.godot/imported/cinema_03.jpg-154882283a5ebe2056092440f9602826.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/story/cinema_03.jpg"\ndest_files=["res://.godot/imported/cinema_03.jpg-154882283a5ebe2056092440f9602826.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.85\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 4: '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://b8ttw1suhlctx"\npath="res://.godot/imported/cinema_04.jpg-28967e6b6822113fec1494479cbea078.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/story/cinema_04.jpg"\ndest_files=["res://.godot/imported/cinema_04.jpg-28967e6b6822113fec1494479cbea078.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.85\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 5: '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://cw4hdcv4rigr3"\npath="res://.godot/imported/cinema_05.jpg-e55e634a017618c56fb06f0ad73e4a24.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/story/cinema_05.jpg"\ndest_files=["res://.godot/imported/cinema_05.jpg-e55e634a017618c56fb06f0ad73e4a24.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.85\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 6: '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://0ihjnbron36e"\npath="res://.godot/imported/cinema_06.jpg-1835db70171cb628be5baf022d826707.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/story/cinema_06.jpg"\ndest_files=["res://.godot/imported/cinema_06.jpg-1835db70171cb628be5baf022d826707.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.85\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n'}
+
+
+def apply_cinema_overrides(root, extract):
+    src_dir = os.path.join(root, "assets_override", "story")
+    dst_dir = os.path.join(extract, "assets", "story")
+    os.makedirs(dst_dir, exist_ok=True)
+    for i in range(1, 7):
+        name = f"cinema_0{i}.jpg"
+        src = os.path.join(src_dir, name)
+        if not os.path.exists(src):
+            print(f"WARN cinema override missing: {name} (old image kept)")
+            continue
+        shutil.copy(src, os.path.join(dst_dir, name))
+        with open(os.path.join(dst_dir, name + ".import"), "w") as f:
+            f.write(CINEMA_IMPORTS[i])
+        print(f"cinema override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+
+
 if __name__ == "__main__":
     extract_pack(PACK, EXTRACT)
     recover_images(EXTRACT)
+    apply_cinema_overrides(ROOT, EXTRACT)

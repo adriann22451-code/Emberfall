@@ -7,6 +7,7 @@ extends Control
 
 
 const AssetPathsWM = preload("res://scripts/asset_paths.gd")
+const MenuScreen = preload("res://scripts/menu_screen.gd")
 ## Denah wilayah dibaca dari data layout asli game (*_layout.gd):
 ## posisi oasis/altar/danau/cincin lava/landmark/cluster tidak disalin
 ## antarwilayah; template hanya gaya (portal, label, legenda).
@@ -2515,6 +2516,7 @@ func build_panel(ui: CanvasLayer) -> void :
 	scroll_box.position = Vector2(14, 44)
 	scroll_box.size = Vector2(196, 334)
 	scroll_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	MenuScreen.fix_scroll(scroll_box)
 	main_ref.ui_root27.add_child(scroll_box)
 	ui_items.append(scroll_box)
 	var card_list: = VBoxContainer.new()
@@ -2586,6 +2588,7 @@ func build_panel(ui: CanvasLayer) -> void :
 	detail_scroll.size = Vector2(168, 214)
 	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	MenuScreen.fix_scroll(detail_scroll)
 	main_ref.ui_root27.add_child(detail_scroll)
 	ui_items.append(detail_scroll)
 	info_label = Label.new()

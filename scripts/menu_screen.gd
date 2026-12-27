@@ -106,7 +106,21 @@ static func make_label(parent: Node, text: String, pos: Vector2,
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.set_meta("want_size", size_ref * S)
 	parent.add_child(l)
+	return l
+
+## Label multi-baris: autowrap dipasang sesudah teks membuat lebar
+## minimum label = lebar teks penuh, jadi ukuran harus dikembalikan
+## ke ukuran kartu supaya teks membungkus di dalam kartu, bukan
+## keluar kartu (War/Costume).
+static func wrap_label(l: Label) -> Label:
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.clip_text = false
+	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	if l.has_meta("want_size"):
+		l.size = l.get_meta("want_size")
 	return l
 
 static func make_btn(parent: Node, text: String, pos: Vector2,
@@ -151,3 +165,40 @@ static func make_card(parent: Node, pos: Vector2, size_ref: Vector2,
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(card)
 	return card
+
+## Perbaiki scroll sentuh (HP): tombol/kartu di dalam ScrollContainer
+## mouse_filter PASS (termasuk turunan, juga yang ditambah belakangan
+## saat daftar dibangun ulang) supaya geseran sampai ke
+## ScrollContainer; scroll_deadzone 16 supaya geser tidak dianggap
+## ketukan; horizontal mati; scrollbar hanya penanda (IGNORE, pemain
+## menggeser langsung di daftarnya).
+static func fix_scroll(sc: ScrollContainer) -> ScrollContainer:
+	sc.scroll_deadzone = 16
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.get_v_scroll_bar().mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.get_h_scroll_bar().mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not sc.child_entered_tree.is_connected(_scroll_child_entered):
+		sc.child_entered_tree.connect(_scroll_child_entered)
+	_scroll_pass_recursive(sc)
+	return sc
+
+static func _scroll_child_entered(c: Node) -> void:
+	if c is ScrollBar:
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return
+	if c is Control:
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+	if not c.child_entered_tree.is_connected(_scroll_child_entered):
+		c.child_entered_tree.connect(_scroll_child_entered)
+	_scroll_pass_recursive(c)
+
+static func _scroll_pass_recursive(n: Node) -> void:
+	for c in n.get_children():
+		if c is ScrollBar:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			continue
+		if c is Control:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		if not c.child_entered_tree.is_connected(_scroll_child_entered):
+			c.child_entered_tree.connect(_scroll_child_entered)
+		_scroll_pass_recursive(c)

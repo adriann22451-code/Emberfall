@@ -33,6 +33,7 @@ static func show_dialog(parent: Node, title: String, body: String,
 
 func setup(title: String, body: String, confirm_text: String,
 		cancel_text: String, danger: = true) -> void:
+	add_to_group("confirm_dialog")
 	layer = 121  # di atas popup Server & Save (120)
 	var root: = Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -134,3 +135,8 @@ func _dialog_btn(text: String, bg: Color, border: Color) -> Button:
 			MenuScreen.style(c, border, 2, int(14.0 * S)))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	return b
+
+## Tutup lewat tombol back: sama seperti menekan Cancel.
+func dismiss() -> void:
+	cancelled.emit()
+	queue_free()
