@@ -67,6 +67,52 @@ func _pt(pos: Vector2, origin: Vector2, span: Vector2) -> Vector2:
 	return (pos - origin) / span * size * zoom + pan
 func _wr(r: Rect2, origin: Vector2, span: Vector2) -> Rect2:
 	return Rect2(_pt(r.position, origin, span), r.size / span * size * zoom)
+func _smooth_world_pts(pts_w: Array, origin: Vector2,
+		span: Vector2) -> PackedVector2Array:
+	# Lengkungan Catmull-Rom lewat titik-titik dunia asli:
+	# kanal/garis tidak lagi patah-patah antar titik.
+	var out: = PackedVector2Array()
+	if pts_w.size() < 3:
+		for pw in pts_w:
+			out.append(_pt(pw, origin, span))
+		return out
+	for i in range(pts_w.size() - 1):
+		var p0: Vector2 = pts_w[maxi(i - 1, 0)]
+		var p1: Vector2 = pts_w[i]
+		var p2: Vector2 = pts_w[i + 1]
+		var p3: Vector2 = pts_w[mini(i + 2, pts_w.size() - 1)]
+		for k in range(12):
+			var u: = float(k) / 12.0
+			var u2: = u * u
+			var u3: = u2 * u
+			out.append(_pt(0.5 * ((2.0 * p1) + (-p0 + p2) * u
+				+ (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * u2
+				+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * u3),
+				origin, span))
+	out.append(_pt(pts_w[pts_w.size() - 1], origin, span))
+	return out
+func _curved_world_pts(pts_w: Array, origin: Vector2,
+		span: Vector2, amp_w: float) -> PackedVector2Array:
+	# Titik decor asli kanal Sablemere/garis Thalorion hampir
+	# segaris (deviasi maks ~109/~53 unit dunia = ~9/~4 px peta,
+	# lebih kecil dari lebar garisnya) sehingga lengkungan
+	# Catmull-Rom polos tidak terbaca. Di peta saja garisnya
+	# dibengkokkan S tegak lurus arahnya (nol di kedua ujung dan
+	# di tengah, jadi tetap lewat fitur tengah); data decor di
+	# main.gd (gambar tanah + jarak hiasan, bukan hazard/jalur
+	# gameplay) tidak diubah.
+	var smooth: = _smooth_world_pts(pts_w, origin, span)
+	var out: = PackedVector2Array()
+	var n: = smooth.size()
+	for i in range(n):
+		var t: = float(i) / float(maxi(n - 1, 1))
+		var a: Vector2 = smooth[maxi(i - 1, 0)]
+		var b: Vector2 = smooth[mini(i + 1, n - 1)]
+		var dir: = (b - a).normalized()
+		var perp: = Vector2(-dir.y, dir.x)
+		var off: = sin(TAU * t) * amp_w / span.x * size.x * zoom
+		out.append(smooth[i] + perp * off)
+	return out
 func _clamp_pan() -> void :
 	pan.x = clampf(pan.x, size.x - size.x * zoom, 0.0)
 	pan.y = clampf(pan.y, size.y - size.y * zoom, 0.0)
@@ -1061,6 +1107,24 @@ func _wobbly_world_pts(center_w: Vector2, radii_w: Vector2,
 		pts.append(_pt(center_w + Vector2(cos(a) * radii_w.x * f,
 			sin(a) * radii_w.y * f), origin, span))
 	return pts
+func _soft_rect_world_pts(rect_w: Rect2, origin: Vector2,
+		span: Vector2, seed_v: float,
+		grow: = 1.0) -> PackedVector2Array:
+	# Persegi lembut (superellipse) bertepi sedikit bergelombang:
+	# lantai istana terbaca persegi tapi tepinya bukan kotak panel.
+	var pts: = PackedVector2Array()
+	var c: Vector2 = rect_w.get_center()
+	var r: Vector2 = rect_w.size * 0.5 * grow
+	for i in range(48):
+		var a: = TAU * float(i) / 48.0
+		var ca: = cos(a)
+		var sa: = sin(a)
+		var f: = 1.0 + 0.02 * sin(seed_v + float(i) * 1.71)
+		pts.append(_pt(c + Vector2(
+			signf(ca) * pow(absf(ca), 0.45) * r.x * f,
+			signf(sa) * pow(absf(sa), 0.45) * r.y * f),
+			origin, span))
+	return pts
 func _cluster_landmarks(layout: Dictionary, origin: Vector2,
 		span: Vector2, sprs: Array, names: Array,
 		w: = 58.0, main_ci: int = 1) -> void :
@@ -1407,14 +1471,46 @@ func _denah_ground_draw(layout: Dictionary, rd: Dictionary,
 			# Istana: 4 sayap (perpustakaan NW, ballroom NE, taman
 			# SW, kript SE) + karpet prosesi dari data decor asli:
 			# avenues vertikal + barat + timur, takhta di tengah.
+			var wing_i: = 0
 			for wing in [Rect2(1450, -520, 900, 1280),
 					Rect2(2920, -520, 980, 1280),
 					Rect2(1450, 1220, 900, 880),
 					Rect2(2920, 820, 980, 1280)]:
-				draw_rect(_wr(wing, origin, span),
-					Color(0.24, 0.2, 0.38, 0.72))
-				draw_rect(_wr(wing, origin, span),
-					Color(0.62, 0.52, 0.85, 0.65), false, 1.6)
+				# Lantai istana marmer gelap halus: bidang tepi
+				# bergelombang berlapis memudar (bukan kotak panel,
+				# bukan pola catur), urat tipis kontras rendah,
+				# trim emas tipis mengikuti tepinya.
+				var wc: Vector2 = (wing as Rect2).get_center()
+				var wradii: Vector2 = (wing as Rect2).size * 0.5
+				for layer in range(3):
+					var grow: = 1.0 + float(2 - layer) * 0.045
+					draw_colored_polygon(_soft_rect_world_pts(wing,
+						origin, span, 3.0 + wing_i * 2.17, grow),
+						Color(0.23, 0.2, 0.38,
+						0.34 + float(layer) * 0.24))
+				# Urat marmer: lengkung tipis deterministik,
+				# alpha rendah supaya tidak menyaingi landmark.
+				for v in range(7):
+					var vein: = PackedVector2Array()
+					var vy: float = wing.position.y + wing.size.y \
+						* (0.14 + 0.12 * float(v))
+					for k in range(17):
+						var u: = float(k) / 16.0
+						vein.append(_pt(Vector2(
+							wing.position.x + wing.size.x * u,
+							vy + sin(u * 5.1 + float(v) * 1.93
+							+ float(wing_i)) * 46.0
+							+ cos(u * 11.7 + float(v)) * 16.0),
+							origin, span))
+					draw_polyline(vein,
+						Color(0.78, 0.74, 0.92, 0.16), 1.0, true)
+				# Trim emas mengikuti tepi bergelombang yang sama.
+				var trim: = _soft_rect_world_pts(wing, origin,
+					span, 3.0 + wing_i * 2.17, 0.985)
+				trim.append(trim[0])
+				draw_polyline(trim, Color(0.95, 0.78, 0.4, 0.55),
+					1.6, true)
+				wing_i += 1
 			for av in [Rect2(2576, -560, 128, 2660),
 					Rect2(1330, 1006, 1374, 128),
 					Rect2(2576, 386, 1374, 128)]:
@@ -1467,11 +1563,10 @@ func _denah_ground_draw(layout: Dictionary, rd: Dictionary,
 			# Rotunda pasang tengah + kanal bentuk S asli decor
 			# (chan168) + kolam pasang pools168. Tanpa jalan/air
 			# hazard di data; kanal ini fitur decor, bukan hazard.
-			var chan: = PackedVector2Array()
-			for cp2 in [Vector2(1420, -560), Vector2(1960, -160),
-					Vector2(2380, 260), Vector2(2760, 760),
-					Vector2(3220, 1280), Vector2(3920, 1980)]:
-				chan.append(_pt(cp2, origin, span))
+			var chan: = _curved_world_pts([Vector2(1420, -560),
+				Vector2(1960, -160), Vector2(2380, 260),
+				Vector2(2760, 760), Vector2(3220, 1280),
+				Vector2(3920, 1980)], origin, span, 330.0)
 			draw_polyline(chan, Color(0.08, 0.42, 0.46, 0.75),
 				17.0 * zoom, true)
 			draw_polyline(chan, Color(0.2, 0.72, 0.7, 0.65),
@@ -1489,15 +1584,14 @@ func _denah_ground_draw(layout: Dictionary, rd: Dictionary,
 					Color(0.55, 0.98, 0.94, 0.45), 1.8)
 		"thalorion":
 			# Jejak hantaman diagonal scar175 + kawah craters175.
-			var scar2: = PackedVector2Array()
-			for sp3 in [Vector2(1420, -560), Vector2(1960, -80),
-					Vector2(2380, 340), Vector2(2760, 820),
-					Vector2(3220, 1300), Vector2(3920, 1980)]:
-				scar2.append(_pt(sp3, origin, span))
+			var scar2: = _curved_world_pts([Vector2(1420, -560),
+				Vector2(1960, -80), Vector2(2380, 340),
+				Vector2(2760, 820), Vector2(3220, 1300),
+				Vector2(3920, 1980)], origin, span, 280.0)
 			draw_polyline(scar2, Color(0.16, 0.1, 0.3, 0.8),
 				9.0 * zoom, true)
-			draw_polyline(scar2, Color(0.62, 0.42, 0.98, 0.55),
-				3.5 * zoom, true)
+			draw_polyline(scar2, Color(0.72, 0.52, 1.0, 0.75),
+				4.5 * zoom, true)
 			for crater in [Vector2(1900, 100), Vector2(3500, 1500),
 					Vector2(2050, 1650)]:
 				draw_colored_polygon(_wobbly_world_pts(crater,
@@ -2301,7 +2395,7 @@ func _draw() -> void :
 		var boss_lbl: = ("ELITE %s" if bool(rd.get("elite", false)) else "BOSS %s") % rd.boss_name
 		var blw: = clampf(float(boss_lbl.length()) * 7.6 + 18.0, 90.0, 190.0)
 		var blc: = Vector2(clampf(boss_p.x, blw / 2 + 2.0, size.x - blw / 2 - 2.0),
-			clampf(boss_p.y - 34.0, 12.0, size.y - 12.0))
+			clampf(boss_p.y + 42.0, 12.0, size.y - 12.0))
 		if use_template:
 			# Label ELITE tidak boleh menimpa judul/legenda/label
 			# portal: coba kandidat posisi, ambil yang bebas
@@ -2311,13 +2405,14 @@ func _draw() -> void :
 			reserved.append_array(_label_rects)
 			var best_blc: = blc
 			var best_over: = INF
-			for off in [Vector2(0, -34), Vector2(0, 34),
+			# Label ELITE di bawah landmark lebih dulu; kandidat
+			# lain hanya fallback bila bertimpa judul/portal.
+			for off in [Vector2(0, 42), Vector2(0, 62),
+					Vector2(-95, 42), Vector2(95, 42),
 					Vector2(-95, 0), Vector2(95, 0),
-					Vector2(-95, -34), Vector2(95, -34),
-					Vector2(-95, 34), Vector2(95, 34),
-					Vector2(0, -60), Vector2(0, 60),
-					Vector2(-130, -52), Vector2(130, -52),
-					Vector2(-130, 52), Vector2(130, 52)]:
+					Vector2(-130, 52), Vector2(130, 52),
+					Vector2(0, -42), Vector2(-95, -42),
+					Vector2(95, -42), Vector2(0, -62)]:
 				var cand: = Vector2(
 					clampf(boss_p.x + off.x, blw / 2 + 2.0,
 						size.x - blw / 2 - 2.0),
