@@ -10,7 +10,7 @@ extends Control
 
 const BUNDLED_LABEL: = 27
 const BUNDLED_VERSION: = "v3.6"
-const MANIFEST_URL: = "https://adriann22451-code.github.io/monster-hunt/monster-hunt-online/apk-update.json"
+const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
 const TMP_PACK: = "user://emberfall_update_tmp.pck"
