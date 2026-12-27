@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 1
-const BUNDLED_VERSION: = "v1.0"
+const BUNDLED_LABEL: = 2
+const BUNDLED_VERSION: = "v1.1"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -160,8 +160,15 @@ func _parse_manifest(body: PackedByteArray) -> Dictionary:
 		return {}
 	if not (url.begins_with("https://") or url.begins_with("http://127.0.0.1")):
 		return {}
+	var parts: Array = []
+	var raw_parts: Variant = m.get("pack_parts", [])
+	if raw_parts is Array:
+		for part_url in raw_parts:
+			var u: = str(part_url)
+			if u.begins_with("https://") or u.begins_with("http://127.0.0.1"):
+				parts.append(u)
 	return {"label": label, "version": str(m.get("version", "")), 
-		"pack_url": url, "sha256": sha, "size": size}
+		"pack_url": url, "pack_parts": parts, "sha256": sha, "size": size}
 
 
 func _run_update() -> void :
@@ -201,12 +208,49 @@ func _on_manifest_done(result: int, code: int, _headers: PackedStringArray,
 	_set_status("Mengunduh update %s... 0%%" % _target_version, 0.0)
 	_http.request_completed.disconnect(_on_manifest_done)
 	_http.timeout = 300.0
+	_downloading = true
+	var parts: Array = m.get("pack_parts", [])
+	if not parts.is_empty():
+		# Pack di-host terpecah (<25 MB/potongan, limit upload GitHub):
+		# unduh berurutan lalu gabung; sha256 file utuh tetap diverifikasi.
+		if FileAccess.file_exists(TMP_PACK):
+			DirAccess.remove_absolute(TMP_PACK)
+		_http.download_file = ""
+		_http.request_completed.connect(_on_part_done.bind(m, 0))
+		if _http.request(str(parts[0])) != OK:
+			_downloading = false
+			_enter_game()
+		return
 	_http.download_file = TMP_PACK
 	_http.request_completed.connect(_on_pack_done.bind(m))
-	_downloading = true
 	if _http.request(str(m["pack_url"])) != OK:
 		_downloading = false
 		_enter_game()
+
+
+func _on_part_done(result: int, code: int, _headers: PackedStringArray, 
+		body: PackedByteArray, m: Dictionary, idx: int) -> void :
+	var parts: Array = m.get("pack_parts", [])
+	var ok: = result == HTTPRequest.RESULT_SUCCESS and code == 200 and body.size() > 0
+	if ok:
+		var f: = FileAccess.open(TMP_PACK, FileAccess.READ_WRITE)
+		if f == null:
+			f = FileAccess.open(TMP_PACK, FileAccess.WRITE)
+		ok = f != null
+		if ok:
+			f.seek_end()
+			f.store_buffer(body)
+			f.close()
+	if not ok:
+		_on_pack_done(result, code, _headers, body, m)
+		return
+	if idx + 1 < parts.size():
+		_http.request_completed.disconnect(_on_part_done)
+		_http.request_completed.connect(_on_part_done.bind(m, idx + 1))
+		if _http.request(str(parts[idx + 1])) != OK:
+			_on_pack_done(HTTPRequest.RESULT_CANT_CONNECT, 0, _headers, body, m)
+		return
+	_on_pack_done(result, code, _headers, body, m)
 
 
 func _on_pack_done(result: int, code: int, _headers: PackedStringArray, 

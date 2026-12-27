@@ -4995,7 +4995,7 @@ const BOSS_CORE_DROP_CHANCE: = 0.08
 const JUNK_DROP_CHANCE: = 0.45
 const SAVE_PATH: = "user://monster_hunt_online.cfg"
 const GAME_NAME: = "Emberfall"
-const GAME_VERSION: = "v1.0"
+const GAME_VERSION: = "v1.1"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -12243,7 +12243,7 @@ func _ready() -> void :
 
 
 		var bgm_path: = "res://assets/music/bgm_%s.mp3" % bgm_name
-		if ResourceLoader.exists(bgm_path) and not OS.has_feature("web"):
+		if ResourceLoader.exists(bgm_path):
 			var bgm_stream: AudioStream = load(bgm_path)
 			if bgm_stream is AudioStreamMP3:
 				(bgm_stream as AudioStreamMP3).loop = true

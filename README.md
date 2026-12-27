@@ -46,3 +46,7 @@ bootstrap saat ini hanya membaca `pack_url` utuh dan label manifest
 Sebelum label dinaikkan (>1), bootstrap harus diajari mengunduh
 `pack_parts` berurutan lalu menggabungkannya (verifikasi sha256 file
 utuh tetap sama), atau pack utuh di-host di tempat lain.
+
+
+## v1.1 (27 Des 2026) — musik diperbaiki
+BGM (town/hunting/battle) kini tertanam di pack (`assets/music/`), web tidak lagi fetch `bgm_*.mp3` eksternal yang 404 di alamat Pages baru. Pack `index_emberfall_v1_1.pck` 32122988 byte sha256 a0b52696b6e5feebc3759d851fae2ccfafde47e3aacb9acc6dd67454e0d0b7e7, label APK 2. Bootstrap APK mengunduh `pack_parts` berurutan lalu menggabungkannya.
