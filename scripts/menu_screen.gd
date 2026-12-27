@@ -54,6 +54,16 @@ func _init() -> void:
 		HORIZONTAL_ALIGNMENT_RIGHT)
 	visible = false
 
+## Angkat tombol back + judul + stat ke depan sesudah pemakai
+## menambahkan lapisan dinamis full-screen ke `content`. Tanpa ini
+## lapisan dinamis (sibling sesudah back_btn, MOUSE_FILTER_PASS,
+## menutupi seluruh desain) menelan ketukan di titik back sehingga
+## tombol back tidak pernah menerima input.
+func raise_chrome() -> void:
+	content.move_child(back_btn, -1)
+	content.move_child(title_label, -1)
+	content.move_child(stat_label, -1)
+
 ## Samakan dengan _layout_bag41: panel memenuhi viewport di ruang UI.
 func layout_screen(vp: Vector2, ui_scale: float, origin: Vector2) -> void:
 	# Latar Full Rect tanpa celah tepi: panel dilebihkan 2px tiap sisi

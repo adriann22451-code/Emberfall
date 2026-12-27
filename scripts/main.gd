@@ -5002,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v2.1"
+const GAME_VERSION: = "v2.2"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -13106,6 +13106,9 @@ func _ready() -> void :
 	if "--qa-save-compat" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_qa_save_compat")
+	if "--qa-back-ui" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_back_ui")
 	if "--qa-cards21" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_qa_cards21")
@@ -30822,6 +30825,132 @@ func _qa_save_compat() -> void :
 		and not auto_potion_on and auto_sp_on
 	print("QA_SAVE ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
+
+func _qa_back_ui() -> void :
+	# Regresi tombol back: ketuk sungguhan (InputEventScreenTouch lewat
+	# _tap_btn25) di tengah tombol back tiap layar MenuScreen baru +
+	# INVENTORY lama; layar harus tertutup sesudah ketukan.
+	await get_tree().create_timer(1.2).timeout
+	auto_mode = false
+	zone = "town";in_town = true
+	_apply_zone();_snap_camera();_layout_hud24()
+	_roll_market_listings()
+	var ok: = true
+	var cases: Array = []
+	_toggle_feature171("auction", true)
+	cases.append(["market", market_screen])
+	await _qa_back_case(cases, ok)
+	ok = cases[0][2]
+	_toggle_market_panel(true, "craft")
+	cases = [["forge", forge_screen]]
+	await _qa_back_case(cases, ok)
+	ok = cases[0][2]
+	_toggle_reward171("achieve", true)
+	cases = [["achieve", reward_screen]]
+	await _qa_back_case(cases, ok)
+	ok = cases[0][2]
+	_toggle_reward171("daily", true)
+	cases = [["daily", reward_screen]]
+	await _qa_back_case(cases, ok)
+	ok = cases[0][2]
+	_toggle_reward171("mail", true)
+	cases = [["mail", reward_screen]]
+	await _qa_back_case(cases, ok)
+	ok = cases[0][2]
+	_toggle_feature171("event", true)
+	cases = [["event", reward_screen]]
+	await _qa_back_case(cases, ok)
+	ok = cases[0][2]
+	_toggle_bot_panel(true)
+	cases = [["auto", reward_screen]]
+	await _qa_back_case(cases, ok)
+	ok = cases[0][2]
+	# Popup: X Server & Save + Cancel ConfirmDialog harus bisa diketuk.
+	server65_root.visible = true
+	await get_tree().create_timer(0.4).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/back-ui-server.png"))
+	var close_b: Button = null
+	var stack_b: Array = [server65_design]
+	while not stack_b.is_empty():
+		var nb: Node = stack_b.pop_back()
+		if nb is Button and nb.text == "X":
+			close_b = nb
+		for cb in nb.get_children():
+			stack_b.append(cb)
+	await _tap_btn25(close_b)
+	await get_tree().create_timer(0.3).timeout
+	var server_ok: bool = not server65_root.visible
+	print("QA_BACK server_x after_visible=", server65_root.visible,
+		" ok=", server_ok)
+	ok = ok and server_ok
+	var cancel_flag: Array = [false]
+	var dlg: CanvasLayer = ConfirmDialog.show_dialog(self, "TES?",
+		"Isi tes.", "Ya", "Batal",
+		func() -> void : pass,
+		func() -> void : cancel_flag[0] = true)
+	await get_tree().create_timer(0.4).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_emberfall21/back-ui-confirm.png"))
+	var cancel_b: Button = null
+	var stack_c: Array = [dlg]
+	while not stack_c.is_empty():
+		var nc: Node = stack_c.pop_back()
+		if nc is Button and nc.text == "Batal":
+			cancel_b = nc
+		for cc in nc.get_children():
+			stack_c.append(cc)
+	await _tap_btn25(cancel_b)
+	await get_tree().create_timer(0.3).timeout
+	var confirm_ok: bool = bool(cancel_flag[0]) \
+		and not is_instance_valid(dlg)
+	print("QA_BACK confirm_cancel cancelled=", cancel_flag[0],
+		" dlg_freed=", not is_instance_valid(dlg), " ok=", confirm_ok)
+	ok = ok and confirm_ok
+	_close_misc()
+	_close_misc()
+	_toggle_bag(true)
+	await get_tree().create_timer(0.4).timeout
+	var bag_before: bool = bag_panel.visible
+	await _tap_btn25(bag_back41)
+	await get_tree().create_timer(0.3).timeout
+	var bag_ok: bool = bag_before and not bag_panel.visible
+	print("QA_BACK bag before=", bag_before,
+		" after_visible=", bag_panel.visible, " ok=", bag_ok)
+	ok = ok and bag_ok
+	print("QA_BACK ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func _qa_back_case(cases: Array, ok_in: bool) -> void :
+	var nm: String = str(cases[0][0])
+	var scr: Control = cases[0][1]
+	await get_tree().create_timer(0.4).timeout
+	var before: bool = scr != null and scr.visible
+	if before:
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_emberfall21/back-ui-%s.png" % nm))
+		var ctr: = _screen_rect25(scr.back_btn).get_center()
+		var mm: = InputEventMouseMotion.new()
+		mm.position = ctr
+		Input.parse_input_event(mm)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var hov: = get_viewport().gui_get_hovered_control()
+		print("QA_BACK ", nm, " hovered=",
+			hov.get_path() if hov else "null",
+			" hovered_class=", hov.get_class() if hov else "-",
+			" back_path=", scr.back_btn.get_path())
+		await _tap_btn25(scr.back_btn)
+		await get_tree().create_timer(0.3).timeout
+	var case_ok: bool = before and not scr.visible
+	print("QA_BACK ", nm, " before=", before,
+		" after_visible=", scr.visible if scr else "null",
+		" back_rect=", _screen_rect25(scr.back_btn) if scr else Rect2(),
+		" ok=", case_ok)
+	cases[0].append(ok_in and case_ok)
 
 func _qa_plaza22() -> void :
 
@@ -69491,8 +69620,11 @@ func _build_market_screen(_ui: CanvasLayer) -> void :
 		func() -> void : _toggle_feature171("", false))
 	market_dyn = Control.new()
 	market_dyn.size = Vector2(1600, 720) * CLASS31_S
-	market_dyn.mouse_filter = Control.MOUSE_FILTER_PASS
+	# IGNORE: lapisan dinamis full-screen tidak boleh menelan
+	# ketukan tombol back di bawahnya; anak-anaknya tetap menerima.
+	market_dyn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	market_screen.content.add_child(market_dyn)
+	market_screen.raise_chrome()
 	market_screen.visible = false
 	get_viewport().size_changed.connect(_layout_market_screen)
 	_layout_market_screen()
@@ -69942,8 +70074,11 @@ func _build_forge_screen(_ui: CanvasLayer) -> void :
 		func() -> void : _toggle_market_panel(false))
 	forge_dyn = Control.new()
 	forge_dyn.size = Vector2(1600, 720) * CLASS31_S
-	forge_dyn.mouse_filter = Control.MOUSE_FILTER_PASS
+	# IGNORE: lapisan dinamis full-screen tidak boleh menelan
+	# ketukan tombol back di bawahnya; anak-anaknya tetap menerima.
+	forge_dyn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	forge_screen.content.add_child(forge_dyn)
+	forge_screen.raise_chrome()
 	forge_screen.visible = false
 	get_viewport().size_changed.connect(_layout_forge_screen)
 	_layout_forge_screen()
@@ -70515,8 +70650,11 @@ func _build_reward_screen(_ui: CanvasLayer) -> void :
 	reward_screen.back_pressed.connect(_reward_back)
 	reward_dyn = Control.new()
 	reward_dyn.size = Vector2(1600, 720) * CLASS31_S
-	reward_dyn.mouse_filter = Control.MOUSE_FILTER_PASS
+	# IGNORE: lapisan dinamis full-screen tidak boleh menelan
+	# ketukan tombol back di bawahnya; anak-anaknya tetap menerima.
+	reward_dyn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	reward_screen.content.add_child(reward_dyn)
+	reward_screen.raise_chrome()
 	reward_screen.visible = false
 	get_viewport().size_changed.connect(_layout_reward_screen)
 	_layout_reward_screen()
