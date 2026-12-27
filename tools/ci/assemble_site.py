@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 
 ROOT, EXPORT, SITE = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -25,6 +26,23 @@ BASE = "https://adriann22451-code.github.io/Emberfall"
 
 version = json.load(open(os.path.join(ROOT, "version.json")))
 pack_name = version["pack"]
+
+# The workflow pasted into the repo lost its separate export step, so
+# export here when the export output is missing. Harmless when the
+# workflow does export first: existing output is reused as-is.
+if not (os.path.exists(os.path.join(EXPORT, "index.wasm"))
+        and os.path.exists(os.path.join(EXPORT, "index.pck"))):
+    godot = (os.environ.get("GODOT_BIN")
+             or os.path.expanduser("~/godot-ci/godot"))
+    if not os.path.exists(godot):
+        godot = shutil.which("godot") or godot
+    os.makedirs(EXPORT, exist_ok=True)
+    print(f"export output missing; running {godot} --export-release Web")
+    subprocess.run(
+        [godot, "--headless", "--path", ROOT,
+         "--export-release", "Web",
+         os.path.abspath(os.path.join(EXPORT, "index.html"))],
+        check=True)
 
 os.makedirs(os.path.join(SITE, "godot"), exist_ok=True)
 
