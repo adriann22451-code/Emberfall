@@ -4999,7 +4999,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v1.5"
+const GAME_VERSION: = "v1.6"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -10130,7 +10130,7 @@ class MapView:
 	func _player_mark(c: Vector2) -> void :
 		draw_circle(c, 8.0, Color(1, 1, 1, 0.35))
 		draw_circle(c, 4.5, Color.WHITE)
-		_txt(hero_name, c + Vector2(-25, -12), 11, Color.WHITE, 50)
+		_txt(str(main_ref.hero_name) if main_ref else "ZYX", c + Vector2(-25, -12), 11, Color.WHITE, 50)
 	func _layout_draw(layout: Dictionary, rd: Dictionary, 
 			origin: Vector2, span: Vector2, wmul: float) -> void :
 
@@ -63018,6 +63018,9 @@ func _guild_occlusion23(delta: float) -> void :
 	guild_sprite23.modulate.a = guild_alpha23
 
 func _process(delta: float) -> void :
+	var _overlay16: Node = get_tree().root.get_node_or_null("EmberfallLoadingOverlay")
+	if _overlay16 != null:
+		_overlay16.queue_free()
 	_popup_dim30_tick()
 	_class31_tick(delta)
 	_equip37_tick(delta)

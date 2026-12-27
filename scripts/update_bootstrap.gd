@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 6
-const BUNDLED_VERSION: = "v1.5"
+const BUNDLED_LABEL: = 7
+const BUNDLED_VERSION: = "v1.6"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -54,25 +54,25 @@ func _ready() -> void :
 
 
 func _build_splash() -> void :
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# v1.3: same loading wallpaper as the web shell (hero art with
 	# griffin + crystal), full-bleed, status strip along the bottom
 	# like the web loading screen. CI derives the jpg from
 	# web/shell.html (tools/ci/make_icons.py) so there is one source.
 	if ResourceLoader.exists("res://assets/android/loading_wallpaper.png"):
 		var wall: = TextureRect.new()
-		wall.set_anchors_preset(Control.PRESET_FULL_RECT)
+		wall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		wall.texture = load("res://assets/android/loading_wallpaper.png")
 		wall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		wall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		wall.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(wall)
 	var bg: = ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.027, 0.063, 0.122, 0.35)
 	add_child(bg)
 	var center: = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.offset_top = 150
 	add_child(center)
 	var vbox: = VBoxContainer.new()
@@ -305,7 +305,7 @@ func _enter_game(delay: = 0.0) -> void :
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--qa-") or a.begins_with("--shot") \
 				or a == "--account-guest":
-			get_tree().change_scene_to_file(MAIN_SCENE)
+			_goto_main()
 			return
 	# Hide the update splash (status text + bar) so it does not
 	# show through behind the account menu.
@@ -314,9 +314,72 @@ func _enter_game(delay: = 0.0) -> void :
 			(child as CanvasItem).visible = false
 	var menu_script: GDScript = load("res://scripts/account_menu.gd")
 	var menu: Control = menu_script.new()
-	menu.finished.connect(func() -> void :
-		get_tree().change_scene_to_file(MAIN_SCENE))
+	menu.finished.connect(func() -> void : _goto_main())
 	add_child(menu)
+
+
+# Transition guard (v1.6): v1.4/v1.5 shipped a main.gd parse error
+# (hero_name referenced inside the MapView inner class), so entering
+# the game loaded an empty Node2D over the green clear colour — a
+# blank screen with no message. Never change scene blind: verify the
+# main script loads first, show a loading overlay that survives the
+# scene change (main.gd frees it on its first _process frame), and
+# if anything fails, stay on a screen that says so with a retry.
+func _goto_main() -> void :
+	var main_script: Variant = load("res://scripts/main.gd")
+	if main_script == null:
+		_show_transition_error()
+		return
+	_show_loading_overlay()
+	# Let the overlay actually present before the heavy synchronous
+	# main-scene load blocks the main thread.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if get_tree().change_scene_to_file(MAIN_SCENE) != OK:
+		_show_transition_error()
+
+
+func _show_loading_overlay() -> void :
+	if get_tree().root.get_node_or_null("EmberfallLoadingOverlay") != null:
+		return
+	var layer: = CanvasLayer.new()
+	layer.name = "EmberfallLoadingOverlay"
+	layer.layer = 128
+	var bg: = ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.027, 0.063, 0.122)
+	layer.add_child(bg)
+	var label: = Label.new()
+	label.name = "LoadingLabel"
+	label.text = "Loading Emberfall..."
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
+	layer.add_child(label)
+	get_tree().root.add_child(layer)
+	# Watchdog: if the main scene never takes over, say so instead
+	# of sitting on a silent blank screen.
+	var watchdog: = Timer.new()
+	watchdog.wait_time = 25.0
+	watchdog.one_shot = true
+	watchdog.autostart = true
+	layer.add_child(watchdog)
+	watchdog.timeout.connect(func() -> void :
+		label.text = "Loading is taking too long.\nClose and reopen the game; your save is safe.")
+
+
+func _show_transition_error() -> void :
+	var layer: Node = get_tree().root.get_node_or_null("EmberfallLoadingOverlay")
+	if layer == null:
+		_show_loading_overlay()
+		layer = get_tree().root.get_node_or_null("EmberfallLoadingOverlay")
+	if layer != null:
+		var label: Label = layer.get_node_or_null("LoadingLabel")
+		if label != null:
+			label.text = "Could not load the game world.\nClose and reopen the game; your save is safe."
+	push_error("Emberfall: main scene failed to load, staying on error screen")
 
 
 func _qa_account() -> void :

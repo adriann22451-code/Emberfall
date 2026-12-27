@@ -1,5 +1,5 @@
 extends Control
-## AccountMenu — Emberfall start menu (v1.5): Create Account / Login /
+## AccountMenu — Emberfall start menu (v1.6): Create Account / Login /
 ## Play as Guest, shown by the bootstrap before the main scene.
 ##
 ## Honest scope: accounts are LOCAL to this device / browser origin
@@ -63,7 +63,7 @@ func _acct() -> Node:
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var acct := _acct()
 	# First run with no accounts: start on Create Account.
 	if acct != null and acct.list_accounts().is_empty():
@@ -131,11 +131,11 @@ func _build() -> void:
 		_layout_wall()
 		get_tree().root.size_changed.connect(_layout_wall)
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.027, 0.063, 0.122, 0.38)
 	add_child(bg)
 	_center = CenterContainer.new()
-	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_center)
 	_panel = PanelContainer.new()
 	var panel_style := StyleBoxFlat.new()
@@ -296,8 +296,13 @@ func _set_typing(on: bool) -> void:
 	_tabs.visible = not on
 	_claim_check.visible = not on and _mode == "create" and _claim_available
 	for e in _edits:
-		(e as LineEdit).custom_minimum_size.y = 28.0 if on else 40.0
-	_primary_btn.custom_minimum_size.y = 32.0 if on else 42.0
+		(e as LineEdit).custom_minimum_size.y = 26.0 if on else 40.0
+		(e as LineEdit).add_theme_font_size_override("font_size", 14 if on else 16)
+	_primary_btn.custom_minimum_size.y = 30.0 if on else 42.0
+	_primary_btn.add_theme_font_size_override("font_size", 14 if on else 16)
+	# Compact create panel must fit the ~179-unit free area above a
+	# phone keyboard: collapse the empty error row entirely.
+	_error_label.visible = not on or _error_label.text != ""
 	_error_label.custom_minimum_size.y = 0.0 if on and _error_label.text == "" else 16.0
 	if not on:
 		_apply_shift(0.0)
@@ -319,29 +324,35 @@ func _on_field_unfocus(edit: LineEdit) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _focused_edit == null or not _typing:
+	# Shift only as much as needed so the focused field (and the
+	# primary button below it) fits above the keyboard — approach
+	# suggested by Zico 27 Dec, with the stretch-scale correction.
+	# Two clamps stay: the phone over-reports keyboard height
+	# (implied 84% of the screen in the v1.4 test, real ~54%), so
+	# never trust more than 58% of the viewport; and the panel top
+	# must never leave the screen.
+	var field := get_viewport().gui_get_focus_owner()
+	if not _typing or not (field is LineEdit):
 		return
 	var vp_h := get_viewport_rect().size.y
 	var kb := 0.0
 	var kb_px := float(DisplayServer.virtual_keyboard_get_height())
 	if kb_px > 0.0:
-		var win_h := float(DisplayServer.window_get_size().y)
-		if win_h > 0.0:
-			kb = kb_px * (vp_h / win_h)
+		var skala := get_viewport().get_screen_transform().get_scale().y
+		if skala > 0.0:
+			kb = kb_px / skala
 	if kb <= 0.0:
 		# Web does not always report a height; the phone keyboard
 		# takes roughly the lower 54% in landscape.
 		kb = vp_h * 0.54
-	# Some phones report the keyboard height in a different unit
-	# than the window size, over-counting it badly (v1.4 phone
-	# test: implied 84% of the screen). Never trust more than 58%.
 	kb = minf(kb, vp_h * 0.58)
-	var panel_h := _panel.size.y
-	var bottom := (vp_h + panel_h) * 0.5
-	var shift := maxf(0.0, bottom - (vp_h - kb - 6.0))
-	# Hard clamp: the panel top must stay on screen no matter what
-	# height the device reports.
-	shift = minf(shift, maxf(0.0, (vp_h - panel_h) * 0.5 - 6.0))
+	var area := vp_h - kb
+	# Unshifted bottoms (add back the current shift).
+	var bawah: float = maxf((field as Control).get_global_rect().end.y,
+		_primary_btn.get_global_rect().end.y) - _center.position.y
+	var shift := maxf(0.0, bawah + 12.0 - area)
+	var panel_top: float = _panel.get_global_rect().position.y - _center.position.y
+	shift = minf(shift, maxf(0.0, panel_top - 6.0))
 	_apply_shift(shift)
 
 
@@ -355,6 +366,7 @@ func _apply_shift(shift: float) -> void:
 
 func _fail(msg: String) -> void:
 	_error_label.text = msg
+	_error_label.visible = true
 
 
 func _finish() -> void:
