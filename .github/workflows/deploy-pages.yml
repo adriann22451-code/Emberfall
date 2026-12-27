@@ -1,0 +1,122 @@
+name: Build and deploy Emberfall to Pages
+
+# Every push to main rebuilds the game from source and deploys it.
+# Binary assets are not stored in this repo: they are recovered in the
+# runner from the last public export pack (see tools/ci/extract_assets.py).
+# No manual file uploads are needed for a release any more: bump
+# version.json + push source text, and this workflow does the rest.
+#
+# One-time repo setting (admin): Settings -> Pages -> Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.8-stable
+  ORIGIN_PACK_URL: https://adriann22451-code.github.io/monster-hunt/monster-hunt-online/index_emberfall28.pck
+  ORIGIN_PACK_SHA256: 823bf734db8f0f2c69b1b5a6500e8e4ad19b219b4305e82506a59d8278845e37
+  BGM_BASE_URL: https://adriann22451-code.github.io/monster-hunt/monster-hunt-online
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Cache Godot and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-ci
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web-v1
+
+      - name: Download Godot and web export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot-ci ~/.local/share/godot/export_templates/4.8.stable
+          cd ~/godot-ci
+          curl -sL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv Godot_v${GODOT_VERSION}_linux.x86_64 godot
+          chmod +x godot
+          curl -sL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          for t in web_release.zip web_nothreads_release.zip version.txt; do
+            unzip -p templates.tpz "templates/$t" > ~/.local/share/godot/export_templates/4.8.stable/"$t"
+          done
+          rm godot.zip templates.tpz
+
+      - name: Godot version
+        run: ~/godot-ci/godot --version
+
+      - name: Download origin pack and verify hash
+        run: |
+          set -euo pipefail
+          curl -sL -o /tmp/origin.pck "$ORIGIN_PACK_URL"
+          echo "$ORIGIN_PACK_SHA256  /tmp/origin.pck" | sha256sum -c -
+
+      - name: Recover assets from origin pack
+        run: |
+          set -euo pipefail
+          python3 tools/ci/extract_assets.py /tmp/origin.pck .
+          printf '[application]\nconfig/name="ci-extract"\n' > .ci-extract/project.godot
+          ~/godot-ci/godot --headless --path .ci-extract -s ../tools/ci/recover_audio.gd
+          python3 tools/ci/decode_adpcm.py .ci-extract
+          cp -r .ci-extract/assets/. assets/
+          rm -rf .ci-extract
+          mkdir -p assets/music
+          for f in bgm_town bgm_hunting bgm_battle; do
+            curl -sL -o "assets/music/$f.mp3" "$BGM_BASE_URL/$f.mp3"
+          done
+          python3 tools/ci/make_icons.py .
+          ls assets/music assets/android
+
+      - name: Import project
+        run: ~/godot-ci/godot --headless --import
+
+      - name: Export web build
+        run: |
+          set -euo pipefail
+          python3 tools/ci/assemble_site.py . build/export build/site
+          find build/site -type f | sort
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
