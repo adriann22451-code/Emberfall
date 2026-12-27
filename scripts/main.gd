@@ -4999,7 +4999,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v1.3"
+const GAME_VERSION: = "v1.4"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -10130,7 +10130,7 @@ class MapView:
 	func _player_mark(c: Vector2) -> void :
 		draw_circle(c, 8.0, Color(1, 1, 1, 0.35))
 		draw_circle(c, 4.5, Color.WHITE)
-		_txt("ZYX", c + Vector2(-25, -12), 11, Color.WHITE, 50)
+		_txt(hero_name, c + Vector2(-25, -12), 11, Color.WHITE, 50)
 	func _layout_draw(layout: Dictionary, rd: Dictionary, 
 			origin: Vector2, span: Vector2, wmul: float) -> void :
 
@@ -57820,7 +57820,7 @@ func _refresh_ui() -> void :
 			/ float(maxi(1, _job_exp_next())), 0, 1)
 	if exp_edge169:
 		exp_edge169.size.x = VIEW.x * clampf(float(exp) / float(exp_next), 0, 1)
-	stat_label.text = "ZYX Lv%d/%d" % [lv, _base_level_cap()]
+	stat_label.text = "%s Lv%d/%d" % [hero_name, lv, _base_level_cap()]
 	if job_label:
 		job_label.text = "JLv %d/%d" % [_job_level(), JOB_LEVEL_MAX]
 	if hp_label:
@@ -66940,7 +66940,7 @@ func _build_equip_panel(ui: CanvasLayer) -> void :
 	equip_hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	equip_hero.pivot_offset = Vector2(210, 420) * CLASS31_S
 	equip_stage37.add_child(equip_hero)
-	equip_title = _c31_label(equip_stage37, "ZYX", 
+	equip_title = _c31_label(equip_stage37, hero_name, 
 		Vector2(70, 0), Vector2(600, 36), 34, 
 		Color(1, 0.94, 0.78), HORIZONTAL_ALIGNMENT_CENTER)
 	equip_level37 = _c31_label(equip_stage37, "", 
@@ -67196,7 +67196,7 @@ func _refresh_equip_panel() -> void :
 		minf(1.0, accent37.r + 0.25), 
 		minf(1.0, accent37.g + 0.25), 
 		minf(1.0, accent37.b + 0.25), 0.9)
-	equip_title.text = "ZYX"
+	equip_title.text = hero_name
 	equip_level37.text = "Lv %d - %s - Job Lv %d" % [
 		lv, _job_display_name(), _job_level()]
 	equip_hint37.text = _tr(

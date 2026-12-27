@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 4
-const BUNDLED_VERSION: = "v1.3"
+const BUNDLED_LABEL: = 5
+const BUNDLED_VERSION: = "v1.4"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -307,6 +307,11 @@ func _enter_game(delay: = 0.0) -> void :
 				or a == "--account-guest":
 			get_tree().change_scene_to_file(MAIN_SCENE)
 			return
+	# Hide the update splash (status text + bar) so it does not
+	# show through behind the account menu.
+	for child in get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).visible = false
 	var menu_script: GDScript = load("res://scripts/account_menu.gd")
 	var menu: Control = menu_script.new()
 	menu.finished.connect(func() -> void :
