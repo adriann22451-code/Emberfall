@@ -522,7 +522,7 @@ var retry=document.getElementById('mh-retry');
 retry.textContent=id?'Coba Lagi':'Retry';
 retry.onclick=function(){
  var u=new URL(location.href);
- u.searchParams.set('v','emberfall_v1_2');
+ u.searchParams.set('v','emberfall_v1_3');
  u.searchParams.set('r',Date.now());
  location.replace(u.toString());};
 /* emberfall18: bersihkan cache pack lama sesudah loading
@@ -546,7 +546,7 @@ function phase(txt){tip.style.opacity=.96;tip.textContent=txt;}
    dobel dengan BGM di dalam game. */
 var mhMusic=null,mhMusicDone=false;
 try{
- mhMusic=new Audio('bgm_town.mp3?v=emberfall_v1_2');
+ mhMusic=new Audio('bgm_town.mp3?v=emberfall_v1_3');
  mhMusic.loop=true;mhMusic.volume=0.32;mhMusic.preload='auto';
  var mhTry=function(){if(!mhMusicDone&&mhMusic.paused)
   mhMusic.play().catch(function(){});};

@@ -4999,7 +4999,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v1.2"
+const GAME_VERSION: = "v1.3"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -34246,7 +34246,7 @@ func _qa_emberfall2() -> void :
 	var final_ok: = story_cinema_skip2.text == "BEGIN >>"\
 	and story_cinema_title2.text == "THE FINAL CHOICE"
 	_finish_story_cinema2()
-	var ok: = GAME_NAME == "Emberfall" and GAME_VERSION == "v1.2"\
+	var ok: = GAME_NAME == "Emberfall" and GAME_VERSION == "v1.3"\
 	and SAVE_PATH == "user://monster_hunt_online.cfg"\
 	and scenes.size() == 6\
 	and story_cinema_textures2.size() == 6\
@@ -34304,7 +34304,7 @@ func _shot_emberfall2() -> void :
 
 func _qa_emberfall1() -> void :
 
-	var ok: = GAME_NAME == "Emberfall" and GAME_VERSION == "v1.2"
+	var ok: = GAME_NAME == "Emberfall" and GAME_VERSION == "v1.3"
 	ok = ok and SAVE_PATH == "user://monster_hunt_online.cfg"
 	var menu_title_ok: = false
 	var stack_e1: Array = [get_tree().root]

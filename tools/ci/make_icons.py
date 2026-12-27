@@ -21,3 +21,19 @@ for name, size in out.items():
     dest = os.path.join(root, "assets/android", name)
     logo.resize((size, size), Image.LANCZOS).save(dest)
     print("icon", dest, size)
+
+# v1.3: loading wallpaper single source. The web shell embeds the hero
+# wallpaper as a base64 jpeg; the APK splash / boot splash / account
+# menu use the same image from assets/android/loading_wallpaper.png
+# (PNG because Godot boot splash only accepts PNG),
+# derived here so the binary never needs to be stored in the repo.
+import base64
+import re
+
+shell = open(os.path.join(root, "web/shell.html")).read()
+m = re.search(r"url\(data:image/jpeg;base64,([A-Za-z0-9+/=]+)\)", shell)
+assert m, "loading wallpaper not found in web/shell.html"
+dest = os.path.join(root, "assets/android/loading_wallpaper.png")
+import io
+Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert("RGB").save(dest)
+print("wallpaper", dest, os.path.getsize(dest))

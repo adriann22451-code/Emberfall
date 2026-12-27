@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 3
-const BUNDLED_VERSION: = "v1.2"
+const BUNDLED_LABEL: = 4
+const BUNDLED_VERSION: = "v1.3"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -55,25 +55,30 @@ func _ready() -> void :
 
 func _build_splash() -> void :
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# v1.3: same loading wallpaper as the web shell (hero art with
+	# griffin + crystal), full-bleed, status strip along the bottom
+	# like the web loading screen. CI derives the jpg from
+	# web/shell.html (tools/ci/make_icons.py) so there is one source.
+	if ResourceLoader.exists("res://assets/android/loading_wallpaper.png"):
+		var wall: = TextureRect.new()
+		wall.set_anchors_preset(Control.PRESET_FULL_RECT)
+		wall.texture = load("res://assets/android/loading_wallpaper.png")
+		wall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		wall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		wall.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		add_child(wall)
 	var bg: = ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.027, 0.063, 0.122)
+	bg.color = Color(0.027, 0.063, 0.122, 0.35)
 	add_child(bg)
 	var center: = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.offset_top = 150
 	add_child(center)
 	var vbox: = VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", 8)
 	center.add_child(vbox)
-	if ResourceLoader.exists("res://assets/android/emberfall_logo_512.jpg"):
-		var logo: = TextureRect.new()
-		logo.texture = load("res://assets/android/emberfall_logo_512.jpg")
-		logo.custom_minimum_size = Vector2(230, 230)
-		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		vbox.add_child(logo)
 	var studio: = Label.new()
 	studio.text = "ZVX LABS"
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
