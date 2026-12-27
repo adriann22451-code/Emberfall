@@ -2699,11 +2699,11 @@ func set_tab(idx: int) -> void :
 		if i == 0:
 			tlab2.text = "Emberfall - %s\n%s" % [
 				main_ref._tr("Kota Aman", "Safe Town"), 
-				main_ref._tr("* Kamu di sini", "* You are here") if main_ref.zone == "town"
+				main_ref._tr("Kamu di sini", "You are here") if main_ref.zone == "town"
 				else main_ref._tr("Terbuka", "Open")]
 		else:
 			var rd: Dictionary = main_ref.REGIONS[i - 1]
-			var here: = " *" if main_ref.zone == "forest" and main_ref.region_idx == i - 1 else ""
+			var here: = "" if main_ref.zone == "forest" and main_ref.region_idx == i - 1 else ""
 			var kind: = "Elite" if bool(rd.get("elite", false)) else "Boss"
 			tlab2.text = "%s%s  LV%d-%d\n%s - %s %s" % [short_name(i - 1), here, 
 				int(rd.lv[0]), int(rd.lv[1]), 
