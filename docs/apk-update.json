@@ -3,5 +3,9 @@
   "version": "v1.0",
   "pack_url": "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_0.pck",
   "sha256": "de1d1850b4e8a332bce7999dbed288efc6956768dd27bd60072812c4eba020eb",
-  "size": 31576832
+  "size": 31576832,
+  "pack_parts": [
+    "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_0.pck.part1",
+    "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_0.pck.part2"
+  ]
 }

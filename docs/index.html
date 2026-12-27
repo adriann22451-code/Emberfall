@@ -113,7 +113,70 @@ body {
 
 		<script src="godot/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"godot/index","experimentalVK":false,"fileSizes":{"index.wasm":32012415,"index_emberfall_v1_0.pck":31576832},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall_v1_0.pck"};
+/* emberfall-split-loader: pack + wasm each exceed GitHub web upload limit
+   (25 MB/file), so they are hosted as <25 MB parts and streamed back
+   together here. Engine fetches godot/index.wasm and the main pack;
+   this intercepts exactly those two URLs and serves the concatenated
+   parts as one Response (correct Content-Type for instantiateStreaming,
+   real download progress via the stream). All other fetches pass through. */
+(function () {
+	var SPLIT_FILES = {
+		"godot/index.wasm": {
+			parts: ["godot/index.wasm.part1", "godot/index.wasm.part2"],
+			size: 32012415, type: "application/wasm"
+		},
+		"index_emberfall_v1_0.pck": {
+			parts: ["index_emberfall_v1_0.pck.part1", "index_emberfall_v1_0.pck.part2"],
+			size: 31576832, type: "application/octet-stream"
+		}
+	};
+	var originalFetch = window.fetch.bind(window);
+	function splitKey(input) {
+		try {
+			var raw = typeof input === "string" ? input : (input && input.url) || String(input);
+			var path = new URL(raw, window.location.href).pathname;
+			for (var key in SPLIT_FILES) {
+				if (path.endsWith("/" + key)) return key;
+			}
+		} catch (e) {}
+		return null;
+	}
+	window.fetch = function (input, init) {
+		var key = splitKey(input);
+		if (!key) return originalFetch(input, init);
+		var spec = SPLIT_FILES[key];
+		var stream = new ReadableStream({
+			start: function (controller) {
+				(async function () {
+					try {
+						for (var i = 0; i < spec.parts.length; i++) {
+							var resp = await originalFetch(new URL(spec.parts[i], window.location.href).href);
+							if (!resp.ok) {
+								throw new Error("Failed loading file '" + spec.parts[i] + "' (" + resp.status + ")");
+							}
+							var reader = resp.body.getReader();
+							while (true) {
+								var r = await reader.read();
+								if (r.done) break;
+								controller.enqueue(r.value);
+							}
+						}
+						controller.close();
+					} catch (err) {
+						controller.error(err);
+					}
+				})();
+			}
+		});
+		return Promise.resolve(new Response(stream, {
+			status: 200,
+			headers: { "Content-Type": spec.type, "Content-Length": String(spec.size) }
+		}));
+	};
+})();
+		</script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"godot/index","experimentalVK":false,"fileSizes":{"godot/index.wasm":32012415,"index_emberfall_v1_0.pck":31576832},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall_v1_0.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

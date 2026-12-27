@@ -32,3 +32,17 @@ Snapshot push lewat konektor GitHub terbatas file teks (maks 2.000 file /
 16 MiB, tanpa biner), jadi repo ini berisi source teks (skrip, scene,
 project.godot). Aset biner hasil pulihan ada di salinan lokal proyek;
 sumber aset yang tayang tetap pack v3.7 di repo `monster-hunt`.
+
+## Deploy Pages: file terpecah
+Pack (31,5 MB) + wasm (32 MB) melebihi limit upload web GitHub
+25 MB/file, jadi di `docs/` keduanya di-host sebagai potongan
+`.part1`/`.part2` (masing-masing <=16 MiB) dan shell `docs/index.html`
+menggabungkannya lagi di browser (interceptor fetch
+`emberfall-split-loader`) sebelum engine start. File utuh
+`index_emberfall_v1_0.pck` / `godot/index.wasm` memang TIDAK ada di
+repo. Dampak update APK: `apk-update.json` mencantumkan `pack_parts`;
+bootstrap saat ini hanya membaca `pack_url` utuh dan label manifest
+(=1) sama dengan label bawaan APK v1.0 sehingga tidak ada unduhan.
+Sebelum label dinaikkan (>1), bootstrap harus diajari mengunduh
+`pack_parts` berurutan lalu menggabungkannya (verifikasi sha256 file
+utuh tetap sama), atau pack utuh di-host di tempat lain.
