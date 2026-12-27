@@ -1,5 +1,5 @@
 extends Control
-## AccountMenu — Emberfall start menu (v1.6): Create Account / Login /
+## AccountMenu — Emberfall start menu (v1.7): Create Account / Login /
 ## Play as Guest, shown by the bootstrap before the main scene.
 ##
 ## Honest scope: accounts are LOCAL to this device / browser origin
@@ -32,7 +32,7 @@ signal finished
 const GOLD := Color(0.85, 0.68, 0.38)
 const CREAM := Color(0.95, 0.9, 0.8)
 const MUTED := Color(0.7, 0.74, 0.84)
-const PANEL_BG := Color(0.05, 0.09, 0.17, 0.94)
+const PANEL_BG := Color(0.05, 0.09, 0.17, 0.97)
 const WALLPAPER := "res://assets/android/loading_wallpaper.png"
 
 var _mode := "login" # "login" | "create"
@@ -132,7 +132,7 @@ func _build() -> void:
 		get_tree().root.size_changed.connect(_layout_wall)
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.027, 0.063, 0.122, 0.38)
+	bg.color = Color(0.027, 0.063, 0.122, 0.45)
 	add_child(bg)
 	_center = CenterContainer.new()
 	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
