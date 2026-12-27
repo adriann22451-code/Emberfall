@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 27
-const BUNDLED_VERSION: = "v3.6"
+const BUNDLED_LABEL: = 1
+const BUNDLED_VERSION: = "v1.0"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -257,14 +257,14 @@ func _enter_game(delay: = 0.0) -> void :
 func _qa_apk37() -> void :
 	var log: Array = []
 	var good: = _parse_manifest(JSON.stringify({
-		"label": 28, "version": "v3.7", 
-		"pack_url": "https://adriann22451-code.github.io/monster-hunt/monster-hunt-online/index_emberfall28.pck", 
+		"label": 1, "version": "v1.0", 
+		"pack_url": "https://adriann22451-code.github.io/Emberfall/index_emberfall_v1_0.pck", 
 		"sha256": "a".repeat(64), "size": 24880493}).to_utf8_buffer())
-	log.append("manifest_ok=%s" % str(int(good.get("label", 0)) == 28))
+	log.append("manifest_ok=%s" % str(int(good.get("label", 0)) == 1))
 	log.append("manifest_bad_ditolak=%s" % str(_parse_manifest(
 		"{\"label\":28}".to_utf8_buffer()).is_empty()))
 	log.append("manifest_http_ditolak=%s" % str(_parse_manifest(JSON.stringify({
-		"label": 28, "pack_url": "http://contoh.com/x.pck", 
+		"label": 1, "pack_url": "http://contoh.com/x.pck", 
 		"sha256": "a".repeat(64), "size": 2000000}).to_utf8_buffer()).is_empty()))
 	var tmp: = "user://qa_apk37.bin"
 	var f: = FileAccess.open(tmp, FileAccess.WRITE)
@@ -291,14 +291,14 @@ func _shot_apk37() -> void :
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var states: = [
 		["Memeriksa update...", 8.0, "cek"], 
-		["Mengunduh update v3.7... 47%", 47.0, "unduh"], 
-		["Update selesai - Emberfall v3.7", 100.0, "selesai"], 
+		["Mengunduh update v1.0... 47%", 47.0, "unduh"], 
+		["Update selesai - Emberfall v1.0", 100.0, "selesai"], 
 	]
 	_ver_label.text = "Emberfall " + BUNDLED_VERSION
 	for s in states:
 		_set_status(str(s[0]), float(s[1]))
 		if str(s[2]) == "selesai":
-			_ver_label.text = "Emberfall v3.7"
+			_ver_label.text = "Emberfall v1.0"
 		await get_tree().create_timer(0.35).timeout
 		get_viewport().get_texture().get_image().save_png(
 			ProjectSettings.globalize_path(
@@ -311,10 +311,10 @@ func _shot_apk37() -> void :
 		if i < 3:
 			_set_status("Memeriksa update...", 8.0)
 		elif i < 21:
-			_set_status("Mengunduh update v3.7... %d%%" % int(pct), pct)
+			_set_status("Mengunduh update v1.0... %d%%" % int(pct), pct)
 		else:
-			_ver_label.text = "Emberfall v3.7"
-			_set_status("Update selesai - Emberfall v3.7", 100.0)
+			_ver_label.text = "Emberfall v1.0"
+			_set_status("Update selesai - Emberfall v1.0", 100.0)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png(

@@ -17,9 +17,15 @@ lossy 0.7, bukan PNG asli).
   (`scripts/save_persistence.gd`) — mirror save ke localStorage +
   restore saat boot, mengatasi flush IndexedDB asinkron yang bisa
   menghilangkan progres saat reload cepat.
-- v3.8: label versi dinaikkan, autoload SavePersistence ikut ter-ekspor.
-  Deploy v3.8 menggantikan v3.7 di repo `monster-hunt` (pack baru,
-  pack v3.7 tetap ada untuk rollback).
+- v1.0 (27 Des 2026): mulai baru sebagai Emberfall di repo ini +
+  GitHub Pages folder `docs/` (alamat
+  https://adriann22451-code.github.io/Emberfall/), beda dari penomoran
+  lama v3.7 di repo `monster-hunt` yang tetap tayang di alamat lama.
+  Skema versi baru: label tampilan v1.0, label numerik update APK
+  mulai dari 1 (naik 1 tiap rilis: v1.1 = label 2, dst.), pack
+  `index_emberfall_v1_0.pck`. Aman karena APK lama membaca manifest
+  repo lama, bukan manifest repo ini. Autoload SavePersistence ikut
+  ter-ekspor.
 
 ## Catatan repo
 Snapshot push lewat konektor GitHub terbatas file teks (maks 2.000 file /
