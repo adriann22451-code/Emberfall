@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 2
-const BUNDLED_VERSION: = "v1.1"
+const BUNDLED_LABEL: = 3
+const BUNDLED_VERSION: = "v1.2"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -37,6 +37,9 @@ func _ready() -> void :
 			_manifest_url = a.trim_prefix("--apk-manifest=")
 		if a.begins_with("--apk-bundled-label="):
 			_current_label = int(a.trim_prefix("--apk-bundled-label="))
+	if "--qa-account" in args:
+		_qa_account()
+		return
 	if "--qa-apk37" in args:
 		_qa_apk37()
 		return
@@ -293,7 +296,87 @@ func _enter_game(delay: = 0.0) -> void :
 	_finished = true
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
-	get_tree().change_scene_to_file(MAIN_SCENE)
+	# QA / screenshot runs skip the account menu (guest, legacy save).
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--qa-") or a.begins_with("--shot") \
+				or a == "--account-guest":
+			get_tree().change_scene_to_file(MAIN_SCENE)
+			return
+	var menu_script: GDScript = load("res://scripts/account_menu.gd")
+	var menu: Control = menu_script.new()
+	menu.finished.connect(func() -> void :
+		get_tree().change_scene_to_file(MAIN_SCENE))
+	add_child(menu)
+
+
+func _qa_account() -> void :
+	# Headless logic test on a scratch folder: create, wrong PIN,
+	# duplicate, per-account save separation, legacy claim copy.
+	var acct: Node = get_tree().root.get_node_or_null("AccountSystem")
+	var log: Array = []
+	if acct == null:
+		print("ACCOUNT_QA FAIL | no AccountSystem autoload")
+		get_tree().quit(1)
+		return
+	acct.base_dir = "user://qa_account_test/"
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path(acct.base_dir))
+	for f in DirAccess.get_files_at(acct.base_dir):
+		DirAccess.remove_absolute(acct.base_dir + f)
+	# Seed a legacy guest save.
+	var legacy: = ConfigFile.new()
+	legacy.set_value("player", "lv", 7)
+	legacy.save(acct.legacy_save_path())
+	var created: Dictionary = acct.create_account("Zico", "1234", true)
+	log.append("create=%s" % str(bool(created.get("ok", false))))
+	log.append("claimed=%s" % str(bool(created.get("claimed_legacy", false))))
+	var claimed_cfg: = ConfigFile.new()
+	log.append("claim_lv=%s" % str(claimed_cfg.load(
+		acct.save_path_for("zico")) == OK
+		and int(claimed_cfg.get_value("player", "lv", 0)) == 7))
+	log.append("legacy_kept=%s" % str(FileAccess.file_exists(
+		acct.legacy_save_path())))
+	log.append("dup_rejected=%s" % str(not bool(
+		acct.create_account("zico", "9999", false).get("ok", true))))
+	log.append("wrong_pin_rejected=%s" % str(not bool(
+		acct.login("zico", "0000").get("ok", true))))
+	log.append("login_ok=%s" % str(bool(
+		acct.login("ZICO", "1234").get("ok", false))))
+	log.append("session_save=%s" % str(acct.current_save_path()
+		== acct.save_path_for("zico")))
+	var second: Dictionary = acct.create_account("alt_1", "abcd", true)
+	log.append("second_create=%s" % str(bool(second.get("ok", false))))
+	log.append("second_no_claim=%s" % str(not bool(
+		second.get("claimed_legacy", true))))
+	log.append("saves_separate=%s" % str(acct.save_path_for("alt_1")
+		!= acct.save_path_for("zico")
+		and not FileAccess.file_exists(acct.save_path_for("alt_1"))))
+	log.append("bad_name_rejected=%s" % str(not bool(
+		acct.create_account("a b", "1234", false).get("ok", true))))
+	log.append("short_pin_rejected=%s" % str(not bool(
+		acct.create_account("valid_name", "12", false).get("ok", true))))
+	var record: Dictionary = acct.export_account_record("zico")
+	log.append("record=%s" % str(str(record.get("username", "")) == "zico"
+		and str(record.get("origin", "")) == "local"
+		and str(record.get("pin_hash", "")).length() == 64))
+	acct.play_as_guest()
+	log.append("guest_legacy=%s" % str(acct.current_save_path()
+		== acct.legacy_save_path() and acct.hero_name() == "ZYX"))
+	for f in DirAccess.get_files_at(acct.base_dir):
+		DirAccess.remove_absolute(acct.base_dir + f)
+	var ok: = not log.has("create=false") and not log.has("claimed=false")\
+		and not log.has("claim_lv=false") and not log.has("legacy_kept=false")\
+		and not log.has("dup_rejected=false")\
+		and not log.has("wrong_pin_rejected=false")\
+		and not log.has("login_ok=false") and not log.has("session_save=false")\
+		and not log.has("second_create=false")\
+		and not log.has("second_no_claim=false")\
+		and not log.has("saves_separate=false")\
+		and not log.has("bad_name_rejected=false")\
+		and not log.has("short_pin_rejected=false")\
+		and not log.has("record=false") and not log.has("guest_legacy=false")
+	print("ACCOUNT_QA ", "PASS" if ok else "FAIL", " | ", " | ".join(log))
+	get_tree().quit(0 if ok else 1)
 
 
 

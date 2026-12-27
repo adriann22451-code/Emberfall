@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 SavePersistence="*res://scripts/save_persistence.gd"
+AccountSystem="*res://scripts/account_system.gd"
 
 [display]
 

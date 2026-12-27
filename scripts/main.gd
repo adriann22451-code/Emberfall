@@ -4995,7 +4995,11 @@ const BOSS_CORE_DROP_CHANCE: = 0.08
 const JUNK_DROP_CHANCE: = 0.45
 const SAVE_PATH: = "user://monster_hunt_online.cfg"
 const GAME_NAME: = "Emberfall"
-const GAME_VERSION: = "v1.1"
+# v1.2 local accounts: SAVE_PATH stays the guest/legacy save; the active
+# account (AccountSystem autoload) picks its own save file in _ready().
+var active_save_path: String = SAVE_PATH
+var hero_name: String = "ZYX"
+const GAME_VERSION: = "v1.2"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -12212,6 +12216,10 @@ func _drain_tex103() -> void :
 			break
 
 func _ready() -> void :
+	var acct_node: Node = get_tree().root.get_node_or_null("AccountSystem")
+	if acct_node != null:
+		active_save_path = str(acct_node.current_save_path())
+		hero_name = str(acct_node.hero_name())
 	ready_t0_103 = Time.get_ticks_msec()
 	_force_emberfall_title2()
 	rng.seed = 777
@@ -12278,7 +12286,7 @@ func _ready() -> void :
 	var peek103: = ConfigFile.new()
 	var active_cls103: = "hunter"
 	var active_pet103: = ""
-	if peek103.load(SAVE_PATH) == OK:
+	if peek103.load(active_save_path) == OK:
 		active_cls103 = str(peek103.get_value("player", "class_key", "hunter"))
 		active_pet103 = str(peek103.get_value("player", "active_pet", ""))
 	if active_cls103 not in CLASSES:
@@ -12286,7 +12294,7 @@ func _ready() -> void :
 	for k in TEX:
 		textures[k] = load(TEX[k])
 	var adv_peek113: Dictionary = peek103.get_value("player", 
-		"adv_active", {}) if peek103.load(SAVE_PATH) == OK else {}
+		"adv_active", {}) if peek103.load(active_save_path) == OK else {}
 	for cls in CLASSES + ADV_OF.values():
 		var base113: String = cls
 		for bk113 in ADV_OF:
@@ -40110,7 +40118,7 @@ func _build_world() -> void :
 		dust.emitting = false
 		world_node.add_child(dust)
 		dust_pool.append(dust)
-	_label("ZYX", Vector2(-16, -84), 15, Color(1, 0.95, 0.75), player)
+	_label(hero_name, Vector2(-16, -84), 15, Color(1, 0.95, 0.75), player)
 
 	hero_title_label171 = _label("", Vector2(-60, -106), 12, 
 		Color(1, 0.82, 0.4), player)
@@ -54671,7 +54679,7 @@ func _build_ui() -> void :
 	prof_frame5.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root27.add_child(prof_frame5)
 	prof_frame5.size = Vector2(272, 92)
-	stat_label = _label("ZYX", Vector2(101, 17), 11, Color(1, 0.96, 0.86), ui)
+	stat_label = _label(hero_name, Vector2(101, 17), 11, Color(1, 0.96, 0.86), ui)
 	stat_label.size = Vector2(76, 14)
 	stat_label.custom_minimum_size = stat_label.size
 	stat_label.clip_text = true
@@ -78874,20 +78882,29 @@ func _save_game() -> void :
 	cfg.set_value("arena171", "wb_hits", wb_hits171)
 	cfg.set_value("arena171", "wb_claimed", wb_claimed171)
 
-	if FileAccess.file_exists(SAVE_PATH):
-		var old65: = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var acct_save: Node = get_tree().root.get_node_or_null("AccountSystem")
+	if acct_save != null:
+		cfg.set_value("account", "username", str(acct_save.current_username))
+		cfg.set_value("account", "guest", bool(acct_save.is_guest))
+		cfg.set_value("account", "origin", "local")
+	if FileAccess.file_exists(active_save_path):
+		var old65: = FileAccess.open(active_save_path, FileAccess.READ)
 		if old65:
-			var bak65: = FileAccess.open(SAVE_PATH + ".bak", FileAccess.WRITE)
+			var bak65: = FileAccess.open(active_save_path + ".bak", FileAccess.WRITE)
 			if bak65:
 				bak65.store_buffer(old65.get_buffer(old65.get_length()))
-	var save_err65: = cfg.save(SAVE_PATH)
+	var save_err65: = cfg.save(active_save_path)
+	if save_err65 == OK:
+		var persist_node: Node = get_tree().root.get_node_or_null("SavePersistence")
+		if persist_node != null:
+			persist_node.persist_after_save()
 	if save_err65 == OK and save65_toast_t <= 0.0 and not qa_mode:
 		save65_toast_t = 45.0
 		_toast("Tersimpan " + save65_time, "Saved " + save65_time)
 
 func _load_game() -> void :
 	var cfg: = ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	if cfg.load(active_save_path) != OK:
 		_starter_gear()
 		return
 

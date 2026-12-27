@@ -33,20 +33,41 @@ Snapshot push lewat konektor GitHub terbatas file teks (maks 2.000 file /
 project.godot). Aset biner hasil pulihan ada di salinan lokal proyek;
 sumber aset yang tayang tetap pack v3.7 di repo `monster-hunt`.
 
-## Deploy Pages: file terpecah
-Pack (31,5 MB) + wasm (32 MB) melebihi limit upload web GitHub
-25 MB/file, jadi di `docs/` keduanya di-host sebagai potongan
-`.part1`/`.part2` (masing-masing <=16 MiB) dan shell `docs/index.html`
-menggabungkannya lagi di browser (interceptor fetch
-`emberfall-split-loader`) sebelum engine start. File utuh
-`index_emberfall_v1_0.pck` / `godot/index.wasm` memang TIDAK ada di
-repo. Dampak update APK: `apk-update.json` mencantumkan `pack_parts`;
-bootstrap saat ini hanya membaca `pack_url` utuh dan label manifest
-(=1) sama dengan label bawaan APK v1.0 sehingga tidak ada unduhan.
-Sebelum label dinaikkan (>1), bootstrap harus diajari mengunduh
-`pack_parts` berurutan lalu menggabungkannya (verifikasi sha256 file
-utuh tetap sama), atau pack utuh di-host di tempat lain.
+## Akun lokal (v1.2) + rencana migrasi server
+Keputusan Zico 27 Des 2026: akun offline dulu, pindah ke server nanti
+kalau server sudah ready. Belum ada server game — Emberfall masih
+offline simulation, jadi menu awal (Create Account / Login / Play as
+Guest) membuat akun LOKAL di perangkat/origin browser ini saja, dan
+UI-nya menyatakan itu jujur ("Local account — saved on this device
+only. Online accounts coming later.").
 
+Formatnya sengaja dibuat gampang dimigrasi:
+- Identitas = username (kunci lowercase, nama tampil dipertahankan).
+  PIN tidak pernah disimpan mentah: salt acak 16 byte + SHA-256
+  beriterasi 4096× di `user://emberfall_accounts.cfg`, satu section
+  `account:<username>` per akun berisi display, salt, pin_hash,
+  account_version, origin="local", created_unix, save_file.
+  `AccountSystem.export_account_record()` mengeluarkan record datar
+  siap JSON untuk diimpor server kelak.
+- Save per akun terstruktur: `user://emberfall_save_<username>.cfg`,
+  format ConfigFile yang sama dengan save lama, plus section
+  `[account]` (username, guest, origin) di dalam save-nya.
+- Save lama pra-akun (`user://monster_hunt_online.cfg`) tetap jadi
+  save Guest, tidak dihapus/dipindah. Akun baru bisa mengklaim
+  (menyalin) progres guest itu sekali; sesudah diklaim, akun lain
+  mulai dari karakter baru.
+- Di web, SavePersistence memirror file akun + save tiap akun ke
+  localStorage (satu key per file) selain save guest lama.
 
-## v1.1 (27 Des 2026) — musik diperbaiki
-BGM (town/hunting/battle) kini tertanam di pack (`assets/music/`), web tidak lagi fetch `bgm_*.mp3` eksternal yang 404 di alamat Pages baru. Pack `index_emberfall_v1_1.pck` 32122988 byte sha256 a0b52696b6e5feebc3759d851fae2ccfafde47e3aacb9acc6dd67454e0d0b7e7, label APK 2. Bootstrap APK mengunduh `pack_parts` berurutan lalu menggabungkannya.
+Rencana migrasi saat server ready:
+1. Server menerima registrasi username + password; username lokal
+   yang sama bisa didaftarkan pemain sebagai akun online-nya
+   (cek ketersediaan di server — username lokal tidak menjamin
+   nama itu bebas secara global).
+2. Impor progres: klien mengunggah `emberfall_save_<username>.cfg`
+   + record akun lokal sesudah login online pertama; server
+   menyimpan save itu sebagai save akun online. PIN lokal TIDAK
+   dipercaya server — pemain menetapkan password online sendiri,
+   hash lokal hanya bukti kepemilikan di perangkat.
+3. Sesudah terimpor, klien beralih membaca/menulis save dari server;
+   file lokal tetap jadi cache/backup offline.

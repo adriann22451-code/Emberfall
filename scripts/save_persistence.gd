@@ -23,9 +23,15 @@ extends Node
 const SAVE_PATH := "user://monster_hunt_online.cfg"
 const LS_KEY := "emberfall_save_cfg_b64"
 const LS_META_KEY := "emberfall_save_cfg_meta"
+# v1.2 local accounts: also mirror the accounts file and every
+# per-account save (emberfall_save_<username>.cfg), one LS key each.
+const EXTRA_FILES := ["emberfall_accounts.cfg"]
+const EXTRA_PREFIX := "emberfall_save_"
+const LS_MIRROR_PREFIX := "emberfall_mirror_"
 const CHECK_INTERVAL_SEC := 15.0
 
 var _last_mirrored_hash: String = ""
+var _last_mirrored_hashes: Dictionary = {}
 var _timer: Timer
 
 
@@ -33,7 +39,10 @@ func _ready() -> void:
 	if not OS.has_feature("web"):
 		return
 	_restore_from_local_storage_if_needed()
+	_restore_extra_mirrors()
 	_last_mirrored_hash = _file_hash(SAVE_PATH)
+	for path in _extra_paths():
+		_last_mirrored_hashes[path] = _file_hash(path)
 	_timer = Timer.new()
 	_timer.wait_time = CHECK_INTERVAL_SEC
 	_timer.autostart = true
@@ -53,6 +62,7 @@ func persist_after_save() -> void:
 	if not OS.has_feature("web"):
 		return
 	_mirror_to_local_storage()
+	_mirror_extra_files()
 	_flush_web_fs()
 
 
@@ -60,6 +70,90 @@ func _on_check_timer() -> void:
 	var h := _file_hash(SAVE_PATH)
 	if h != "" and h != _last_mirrored_hash:
 		persist_after_save()
+		return
+	for path in _extra_paths():
+		var eh := _file_hash(path)
+		if eh != "" and eh != str(_last_mirrored_hashes.get(path, "")):
+			persist_after_save()
+			return
+
+
+func _extra_paths() -> Array:
+	var out: Array = []
+	for name in EXTRA_FILES:
+		out.append("user://" + name)
+	var dir := DirAccess.open("user://")
+	if dir != null:
+		for f in dir.get_files():
+			if f.begins_with(EXTRA_PREFIX) and f.ends_with(".cfg"):
+				out.append("user://" + f)
+	return out
+
+
+func _ls_key_for(path: String) -> String:
+	return LS_MIRROR_PREFIX + path.get_file().replace(".", "_")
+
+
+func _mirror_extra_files() -> void:
+	for path in _extra_paths():
+		if not FileAccess.file_exists(path):
+			continue
+		var bytes := FileAccess.get_file_as_bytes(path)
+		if bytes.is_empty():
+			continue
+		var key := _ls_key_for(path)
+		var meta := "%d|%d|%s" % [int(Time.get_unix_time_from_system()),
+			bytes.size(), _file_hash(path)]
+		JavaScriptBridge.eval(
+			"try{localStorage.setItem('%s','%s');localStorage.setItem('%s','%s');}catch(e){}"
+			% [key, Marshalls.raw_to_base64(bytes), key + "_meta", meta]
+		)
+		_last_mirrored_hashes[path] = _file_hash(path)
+
+
+func _restore_extra_mirrors() -> void:
+	var keys_json := str(JavaScriptBridge.eval(
+		"(function(){try{var out=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('%s')===0&&k.slice(-5)!=='_meta')out.push(k);}return JSON.stringify(out);}catch(e){return '[]';}})()"
+		% LS_MIRROR_PREFIX
+	))
+	var keys: Variant = JSON.parse_string(keys_json)
+	if not (keys is Array):
+		return
+	for key_v in keys:
+		var key := str(key_v)
+		# emberfall_mirror_<filename with . as _> -> user://<filename>
+		var fname := key.trim_prefix(LS_MIRROR_PREFIX)
+		var dot := fname.rfind("_cfg")
+		if dot < 0:
+			continue
+		fname = fname.substr(0, dot) + ".cfg"
+		var path := "user://" + fname
+		var meta := str(JavaScriptBridge.eval(
+			"(function(){try{return localStorage.getItem('%s')||'';}catch(e){return '';}})()"
+			% (key + "_meta")
+		))
+		var parts := meta.split("|")
+		var mirror_time := int(parts[0]) if parts.size() >= 1 else 0
+		var mirror_hash := parts[2] if parts.size() >= 3 else ""
+		var file_exists := FileAccess.file_exists(path)
+		if file_exists and _file_hash(path) == mirror_hash:
+			continue
+		var file_time := int(FileAccess.get_modified_time(path)) if file_exists else 0
+		if file_exists and file_time > mirror_time:
+			continue
+		var b64 := str(JavaScriptBridge.eval(
+			"(function(){try{return localStorage.getItem('%s')||'';}catch(e){return '';}})()" % key
+		))
+		var bytes := Marshalls.base64_to_raw(b64)
+		if bytes.is_empty():
+			continue
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f == null:
+			continue
+		f.store_buffer(bytes)
+		f.close()
+		print("SavePersistence: restored %s from localStorage mirror (%d bytes)"
+			% [fname, bytes.size()])
 
 
 func _file_hash(path: String) -> String:
