@@ -3311,7 +3311,7 @@ const MAP_LAYOUTS: = [
 		], 
 		"hazards": [
 			{"kind": "ribbon", "half": 112.0, "points": [
-				Vector2(2024, -482), Vector2(2024, 2150)]}, 
+				Vector2(1992, -760), Vector2(2062, -300), Vector2(2024, 22), Vector2(1976, 386), Vector2(2024, 750), Vector2(2072, 1114), Vector2(2024, 1478), Vector2(1980, 1850), Vector2(2048, 2280)]}, 
 		], 
 		"crossings": [
 			[Vector2(1856, 22), Vector2(2192, 22)], 
@@ -3381,7 +3381,7 @@ const MAP_LAYOUTS: = [
 		], 
 		"hazards": [
 			{"kind": "ribbon", "half": 112.0, "points": [
-				Vector2(2024, -482), Vector2(2024, 2150)]}, 
+				Vector2(1992, -760), Vector2(2062, -300), Vector2(2024, 22), Vector2(1976, 386), Vector2(2024, 750), Vector2(2072, 1114), Vector2(2024, 1478), Vector2(1980, 1850), Vector2(2048, 2280)]}, 
 		], 
 		"crossings": [
 			[Vector2(1856, 22), Vector2(2192, 22)], 
@@ -5002,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v3.2"
+const GAME_VERSION: = "v3.3"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -6082,6 +6082,14 @@ var qa_portals: = false
 var toast_pair: Array = ["", ""]
 var dialog_pair: Array = ["", ""]
 var buff_label: Label
+# Log sumber HP (29 Des 2026): setiap HP bertambah dicatat sumbernya;
+# watchdog menandai kenaikan HP yang tidak tercatat (HP_UNLOGGED).
+var hp_prev_watch: = -1.0
+var hp_logged_gain: = 0.0
+var hp_log_entries: Array = []
+var hp_unlogged_total: = 0.0
+var hp_regen_log_acc: = 0.0
+var hp_regen_log_t: = 0.0
 var cast_kind: = ""
 var mage_element: = 0
 var cast_element: = ""
@@ -6330,6 +6338,7 @@ var npc_pos: = Vector2(368, 302)
 
 
 var hp_bar
+var hp_regen_badge: Label
 var mp_bar
 var exp_bar: ColorRect
 var exp_edge169: ColorRect
@@ -6539,6 +6548,7 @@ var shot_bag_popup: = false
 var shot_cards: = false
 var qa_cards: = false
 var shot_chat: = false
+var shot_regen44: = false
 var shot_gear: = false
 var shot_drop: = false
 var shot_region: = -1
@@ -9023,6 +9033,10 @@ class Ground:
 		var pts: = PackedVector2Array()
 		var dists21: = PackedFloat32Array()
 		var dist_acc: = 0.0
+		var total_len43: = 0.0
+		for si43 in range(points.size() - 1):
+			total_len43 += Vector2(points[si43]).distance_to(
+				points[si43 + 1])
 		for si in range(points.size() - 1):
 			var a: Vector2 = points[si]
 			var b: Vector2 = points[si + 1]
@@ -9032,7 +9046,10 @@ class Ground:
 			if seg_len > 0.01 else Vector2.ZERO
 			for k in range(steps):
 				var u: = float(k) / float(steps)
-				var wob: = sin((dist_acc + seg_len * u) * 0.012 + seed_v) * 7.0
+				var d43: = dist_acc + seg_len * u
+				var env43: = sin(PI * clampf(d43 / maxf(total_len43, 1.0), 0.0, 1.0))
+				var wob: = (sin(d43 * 0.0085 + seed_v) * 30.0
+					+ sin(d43 * 0.021 + seed_v * 2.3) * 9.0) * env43
 				pts.append(a.lerp(b, u) + perp * wob)
 				dists21.append(dist_acc + seg_len * u)
 			dist_acc += seg_len
@@ -9055,14 +9072,14 @@ class Ground:
 				- pts[maxi(i14 - 1, 0)]
 				var pp14: = Vector2( - d14.y, d14.x).normalized()\
 				if d14.length() > 0.01 else Vector2.RIGHT
-				var wob14: = 1.0 + _noise1(seed_v + 7.0, i14 * 0.7) * 0.07
+				var wob14: = 1.0 + _noise1(seed_v + 7.0, i14 * 0.7) * 0.15
 				strip14.append(pts[i14] + pp14 * hw14 * wob14)
 			for i14 in range(pts.size() - 1, -1, -1):
 				var d14: Vector2 = pts[mini(i14 + 1, pts.size() - 1)]\
 				- pts[maxi(i14 - 1, 0)]
 				var pp14: = Vector2( - d14.y, d14.x).normalized()\
 				if d14.length() > 0.01 else Vector2.RIGHT
-				var wob14: = 1.0 + _noise1(seed_v + 13.0, i14 * 0.7) * 0.07
+				var wob14: = 1.0 + _noise1(seed_v + 13.0, i14 * 0.7) * 0.15
 				strip14.append(pts[i14] - pp14 * hw14 * wob14)
 			if main_ref and main_ref.region_idx == 6:
 
@@ -9657,6 +9674,15 @@ class Ground:
 				_path_ribbon(layout.paths[pi], rd, 
 					float(layout.seed) + pi * 13.7, 
 					float(layout.get("path_width", 56.0)))
+			for pi43 in range(layout.paths.size()):
+				for pt43 in layout.paths[pi43]:
+					var jr43: = float(layout.get("path_width", 56.0)) * 0.62
+					draw_colored_polygon(_blob_pts(pt43, jr43, jr43 * 0.8, 
+						float(layout.seed) + pi43 * 3.7, 0.3), 
+						Color(rd.path1, 0.5))
+					draw_colored_polygon(_blob_pts(pt43, jr43 * 0.66, 
+						jr43 * 0.52, float(layout.seed) + pi43 * 5.1, 0.34), 
+						Color(rd.path2, 0.42))
 			if main_ref.region_idx == 3:
 				_cursed_trail154()
 			if main_ref.region_idx == 4:
@@ -10768,7 +10794,24 @@ class ForestStream:
 							Color(0.4, 0.95, 0.85, 
 								0.45 + 0.3 * sin(t * 2.4 + ig)))
 			elif style in ["verdant", "steppe"]:
-				pass
+				var bank43: = _sample(hz.points, 92.0)
+				for kb43 in range(bank43.size()):
+					var cb43: Vector2 = bank43[kb43][0]
+					var pb43: Vector2 = bank43[kb43][1]
+					for side43 in [-1.0, 1.0]:
+						var off43: = half + 16.0 + absf(sin(kb43 * 2.7 + side43)) * 22.0
+						var bp43: Vector2 = cb43 + pb43 * side43 * off43
+						if (kb43 + (1 if side43 > 0.0 else 0)) % 2 == 0:
+							_blob(bp43, 13.0 + fmod(kb43 * 7.0, 9.0), 7.0, 
+								kb43 * 1.9 + side43, Color(0.52, 0.5, 0.45, 0.9))
+							_blob(bp43 + Vector2(-4, -3), 7.0, 4.0, 
+								kb43 * 2.3, Color(0.68, 0.66, 0.6, 0.85))
+						else:
+							var gcol43: = Color(0.24, 0.52, 0.24, 0.9) if style == "verdant" else Color(0.72, 0.6, 0.3, 0.9)
+							for bl43 in range(5):
+								var bx43: Vector2 = bp43 + pb43 * (bl43 - 2) * 5.0
+								draw_line(bx43, bx43 + Vector2(sin(kb43 * 3.1 + bl43) * 7.0, 
+									-15.0 - fmod(bl43 * 5.0, 8.0)), gcol43, 2.2, true)
 			else:
 
 				var samples2: = _sample(hz.points, 67.0)
@@ -11038,15 +11081,8 @@ class ForestAmbience:
 	func _draw() -> void :
 		var t: = Time.get_ticks_msec() * 0.001
 		var view_r: Rect2 = main_ref._view_rect74(160.0) if main_ref else Rect2(-9999, -9999, 19998, 19998)
-		var fog_n: = 18 if style in ["moors", "witchwood"] else (30 if style == "haunted" else 16)
-		for i in range(fog_n):
-			var x: = 1420.0 + fmod(i * 173.0 + t * (9.0 + i), 2500.0)
-			var y: = -560.0 + fmod(i * 172.0, 2700.0) + sin(t * 0.35 + i * 1.7) * 22.0
-			if not view_r.has_point(Vector2(x, y)):
-				continue
-			for j in range(4):
-				draw_circle(Vector2(x + j * 34.0, y + sin(j * 1.4 + i) * 7.0), 
-					(44.0 if style == "moors" else (58.0 if style == "haunted" else (46.0 if style == "witchwood" else 42.0))) - j * 6.0, fog_color)
+		# Bercak kabut putih dihapus (29 Des 2026): terlihat seperti
+		# noda transparan di sungai/peta. Partikel lain tetap.
 		if style in ["desert", "steppe"]:
 
 			for i in range(110):
@@ -11167,28 +11203,7 @@ class VerdantLight14:
 		var pal14: Array = LIGHT14[clampi(main_ref.region_idx, 0, 19)] if main_ref else LIGHT14[0]
 		var sh14: Color = pal14[0]
 		var sun14: Color = pal14[1]
-		for i in range(8):
-			var x: = 1180.0 + fmod(i * 613.0 + t * (13.0 + i * 1.7), 3300.0)
-			var y: = -620.0 + fmod(i * 389.0 + sin(t * 0.05 + i) * 36.0, 2820.0)
-			var pos: = Vector2(x, y)
-			if not view_r.has_point(pos):
-				continue
-			var w: = 620.0 + float(i % 3) * 170.0
-			var h: = w * 0.34
-			draw_set_transform(pos, sin(i * 1.7) * 0.05, Vector2.ONE)
-			draw_texture_rect(cloud_tex, Rect2( - w * 0.5, - h * 0.5, w, h), 
-				false, Color(sh14, 0.19 + day14 * 0.045))
-		for i in range(10):
-			var x2: = 1260.0 + fmod(i * 467.0 + t * (9.0 + i), 3180.0)
-			var y2: = -560.0 + fmod(i * 337.0 + cos(t * 0.04 + i * 1.3) * 28.0, 2700.0)
-			var pos2: = Vector2(x2, y2)
-			if not view_r.has_point(pos2):
-				continue
-			var w2: = 330.0 + float(i % 4) * 72.0
-			var h2: = w2 * 0.36
-			draw_set_transform(pos2, cos(i * 1.9) * 0.06, Vector2.ONE)
-			draw_texture_rect(cloud_tex, Rect2( - w2 * 0.5, - h2 * 0.5, w2, h2), 
-				false, Color(sun14, 0.07 + day14 * 0.055))
+		# Bercak awan putih dihapus (29 Des 2026), seperti noda di peta.
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 class VerdantLife14:
@@ -11233,9 +11248,8 @@ class VerdantLife14:
 				-430.0 + i * 285.0 + rng14.randf_range(-70.0, 70.0))
 			dragonflies.append({"home": home, "pos": home, "target": home, 
 				"t": rng14.randf_range(0.4, 2.4), "phase": rng14.randf_range(0.0, TAU)})
-		var bird_anchors: = [Vector2(1660, 430), Vector2(2480, 560), Vector2(2760, 300), 
-			Vector2(3260, 760), Vector2(3620, 1160), Vector2(2520, 1420), 
-			Vector2(1900, 1180), Vector2(3060, 1180), Vector2(3540, 240)]
+		var bird_anchors: = [Vector2(1660, 430), Vector2(2760, 300), 
+			Vector2(3260, 1160)]
 		for i in range(bird_anchors.size()):
 			birds.append({"anchor": bird_anchors[i], "pos": bird_anchors[i], 
 				"from": bird_anchors[i], "to": bird_anchors[i], "state": "perch", 
@@ -11309,6 +11323,9 @@ class VerdantLife14:
 							choices.append(other.anchor)
 					bd.from = bd.pos
 					bd.to = choices[rng14.randi_range(0, choices.size() - 1)] if not choices.is_empty() else bd.anchor
+					var mid43: Vector2 = (Vector2(bd.from) + Vector2(bd.to)) * 0.5
+					var dir43: Vector2 = Vector2(bd.to) - Vector2(bd.from)
+					bd["ctrl"] = mid43 + Vector2(-dir43.y, dir43.x).normalized() * 170.0 * (1.0 if rng14.randf() > 0.5 else -1.0)
 					bd.anchor = bd.to
 					bd.state = "fly";bd.u = 0.0
 					bd.dur = clampf(Vector2(bd.from).distance_to(Vector2(bd.to)) / 330.0, 1.5, 3.4)
@@ -11317,7 +11334,9 @@ class VerdantLife14:
 				bd.u += delta / float(bd.dur)
 				var u: = clampf(float(bd.u), 0.0, 1.0)
 				var e: = u * u * (3.0 - 2.0 * u)
-				bd.pos = Vector2(bd.from).lerp(Vector2(bd.to), e)
+				var ctrl43: Vector2 = bd.get("ctrl", (Vector2(bd.from) + Vector2(bd.to)) * 0.5)
+				bd.pos = Vector2(bd.from).lerp(ctrl43, e).lerp(
+					ctrl43.lerp(Vector2(bd.to), e), e)
 				if u >= 1.0:
 					bd.state = "perch";bd.pos = bd.to
 					bd.t = rng14.randf_range(4.0, 10.0)
@@ -11423,16 +11442,17 @@ class VerdantLife14:
 			var flying: = str(bd.state) == "fly"
 			var u: = clampf(float(bd.u), 0.0, 1.0)
 			var lift: = sin(u * PI) * 118.0 if flying else 0.0
-			_shadow14(bd.pos + Vector2(6, 26), 15.0, 0.2 if flying else 0.24)
+			_shadow14(bd.pos + Vector2(6 + lift * 0.12, 26), 11.0, 0.13 if flying else 0.2)
 			var idx4: = 7
+			var flap43: = sin(time14 * 11.0 + bd.phase)
 			if flying:
-				idx4 = 4 if sin(time14 * 11.0 + bd.phase) > -0.25 else 6
+				idx4 = 4 if flap43 > 0.15 else 6
 			elif sin(time14 * 0.8 + bd.phase) > 0.72:
 				idx4 = 5
 			var hop_b: = absf(sin(time14 * 2.2 + bd.phase)) * 3.0 if not flying else 0.0
-			_spr14(idx4, bd.pos + Vector2(0, - lift - hop_b), 44.0, 
-				(sin(time14 * 1.3 + bd.phase) * 0.05) if flying else 0.0, 
-				bool(bd.flip))
+			_spr14(idx4, bd.pos + Vector2(0, - lift - hop_b + (flap43 * 4.0 if flying else 0.0)), 44.0, 
+				(flap43 * 0.08) if flying else 0.0, 
+				bool(bd.flip), Color.WHITE, 0.92 + absf(flap43) * 0.08 if flying else 1.0)
 
 
 class RegionLife14:
@@ -11493,7 +11513,7 @@ class RegionLife14:
 		if idx <= 0 or prof14.is_empty():
 			return
 		rng14.seed = 14000 + idx * 977
-		for i in range(int(prof14.fly)):
+		for i in range(mini(3, int(prof14.fly))):
 			var ap: = _rand_pos14()
 			flyers.append({"anchor": ap, "pos": ap, 
 				"phase": rng14.randf_range(0.0, TAU), 
@@ -12286,6 +12306,8 @@ func _ready() -> void :
 			call_deferred("_qa_archer_vfx")
 		if arg == "--chat":
 			shot_chat = true
+		if arg == "--shot-regen":
+			shot_regen44 = true
 		if arg == "--gear":
 			shot_gear = true
 		if arg == "--drop":
@@ -12579,6 +12601,11 @@ func _ready() -> void :
 		_spawn_item_drop("potion_hp", 1, player_pos + Vector2(10, -96))
 		_spawn_coin_drop(false, 12, player_pos + Vector2(90, -96))
 		_spawn_coin_drop(true, 6, player_pos + Vector2(160, -96))
+	if shot_regen44:
+		equipped["armor"] = {"key": "armor_emberweave", "def": 9, "hp": 44,
+			"card": "card_boar"}
+		hp = _hp_max_total() * 0.62
+		_refresh_ui()
 	if shot_chat:
 		_toggle_chat_popup(true)
 	if shot_bag:
@@ -12663,7 +12690,7 @@ func _ready() -> void :
 		and "--qa-death" not in OS.get_cmdline_user_args() \
 		and "--qa-hp-regen" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
-	_chat("Sistem", "Silver buat transaksi harian beli item (dari jualan junk/material). Gold susah & spesial, simpan untuk unlock fitur spesial nanti", "System", "Silver is for daily item purchases (from selling junk/materials). Gold is hard & special - save it to unlock special features later")
+	_chat("Sistem", "Silver adalah mata uang game. Dapatkan dari berburu dan menjual loot. Gold untuk fitur premium.", "System", "Silver is the game currency. Earn it by hunting and selling loot. Gold is for premium features.")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
 	_chat("Dorian", "Guild Ember, jangan lupa castle siege jam 8 malam.", "Dorian", "Ember Guild, castle siege at 8 PM, do not forget.", "Guild")
 	_chat("Kael", "Party siap, kita berangkat ke Verdant.", "Kael", "Party ready, we head to Verdant.", "Party")
@@ -20366,10 +20393,11 @@ func _qa_verdant151() -> void :
 	ok = ok and river151 == Rect2(1912, -482, 224, 2632)\
 	and lay151.hazards.size() == 1\
 	and float(lay151.hazards[0].half) == 112.0\
-	and lay151.hazards[0].points == [Vector2(2024, -482), 
-		Vector2(2024, 2150)]\
-		and float(lay151.path_width) == 112.0\
-		and lay151.paths.size() == 8
+	and lay151.hazards[0].points.size() == 9\
+	and Vector2(lay151.hazards[0].points[0]).y < -650.0\
+	and Vector2(lay151.hazards[0].points[8]).y > 2170.0\
+	and float(lay151.path_width) == 112.0\
+	and lay151.paths.size() == 8
 	log.append("data_ok=%s sungai=%s trail=%d lebar=%.0f" % [str(ok), str(river151), 
 		lay151.paths.size(), float(lay151.path_width)])
 
@@ -21118,7 +21146,7 @@ func _qa_wyvern153() -> void :
 
 	var river_top153: float = lay153.hazards[0].points[0].y
 	ok = ok and river153 == Rect2(1912, -482, 224, 2632)\
-	and river_top153 == -482.0\
+	and river_top153 < -650.0\
 	and lay153.hazards.size() == 1\
 	and lay153.crossings.size() == 3\
 	and float(lay153.path_width) == 112.0\
@@ -29033,6 +29061,35 @@ func _qa_hp_regen() -> void :
 	print("QA_HP_REGEN idle60 hp ", hp0, "->", hp, " sp ", mp0, "->", mp,
 		" barb_regen=", barb_regen, " saint_regen=", saint_regen,
 		" card=\"", card_text, "\"")
+	# Fase 2: kartu HP Regen terpasang -> HP naik DAN sumber tercatat;
+	# tanpa kartu/aura HP tetap (fase 1). card_boar = armor regen 1,1/dtk.
+	equipped["armor"] = {"key": "armor_emberweave", "def": 9, "hp": 44,
+		"card": "card_boar"}
+	var card_rate: = _card_fx("regen")
+	hp = _hp_max_total() * 0.5
+	var hp1: = hp
+	hp_log_entries.clear()
+	hp_unlogged_total = 0.0
+	hp_prev_watch = hp
+	hp_logged_gain = 0.0
+	await get_tree().create_timer(5.0).timeout
+	var logged_regen: = false
+	for e in hp_log_entries:
+		if "hp_regen_kartu" in str(e):
+			logged_regen = true
+	_refresh_ui()
+	ok = ok and card_rate > 0.0 and hp > hp1 and logged_regen \
+		and hp_unlogged_total == 0.0 \
+		and hp_regen_badge != null and hp_regen_badge.visible \
+	and hp_regen_badge.text.contains("HP Regen") \
+	and Rect2(profile_panel.position, profile_panel.size)\
+		.encloses(Rect2(hp_regen_badge.position, hp_regen_badge.size)) \
+	and profile_panel.size.y == 112.0 \
+	and clouds.is_empty()
+	print("QA_REGEN_BADGE visible=", hp_regen_badge.visible if hp_regen_badge else false,
+		" text=\"", hp_regen_badge.text if hp_regen_badge else "", "\" clouds=", clouds.size())
+	print("QA_HP_LOG card_rate=", card_rate, " hp ", hp1, "->", hp,
+		" logged=", logged_regen, " unlogged=", hp_unlogged_total)
 	print("QA_HP_REGEN_RESULT ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
 
@@ -40425,11 +40482,8 @@ func _build_world() -> void :
 		m.modulate = Color(0.92, 0.96, 1.05, 0.96)
 		m.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		mountain_sprites.append(m)
-	for i in range(14):
-		var c: = _sprite("cloud", Vector2(rng.randf_range(-750, 4040), rng.randf_range(-600, 2100)), rng.randf_range(2.2, 3.6), self)
-		c.z_index = 60
-		c.modulate = Color(1, 1, 1, 0.35)
-		clouds.append(c)
+	# Awan melayang dihapus (29 Des 2026): bercak putih
+	# transparan di atas peta/panel chat, terlihat seperti noda.
 
 	world_node = Node2D.new()
 	world_node.name = "YSort"
@@ -42301,7 +42355,7 @@ func _verdant_decor() -> Array:
 			VerdantForestLayout.MAP_H - 2.0
 			if rng151.randf() > (1.0 if edge151 else 0.4):
 				continue
-			if _verdant_blocked(p151, 3.0, 0.3, 0.5) or \
+			if _verdant_blocked(p151, 3.0, 1.3, 0.5) or \
 			_verdant_too_close(p151, spawn_tiles151, 2.5):
 				continue
 			var roll151: = rng151.randf()
@@ -42656,7 +42710,7 @@ func _wyvern_decor() -> Array:
 				var p153: = Vector2(
 					x153 + rng153.randf_range(0.4, 1.6), 
 					y153 + rng153.randf_range(0.4, 1.6))
-				if _wyvern_blocked(p153, 3.0, 0.3, 0.5, 0.5)\
+				if _wyvern_blocked(p153, 3.0, 1.3, 0.5, 0.5)\
 				or _verdant_too_close(p153, 
 						spawn_tiles153, 2.5):
 					continue
@@ -42676,7 +42730,7 @@ func _wyvern_decor() -> Array:
 			WyvernSteppeLayout.MAP_H - 1.5
 			if rng153.randf() > (0.9 if edge153 else 0.3):
 				continue
-			if _wyvern_blocked(p153, 3.0, 0.3, 0.5, 0.5)\
+			if _wyvern_blocked(p153, 3.0, 1.3, 0.5, 0.5)\
 			or _wyvern_in_cluster(p153, 0.0)\
 			or _verdant_too_close(p153, 
 					spawn_tiles153, 2.5):
@@ -48466,9 +48520,10 @@ func _apply_layout_positions() -> void :
 				"apple_tree": "tree", "rock": "rock", 
 				"bush": "bush"}[type151]
 			spr151.texture = _tex103_get(tex151)
-			var base151: float = {"pine": 0.6, "apple_tree": 0.58, 
+			var base151: float = {"pine": 1.12, "apple_tree": 1.06, 
 				"rock": 0.54, "bush": 0.5}[type151]
-			var vary151: float = [0.92, 1.0, 1.07, 0.97][
+			var vary151: float = [0.94, 1.0, 1.08, 1.13][
+				di151 % 4] if role151 == "tree" else [0.92, 1.0, 1.07, 0.97][
 				di151 % 4]
 			spr151.scale = Vector2.ONE * base151 * vary151
 			_sync_sway_scale(spr151)
@@ -48483,7 +48538,7 @@ func _apply_layout_positions() -> void :
 				ob151.pos = Vector2(item151.pos) + Vector2(0, -6)
 				ob151.zone = "forest"
 				ob151.region = 0
-				ob151.r = 18.0 if role151 == "tree" else 36.0
+				ob151.r = 14.0 if role151 == "tree" else 36.0
 	elif region_idx == 1:
 
 
@@ -48521,13 +48576,13 @@ func _apply_layout_positions() -> void :
 			"ruin_arch": "ashdune_ruin_arch", 
 			"ruin_stairs": "ashdune_ruin_stairs", 
 			"sign": "ashdune_sign_zone"}
-		var scale152: = {"palm": 0.58, "cactus": 0.52, 
+		var scale152: = {"palm": 1.0, "cactus": 0.52, 
 			"rock": 0.46, "dry_bush": 0.42, "skeleton": 0.44, 
 			"pot": 0.38, "pillar": 0.58, "dead_tree": 0.82, 
 			"ruin_wall": 0.78, "ruin_arch": 0.76, 
 			"ruin_stairs": 0.82, "sign": 0.78}
-		var radius152: = {"palm": 20.0, "cactus": 22.0, 
-			"rock": 34.0, "pillar": 24.0, "dead_tree": 18.0, 
+		var radius152: = {"palm": 14.0, "cactus": 22.0, 
+			"rock": 34.0, "pillar": 24.0, "dead_tree": 14.0, 
 			"ruin_wall": 86.0, "ruin_arch": 74.0, 
 			"ruin_stairs": 62.0, "sign": 12.0}
 		var items152: Array = _ashdune_decor()\
@@ -48618,15 +48673,15 @@ func _apply_layout_positions() -> void :
 			"tall_grass_c": "steppe_tall_grass_c", 
 			"stump": "steppe_stump", 
 			"dead_tree": "steppe_dead_tree"}
-		var scale153: = {"acacia": 0.6, "rock_pile": 0.5, 
+		var scale153: = {"acacia": 1.08, "rock_pile": 0.5, 
 			"bones": 0.48, "thorn_bush": 0.45, 
 			"spike_bush": 0.9, "sign": 1.44, 
 			"tall_grass_a": 1.24, "tall_grass_b": 1.24, 
 			"tall_grass_c": 1.24, "stump": 1.1, 
 			"dead_tree": 1.44}
-		var radius153: = {"acacia": 20.0, "rock_pile": 34.0, 
+		var radius153: = {"acacia": 14.0, "rock_pile": 34.0, 
 			"spike_bush": 26.0, "sign": 12.0, 
-			"stump": 30.0, "dead_tree": 18.0}
+			"stump": 30.0, "dead_tree": 14.0}
 		var items153: Array = _wyvern_decor()\
 		+ _wyvern_extras153()
 		var si153: = 0
@@ -48753,13 +48808,13 @@ func _apply_layout_positions() -> void :
 			"fence_h": "moor_fence_h", 
 			"fence_v": "moor_fence_v", 
 			"fence_corner": "moor_fence_corner"}
-		var scale154: = {"dead_tree": 0.62, 
+		var scale154: = {"dead_tree": 1.05, 
 			"chain_tree": 0.48, "tombstone": 0.48, 
 			"moss_rock": 0.52, "thorn_vine": 0.52, 
 			"mist": 1.0, "dead_tree_small": 0.95, 
 			"sign": 0.85, "fence_h": 0.85, 
 			"fence_v": 0.85, "fence_corner": 0.85}
-		var radius154: = {"dead_tree": 18.0, 
+		var radius154: = {"dead_tree": 14.0, 
 			"chain_tree": 22.0, "tombstone": 34.0, 
 			"moss_rock": 36.0, "thorn_vine": 28.0, 
 			"dead_tree_small": 14.0, "sign": 12.0, 
@@ -48813,7 +48868,7 @@ func _apply_layout_positions() -> void :
 			if type154 == "mist" else Color.WHITE
 			for ch154 in spr154.get_children():
 				ch154.visible = type154 != "mist"
-			spr154.visible = zone == "forest"
+			spr154.visible = zone == "forest" and type154 != "mist"
 			if not e154.obstacle.is_empty():
 				var ob154: Dictionary = e154.obstacle
 				ob154.pos = Vector2(item154.pos) + Vector2(0, -6)
@@ -48883,12 +48938,12 @@ func _apply_layout_positions() -> void :
 			"ice_patch": "frost_ice_patch", 
 			"snowdrift": "frost_snowdrift_a", 
 			"sign_zone": "frost_sign_zone"}
-		var scale155: = {"snow_pine": 0.58, 
-			"snow_rock": 0.5, "frost_tree": 0.58, 
+		var scale155: = {"snow_pine": 1.08, 
+			"snow_rock": 0.5, "frost_tree": 1.02, 
 			"frost_berry": 0.46, "ice_patch": 0.85, 
 			"snowdrift": 0.85, "sign_zone": 1.15}
-		var radius155: = {"snow_pine": 20.0, 
-			"snow_rock": 36.0, "frost_tree": 18.0, 
+		var radius155: = {"snow_pine": 14.0, 
+			"snow_rock": 36.0, "frost_tree": 14.0, 
 			"frost_berry": 26.0}
 		var items155: Array = _frost_decor()\
 		+ _frost_extras155()
@@ -49067,7 +49122,7 @@ func _apply_layout_positions() -> void :
 			for ch156 in spr156.get_children():
 				ch156.visible = kind156 not in ["mist", 
 					"purple_patch"]
-			spr156.visible = zone == "forest"
+			spr156.visible = zone == "forest" and kind156 != "mist"
 			if not e156.obstacle.is_empty():
 				var ob156: Dictionary = e156.obstacle
 				ob156.pos = Vector2(item156.pos) + Vector2(0, -6)
@@ -49141,13 +49196,13 @@ func _apply_layout_positions() -> void :
 			"sign_zone": "ember_sign_zone", 
 			"obsidian_rubble": "ember_rubble_a", 
 			"lava_pool": "ember_lava_pool_a"}
-		var scale157: = {"dead_tree": 0.62, 
+		var scale157: = {"dead_tree": 1.05, 
 			"lava_rock": 0.52, "obsidian_crystal": 0.52, 
 			"magma_vent": 0.52, "lava_crack": 0.85, 
 			"ash_puff": 0.85, "charred_stump": 0.62, 
 			"ember_pillar": 0.62, "sign_zone": 1.3, 
 			"obsidian_rubble": 0.85, "lava_pool": 0.95}
-		var radius157: = {"dead_tree": 18.0, 
+		var radius157: = {"dead_tree": 14.0, 
 			"lava_rock": 36.0, "obsidian_crystal": 26.0, 
 			"magma_vent": 34.0, "charred_stump": 26.0, 
 			"ember_pillar": 20.0, 
@@ -49275,12 +49330,12 @@ func _apply_layout_positions() -> void :
 			"mist": "wood_mist", 
 			"spirit_flame": "witch_wisp"}
 		var scale158: = {"glow_mushroom": 0.62, 
-			"witch_tree": 0.62, "moss_rock": 0.52, 
+			"witch_tree": 1.08, "moss_rock": 0.52, 
 			"mushroom_small": 0.85, "hollow_stump": 0.52, 
 			"dead_bush": 0.52, "mist": 0.95, 
 			"spirit_flame": 0.62}
 		var radius158: = {"glow_mushroom": 26.0, 
-			"witch_tree": 20.0, "moss_rock": 36.0, 
+			"witch_tree": 14.0, "moss_rock": 36.0, 
 			"mushroom_small": 18.0, "hollow_stump": 28.0, 
 			"dead_bush": 30.0, 
 			"spirit_flame": 12.0}
@@ -49335,7 +49390,7 @@ func _apply_layout_positions() -> void :
 			if kind158 == "spirit_flame" else Color.WHITE)
 			for ch158 in spr158.get_children():
 				ch158.visible = kind158 != "mist"
-			spr158.visible = zone == "forest"
+			spr158.visible = zone == "forest" and kind158 != "mist"
 			if not e158.obstacle.is_empty():
 				var ob158: Dictionary = e158.obstacle
 				ob158.pos = Vector2(item158.pos) + Vector2(0, -6)
@@ -52053,6 +52108,14 @@ func _hud43_profile() -> void :
 	jexp_bar43.size = Vector2(0, 3)
 	jexp_bar43.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_profile24.add_child(jexp_bar43)
+	# Badge HP Regen di DALAM panel profil, bawah bar/label EXP
+	# (29 Des 2026): panel memanjang 94 -> 112 saat aktif supaya
+	# badge tidak keluar bingkai.
+	if hp_regen_badge:
+		hp_regen_badge.reparent(hud_profile24, false)
+		hp_regen_badge.position = Vector2(77, 93)
+		hp_regen_badge.size = Vector2(110, 14)
+		hp_regen_badge.custom_minimum_size = hp_regen_badge.size
 
 func _setup_hud24(ui: CanvasLayer) -> void :
 	hud_layer24 = CanvasLayer.new()
@@ -52245,8 +52308,10 @@ func _layout_hud24() -> void :
 			(vp_real27.y - VIEW.y * UI_SCALE170) / 2.0)
 	hud_rects24.clear()
 
+	var prof_h45: float = 112.0 if (hp_regen_badge \
+		and hp_regen_badge.visible) else 94.0
 	var prof_rect: = _place_scaled24(hud_profile24, 
-		Vector2(left, top), Vector2(256, 94), u, 
+		Vector2(left, top), Vector2(256, prof_h45), u, 
 		0.0, 0.0, vp)
 	hud_rects24["profile"] = prof_rect
 
@@ -56277,6 +56342,25 @@ func _build_ui() -> void :
 	exp_bar.color = Color(0.98, 0.8, 0.3, 0.9)
 	exp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root27.add_child(exp_bar)
+	# Ikon HP Regen kecil di bawah bar HP (29 Des 2026): tampil
+	# hanya saat kartu HP Regen / aura Saint aktif, supaya sumber
+	# HP naik terlihat jelas.
+	hp_regen_badge = _label("", Vector2(198, 52), 8, Color(0.55, 1.0, 0.6), ui)
+	hp_regen_badge.size = Vector2(96, 14)
+	hp_regen_badge.custom_minimum_size = hp_regen_badge.size
+	hp_regen_badge.clip_text = true
+	hp_regen_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var regen_bg: = StyleBoxFlat.new()
+	regen_bg.bg_color = Color(0.02, 0.14, 0.05, 0.85)
+	regen_bg.border_color = Color(0.4, 0.9, 0.45, 0.9)
+	regen_bg.set_border_width_all(1)
+	regen_bg.set_corner_radius_all(7)
+	regen_bg.content_margin_left = 6
+	regen_bg.content_margin_right = 4
+	regen_bg.content_margin_top = 1
+	regen_bg.content_margin_bottom = 1
+	hp_regen_badge.add_theme_stylebox_override("normal", regen_bg)
+	hp_regen_badge.visible = false
 
 
 
@@ -58190,8 +58274,8 @@ func _npc_greeting(key: String) -> Array:
 			"Hello ZYX! My shop sells potions, Archer farming arrows, and Dungeon Keys for the Boss Dungeon (5,000 silver, 1 key per entry). I buy weapons, materials, and junk from your hunts. For player trading, see Rania at the Player Market in the West Market!"], 
 		"rania": ["Halo ZYX! Aku Rania, pengelola Pasar Antarplayer Emberfall. Lapak hunter berjejer di West Market: lihat papan nama toko, klik lapaknya, beli harga tetap. Kamu juga bisa buka lapak, atur harga sendiri, pajak pasar 5%. Penjual dan pembeli masih simulasi sampai multiplayer rilis.", 
 			"Hello ZYX! I am Rania, keeper of the Emberfall Player Market. Hunter stalls line the West Market: read the shop signs, tap a stall, buy at fixed prices. You can open your own stall and set your prices; market tax is 5%. Sellers and buyers are simulated until multiplayer launches."], 
-		"bram": ["Bawa material monster dan silver-mu - kubuatkan weapon/armor, ku-enchant, atau kutempa jadi lebih kuat! Gold-mu simpan saja buat unlock fitur spesial nanti.", 
-			"Bring monster materials and silver - I will craft weapon/armor, enchant it, or refine it stronger! Save your gold to unlock special features later."], 
+		"bram": ["Bawa material monster dan silver-mu - kubuatkan weapon/armor, ku-enchant, atau kutempa jadi lebih kuat! Silver mata uang game, gold untuk fitur premium.", 
+			"Bring monster materials and silver - I will craft weapon/armor, enchant it, or refine it stronger! Silver is the game currency; gold is for premium features."], 
 		"nara": ["Pilih pet favoritmu! Ada 9 pilihan, harga mulai 100.000 silver. Makin mahal makin sakit gigitannya!", 
 			"Pick your favorite pet! 9 choices, prices from 100,000 silver. Pricier pets bite harder!"], 
 		"dimas": ["Guild Ember selalu terbuka untuk hunter pemberani sepertimu.", 
@@ -58471,7 +58555,7 @@ func _npc_action(idx: int) -> void :
 					_refresh_dialog("Potion kamu habis. Beli di Toko Mira dulu.", "You are out of potions. Buy some at Mira's Shop.")
 				else:
 					_remove_stack("potion_hp", 1)
-					hp = minf(_hp_max_total(), hp + 30)
+					_hp_gain(30.0, "nara_pet_potion")
 					_float_text(player_pos + Vector2(0, -92), _tr("Pet senang! +30 HP", "Happy pet! +30 HP"), Color(1, 0.75, 0.85))
 					_refresh_dialog("Petmu minum potion dan membagikan semangatnya: +30 HP untukmu!", "Your pet drank the potion and shared its spirit: +30 HP for you!")
 					_refresh_ui()
@@ -59470,8 +59554,8 @@ func _buy_silver(cost: int, apply: Callable, stack_key: = "") -> void :
 func _buy(_cost: int, _apply: Callable) -> void :
 
 
-	_chat("Mira", "Gold itu spesial, simpan buat unlock fitur spesial nanti ya. Beli item pakai silver.", "Mira", "Gold is special - save it to unlock special features later. Buy items with silver.")
-	_toast("Gold %d disimpan untuk unlock fitur spesial nanti" % gold, "Gold %d saved to unlock special features later" % gold)
+	_chat("Mira", "Silver mata uang game buat beli item. Gold untuk fitur premium.", "Mira", "Silver is the game currency for buying items. Gold is for premium features.")
+	_toast("Gold %d untuk fitur premium" % gold, "Gold %d is for premium features" % gold)
 
 func _set_chat_tab5(tab5: String) -> void :
 	chat_tab5 = tab5
@@ -59600,6 +59684,17 @@ func _refresh_ui() -> void :
 		job_label.text = "JLv %d/%d" % [_job_level(), JOB_LEVEL_MAX]
 	if hp_label:
 		hp_label.text = "HP %d / %d" % [int(hp), int(_hp_max_total())]
+	if hp_regen_badge:
+		var regen_rate44: = _card_fx("regen") + (_passive_bonus("hp_regen") \
+			if _eff_class() in ["healer", "paladin"] else 0.0)
+		var regen_on45: bool = regen_rate44 > 0.0
+		if hp_regen_badge.visible != regen_on45:
+			hp_regen_badge.visible = regen_on45
+			profile_panel.size = Vector2(256, 112 if regen_on45 else 94)
+			profile_panel.custom_minimum_size = profile_panel.size
+			_layout_hud24()
+		if regen_on45:
+			hp_regen_badge.text = "+ HP Regen %.1f/s" % regen_rate44
 	if sp_label:
 		sp_label.text = "SP %d / %d" % [int(mp), int(_mp_max_total())]
 	if exp_label:
@@ -63360,11 +63455,38 @@ func _update_skill_hotbar() -> void :
 			buff_label.text = "%s %s %.1fs" % [buff_symbol, 
 				_tr("BUFF", "BUFF"), buff_t] if buff_t > 0 else ""
 
+func _hp_log_note(source: String, amount: float) -> void :
+	if amount <= 0.0:
+		return
+	hp_logged_gain += amount
+	var msg: = "HP_GAIN +%0.2f sumber=%s hp=%0.1f" % [amount, source, hp]
+	hp_log_entries.append(msg)
+	if hp_log_entries.size() > 40:
+		hp_log_entries.pop_front()
+	print(msg)
+
+func _hp_gain(amount: float, source: String) -> float :
+	var before: = hp
+	hp = minf(_hp_max_total(), hp + amount)
+	var added: = hp - before
+	_hp_log_note(source, added)
+	return added
+
+func _hp_watchdog() -> void :
+	if hp_prev_watch >= 0.0 and hp > hp_prev_watch + hp_logged_gain + 0.01:
+		var extra: = hp - hp_prev_watch - hp_logged_gain
+		hp_unlogged_total += extra
+		var msg: = "HP_UNLOGGED +%0.2f hp=%0.1f (tanpa sumber tercatat)" % [extra, hp]
+		hp_log_entries.append(msg)
+		print(msg)
+	hp_prev_watch = hp
+	hp_logged_gain = 0.0
+
 func _heal_player(frac: float) -> int:
 
 	var amount: = int(_hp_max_total() * frac
 		* (1.0 + _passive_bonus("heal_pct") + _set_bonus139("heal_pct")))
-	hp = minf(_hp_max_total(), hp + amount)
+	_hp_gain(float(amount), "skill_heal_saint")
 	_float_text(player_pos + Vector2(0, -104), "+%d HP" % amount, 
 		_elem_color162("heal"), 27)
 	_refresh_ui()
@@ -63914,6 +64036,7 @@ func _apply_lifesteal136(dmg: float) -> float:
 	if healed <= 0.0:
 		return 0.0
 	hp += healed
+	_hp_log_note("lifesteal", healed)
 	lifesteal_healed_window += healed
 	return healed
 
@@ -64364,7 +64487,7 @@ func _kill_monster(m: Dictionary) -> void :
 			_chat("Drop", "CARD LANGKA drop dari %s! Socket ke gear di TAS (kategori Card)." % str(m.kind.get("name", tex_key)), 
 				"Drop", "RARE CARD dropped from %s! Socket it into gear in the BAG (Card category)." % str(m.kind.get("name", tex_key)))
 	if _card_fx("hp_kill") > 0.0:
-		hp = minf(_hp_max_total(), hp + _card_fx("hp_kill"))
+		_hp_gain(_card_fx("hp_kill"), "kartu_hp_kill")
 	if _card_fx("sp_kill") > 0.0:
 		mp = minf(_mp_max_total(), mp + _card_fx("sp_kill"))
 
@@ -65365,11 +65488,27 @@ func _process(delta: float) -> void :
 		hotbar_t74 = 0.08
 		_update_skill_hotbar()
 	mp = minf(_mp_max_total(), mp + delta * (2.4 + _passive_bonus("sp_regen") + _card_fx("sp_regen")))
-	var hp_regen_rate: = _card_fx("regen")
-	if _eff_class() in ["healer", "paladin"]:
-		hp_regen_rate += _passive_bonus("hp_regen")
-	if hp_regen_rate > 0.0 and hp > 0.0:
+	_hp_watchdog()
+	var hp_regen_card: = _card_fx("regen")
+	var hp_regen_aura: = _passive_bonus("hp_regen") \
+		if _eff_class() in ["healer", "paladin"] else 0.0
+	var hp_regen_rate: = hp_regen_card + hp_regen_aura
+	if hp_regen_rate > 0.0 and hp > 0.0 and hp < _hp_max_total():
+		var src_regen: = "hp_regen_kartu" if hp_regen_aura <= 0.0 \
+			else ("aura_saint" if hp_regen_card <= 0.0 else "hp_regen_kartu+aura_saint")
+		var before_regen: = hp
 		hp = minf(_hp_max_total(), hp + delta * hp_regen_rate)
+		hp_logged_gain += hp - before_regen
+		hp_regen_log_acc += hp - before_regen
+		hp_regen_log_t += delta
+		if hp_regen_log_t >= 1.0:
+			var msg_regen: = "HP_GAIN +%0.2f sumber=%s rate=%0.2f/dtk hp=%0.1f" % [hp_regen_log_acc, src_regen, hp_regen_rate, hp]
+			hp_log_entries.append(msg_regen)
+			if hp_log_entries.size() > 40:
+				hp_log_entries.pop_front()
+			print(msg_regen)
+			hp_regen_log_acc = 0.0
+			hp_regen_log_t = 0.0
 
 	var dir: = _input_dir()
 	if dir.length() > 0.12:
@@ -68308,7 +68447,7 @@ func _use_consumable(key: String) -> bool:
 			if hp >= _hp_max_total():
 				return false
 			heal = maxf(60.0 + lv * 3.0, _hp_max_total() * 0.2) * (1.0 + _card_fx("potion"))
-			hp = minf(_hp_max_total(), hp + heal)
+			_hp_gain(heal, "potion_hp")
 			_float_text(player_pos + Vector2(0, -80), "+%d HP" % int(heal), Color(0.5, 1, 0.55))
 		"potion_sp":
 			if mp >= _mp_max_total():
@@ -68318,7 +68457,7 @@ func _use_consumable(key: String) -> bool:
 		"elixir":
 			if hp >= _hp_max_total() and mp >= _mp_max_total():
 				return false
-			hp = minf(_hp_max_total(), hp + _hp_max_total() * 0.45 * (1.0 + _card_fx("potion")))
+			_hp_gain(_hp_max_total() * 0.45 * (1.0 + _card_fx("potion")), "elixir")
 			mp = minf(_mp_max_total(), mp + _mp_max_total() * 0.45)
 			_float_text(player_pos + Vector2(0, -80), _tr("ELIXIR! HP+SP pulih", "ELIXIR! HP+SP restored"), Color(0.85, 0.65, 1))
 		"tonic_atk":
@@ -68811,8 +68950,7 @@ func _upgrade_passive(idx: int) -> bool:
 	var levels: Array = job_passive_levels[class_key].duplicate()
 	levels[idx] = int(levels[idx]) + 1
 	job_passive_levels[class_key] = levels
-	hp = minf(_hp_max_total(), hp + _passive_bonus("hp_flat") * 0.0
-		+ float(_job_passive(idx).fx.get("hp_flat", 0.0)))
+	_hp_gain(float(_job_passive(idx).fx.get("hp_flat", 0.0)), "upgrade_pasif_hp_flat")
 	mp = minf(_mp_max_total(), mp
 		+ float(_job_passive(idx).fx.get("sp_flat", 0.0)))
 	_sfx("levelup", -8.0, 1.05)
@@ -68883,7 +69021,7 @@ func _allocate_stat(key: String) -> bool:
 		return false
 	stat_alloc[key] = int(stat_alloc[key]) + 1
 	if key == "hp":
-		hp = minf(_hp_max_total(), hp + 25.0)
+		_hp_gain(25.0, "alokasi_stat_hp")
 	elif key == "sp":
 		mp = minf(_mp_max_total(), mp + 10.0)
 	_sfx("levelup", -9.0, 1.25)
@@ -70647,7 +70785,7 @@ func _party_tick171(delta: float) -> void :
 			w.atk_anim = 0.45
 			healing21 = true
 			var heal21: = _hp_max_total() * 0.08
-			hp = minf(_hp_max_total(), hp + heal21)
+			_hp_gain(heal21, "party_saint_heal")
 			_float_text(player_pos + Vector2(0, -118), 
 				"+%d" % int(heal21), Color(0.45, 1.0, 0.55), 20)
 			_burst(player_pos + Vector2(0, -40), 
@@ -75711,8 +75849,8 @@ func _refresh_mirashop_screen(gold_c: Color) -> void :
 			_stack_count(DUNGEON_KEY)]
 	else:
 		info_text = _tr(
-			"Mira membeli weapon/armor/accessory, material & junk.\n\nSemua jualan jadi silver; gold khusus, tidak dari jualan.\n\nJual beli antar player: Pasar Antarplayer Rania!",
-			"Mira buys weapons/armor/accessories, materials & junk.\n\nEverything sells for silver; gold is special, never from selling.\n\nPlayer trading: Rania's Player Market!")
+			"Mira membeli weapon/armor/accessory, material & junk.\n\nSemua jualan jadi silver; gold untuk fitur premium, tidak dari jualan.\n\nJual beli antar player: Pasar Antarplayer Rania!",
+			"Mira buys weapons/armor/accessories, materials & junk.\n\nEverything sells for silver; gold is for premium features, never from selling.\n\nPlayer trading: Rania's Player Market!")
 	var info: = _rw_label(info_text, Vector2(40, 288), Vector2(288, 392),
 		21, Color(0.92, 0.95, 1))
 	MenuScreen.wrap_label(info)
@@ -77529,7 +77667,7 @@ func _woe_tick21(delta: float) -> void :
 			w21.atk_anim = 0.45
 			healing21 = true
 			var heal21: = _hp_max_total() * 0.08
-			hp = minf(_hp_max_total(), hp + heal21)
+			_hp_gain(heal21, "party_saint_heal")
 			_float_text(player_pos + Vector2(0, -118), 
 				"+%d" % int(heal21), Color(0.45, 1.0, 0.55), 20)
 			_burst(player_pos + Vector2(0, -40), 
@@ -79622,8 +79760,8 @@ func _more_action(act: String) -> void :
 		"refine": _toggle_market_panel(true, "refine")
 		"craft": _toggle_market_panel(true, "craft")
 		"potion": _potion()
-		"currency": _toast("Silver %d mata uang utama/harian - Gold %d unlock fitur spesial nanti" % [silver, gold], 
-			"Silver %d main/daily currency - Gold %d unlock special features later" % [silver, gold])
+		"currency": _toast("Silver %d mata uang game - Gold %d fitur premium" % [silver, gold], 
+			"Silver %d game currency - Gold %d premium features" % [silver, gold])
 		"pet": _toast("%s menemanimu - ganti/beli pet lain di Nara" % _pet_name(active_pet) if pet_node else "Beli pet ke Nara: 9 pilihan mulai 100.000 silver", 
 			"%s is with you - swap/buy other pets at Nara" % _pet_name(active_pet) if pet_node else "Buy a pet from Nara: 9 choices from 100,000 silver")
 		"daily": _toggle_reward171("daily")
@@ -82623,8 +82761,8 @@ func _refresh_market_panel() -> void :
 	var y: = 0.0
 	if market_tab == "buy":
 
-		market_info.text = _tr("TOKO MIRA\nPotion, panah\n& Dungeon Key\n\n%d silver\n%d gold *\nHP Potion x%d\nSP Potion x%d\nPanah x%d (%d)\nDungeon Key x%d\n1 key / masuk\n\nTab Sell:\nweapon/material/\njunk. Player:\nPasar Rania!", 
-			"MIRA'S SHOP\nPotions, arrows\n& Dungeon Keys\n\n%d silver\n%d gold *\nHP Potion x%d\nSP Potion x%d\nArrows x%d (%d)\nDungeon Key x%d\n1 key / entry\n\nSell tab:\nweapons/materials/\njunk. Players:\nRania Market!") % [silver, gold, _stack_count("potion_hp"), _stack_count("potion_sp"), _stack_count("arrow"), _stack_count("arrow_ember"), _stack_count(DUNGEON_KEY)]
+		market_info.text = _tr("TOKO MIRA\nPotion, panah\n& Dungeon Key\n\n%d silver\n%d gold (premium)\nHP Potion x%d\nSP Potion x%d\nPanah x%d (%d)\nDungeon Key x%d\n1 key / masuk\n\nTab Sell:\nweapon/material/\njunk. Player:\nPasar Rania!", 
+			"MIRA'S SHOP\nPotions, arrows\n& Dungeon Keys\n\n%d silver\n%d gold (premium)\nHP Potion x%d\nSP Potion x%d\nArrows x%d (%d)\nDungeon Key x%d\n1 key / entry\n\nSell tab:\nweapons/materials/\njunk. Players:\nRania Market!") % [silver, gold, _stack_count("potion_hp"), _stack_count("potion_sp"), _stack_count("arrow"), _stack_count("arrow_ember"), _stack_count(DUNGEON_KEY)]
 		var goods: = [
 			["HP Potion", "item_potion_hp", 30, "silver", func() -> void : _add_stack("potion_hp", 1, true), "potion_hp"], 
 			["SP Potion", "item_potion_sp", 25, "silver", func() -> void : _add_stack("potion_sp", 1, true), "potion_sp"], 
@@ -82649,8 +82787,8 @@ func _refresh_market_panel() -> void :
 					_refresh_market_panel(), Color.WHITE, 34.0)
 			y += 36.0
 	elif market_tab == "sell":
-		market_info.text = _tr("MIRA MEMBELI\n\n%d silver (harian)\n%d gold * spesial\n\nKubeli weapon/armor/accessory, material & junk dari player. Semua jualan jadi silver; gold khusus, tidak dari jualan.\n\nJual beli antar player: Pasar Antarplayer Rania!", 
-			"MIRA BUYS\n\n%d silver (daily)\n%d gold * special\n\nI buy weapons/armor/accessories, materials & junk from players. Everything sells for silver; gold is special, never from selling.\n\nPlayer trading: Rania's Player Market!") % [silver, gold]
+		market_info.text = _tr("MIRA MEMBELI\n\n%d silver (mata uang game)\n%d gold (premium)\n\nKubeli weapon/armor/accessory, material & junk dari player. Semua jualan jadi silver; gold untuk fitur premium, tidak dari jualan.\n\nJual beli antar player: Pasar Antarplayer Rania!", 
+			"MIRA BUYS\n\n%d silver (game currency)\n%d gold (premium)\n\nI buy weapons/armor/accessories, materials & junk from players. Everything sells for silver; gold is for premium features, never from selling.\n\nPlayer trading: Rania's Player Market!") % [silver, gold]
 		var entries: Array = []
 		for i in range(inventory.size()):
 			if not _gear_locked(inventory[i]):
@@ -82731,7 +82869,7 @@ func _refresh_market_panel() -> void :
 		set_btn139.pressed.connect( func() -> void : craft_cat = "setgear";craft_page = 0;_refresh_market_panel())
 		y = 37.0
 		if craft_cat == "gear":
-			market_info.text = _tr("CRAFT WEAPON/ARMOR\nGareth membuat gear sesuai job %s dari material drop monster.\n\nMaterial berguna: %d\nInti Boss: %d\n%d silver\n\nBiaya silver harian. Gold simpan unlock fitur spesial nanti", "CRAFT WEAPON/ARMOR\nGareth crafts gear for your %s job from monster materials.\n\nUseful materials: %d\nBoss Cores: %d\n%d silver\n\nDaily silver cost. Save gold to unlock special features later") % [_job_display_name(), _useful_material_total(), _boss_core_total(), silver]
+			market_info.text = _tr("CRAFT WEAPON/ARMOR\nGareth membuat gear sesuai job %s dari material drop monster.\n\nMaterial berguna: %d\nInti Boss: %d\n%d silver\n\nBiaya pakai silver, mata uang game. Gold untuk fitur premium.", "CRAFT WEAPON/ARMOR\nGareth crafts gear for your %s job from monster materials.\n\nUseful materials: %d\nBoss Cores: %d\n%d silver\n\nCosts silver, the game currency. Gold is for premium features.") % [_job_display_name(), _useful_material_total(), _boss_core_total(), silver]
 			for recipe in _craft_recipes():
 				var rkey: String = recipe.key
 				var mats: int = recipe.mats
@@ -82930,8 +83068,8 @@ func _refresh_market_panel() -> void :
 	else:
 
 
-		market_info.text = _tr("MARKET - BELI\nJual beli antar player\n\n%d silver (harian)\n%d gold * spesial\n\nBeli listing player lain pakai silver. Mau jual barangmu? Tab Sell!", 
-			"MARKET - BUY\nPlayer trading\n\n%d silver (daily)\n%d gold * special\n\nBuy other players' listings with silver. Selling your goods? Use the Sell tab!") % [silver, gold]
+		market_info.text = _tr("MARKET - BELI\nJual beli antar player\n\n%d silver (mata uang game)\n%d gold (premium)\n\nBeli listing player lain pakai silver. Mau jual barangmu? Tab Sell!", 
+			"MARKET - BUY\nPlayer trading\n\n%d silver (game currency)\n%d gold (premium)\n\nBuy other players' listings with silver. Selling your goods? Use the Sell tab!") % [silver, gold]
 		var page_count: = maxi(1, int(ceil(float(market_listings.size()) / 4.0)))
 		market_page = clampi(market_page, 0, page_count - 1)
 		for slot in range(4):
@@ -83313,7 +83451,7 @@ func _enchant_item(slot_key: String, kind: String) -> void :
 	it["ench_kind"] = kind
 	it["ench_lv"] = next_lv
 	if slot_key == "armor" and kind == "vitality":
-		hp = minf(_hp_max_total(), hp + 18.0)
+		_hp_gain(18.0, "enchant_vitality")
 	forge_lv += 1
 	_toast("Enchant sukses! %s" % _item_name(it), "Enchanted! %s" % _item_name(it))
 	_refresh_ui()
