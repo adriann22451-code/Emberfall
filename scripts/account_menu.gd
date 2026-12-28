@@ -71,6 +71,17 @@ func _ready() -> void:
 		_mode = "create"
 	_build()
 	_refresh_mode()
+	# Title first (Zico 28 Dec 12.36): login must not be the first
+	# screen, it is only called from the title Account button. A
+	# new bootstrap shows the title itself and only creates this
+	# menu from Account; an old APK bootstrap (bundled script,
+	# finished -> game, no _show_title) creates this menu first,
+	# so here the title overlay goes up immediately, covering the
+	# login form before the first frame. Account on the title
+	# removes the overlay and reveals this form once.
+	if _host_needs_title_fallback():
+		_show_title_overlay()
+		return
 	# No autofocus on touch screens: it popped the big virtual
 	# keyboard over the menu before the player tapped anything.
 	if not DisplayServer.is_touchscreen_available():
@@ -262,7 +273,7 @@ func _refresh_mode() -> void:
 	var create := _mode == "create"
 	_confirm_row.visible = create
 	_claim_check.visible = create and _claim_available and not _typing
-	_primary_btn.text = "Create Account & Play" if create else "Login & Play"
+	_primary_btn.text = "Create Account" if create else "Login"
 	_style_btn(_primary_btn, true)
 	_style_btn(_login_tab, not create)
 	_style_btn(_create_tab, create)
@@ -370,22 +381,29 @@ func _fail(msg: String) -> void:
 	_error_label.visible = true
 
 
+func _host_needs_title_fallback() -> bool:
+	# On Android the bootstrap script instance runs from the APK's
+	# bundled pack, so a downloaded update pack cannot replace its
+	# flow. An old APK (<= v2.8) creates this menu first and
+	# connects finished straight to the game or via its own
+	# login-first title; it has no title-first flow. This menu is
+	# load()ed fresh from the pack, so when the host bootstrap has
+	# no _show_title_first() marker, this menu owns the title:
+	# title first on open, and title again after a login from the
+	# Account button. New bootstraps keep owning the flow.
+	var host := get_parent()
+	return host != null and not host.has_method("_show_title_first") \
+		and ResourceLoader.exists("res://scripts/title_screen.gd")
+
+
 func _finish() -> void:
 	if _done:
 		return
-	# Title screen fallback (v2.8 fix): on Android the bootstrap
-	# script instance runs from the APK's bundled pack, so a
-	# downloaded update pack cannot replace its flow. An old APK
-	# (<= v2.6) connects finished straight to the game and never
-	# shows the title screen added in v2.7, even with the new
-	# pack loaded. This menu is load()ed fresh from the pack, so
-	# when the host bootstrap has no _show_title() of its own,
-	# show the title here first and only emit finished after
-	# Continue / New Game. New bootstraps keep owning the flow.
-	var host := get_parent()
-	if _title_overlay == null and host != null \
-			and not host.has_method("_show_title") \
-			and ResourceLoader.exists("res://scripts/title_screen.gd"):
+	# After Login/Create/Guest from the title Account button, go
+	# back to the title (save line now shows the chosen account);
+	# finished only fires on Continue / New Game there, so the
+	# login form never shows twice in a row.
+	if _title_overlay == null and _host_needs_title_fallback():
 		_show_title_overlay()
 		return
 	_done = true
@@ -444,7 +462,7 @@ func _on_primary() -> void:
 			_mode = "login"
 			_refresh_mode()
 			_fail("That account already exists on this device. "
-				+ "Enter its PIN and tap Login & Play.")
+				+ "Enter its PIN and tap Login.")
 			return
 		if _mode == "login" and not acct.account_exists(username) \
 				and acct.validate_username(username) == "":
@@ -455,6 +473,9 @@ func _on_primary() -> void:
 			return
 		_fail(str(result.get("error", "Something went wrong.")))
 		return
+	# PIN baru saja dimasukkan di sini: tandai sesi ini terverifikasi
+	# supaya Continue di title tidak meminta PIN lagi (tidak dobel).
+	acct.set_meta("pin_verified_for", str(acct.current_username))
 	DisplayServer.virtual_keyboard_hide()
 	_finish()
 
@@ -462,5 +483,14 @@ func _on_primary() -> void:
 func _on_guest() -> void:
 	var acct := _acct()
 	if acct != null:
+		acct.set_meta("pin_verified_for", "")
 		acct.play_as_guest()
+		# Remember guest as the last choice so the title screen
+		# does not restore the previous account next launch.
+		# Written here because the AccountSystem autoload may run
+		# from an old bundled pack without this behaviour.
+		var cfg := ConfigFile.new()
+		cfg.load(acct.accounts_path())
+		cfg.set_value("meta", "last_username", "")
+		cfg.save(acct.accounts_path())
 	_finish()

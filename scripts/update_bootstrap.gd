@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 19
-const BUNDLED_VERSION: = "v2.8"
+const BUNDLED_LABEL: = 20
+const BUNDLED_VERSION: = "v2.9"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -49,7 +49,7 @@ func _ready() -> void :
 	if "--qa-title" in args:
 		_qa_title()
 		return
-	if "--qa-login-title" in args:
+	if "--qa-login-title" in args or "--qa-title-first" in args:
 		_qa_login_title()
 		return
 	for a in args:
@@ -322,11 +322,22 @@ func _enter_game(delay: = 0.0) -> void :
 	for child in get_children():
 		if child is CanvasItem:
 			(child as CanvasItem).visible = false
-	_show_account_menu()
+	_show_title()
 
 
-# Account first (PIN is never bypassed), then the title screen,
-# then the game. Title Account button returns here to switch.
+# Marker for account_menu.gd: this bootstrap owns the title-first
+# flow, so the menu must not add its own title overlay (that
+# fallback exists for old APK bootstraps, bundled script, whose
+# flow a downloaded pack cannot replace).
+func _show_title_first() -> void :
+	pass
+
+
+# Title first (Zico 28 Dec 12.36): Continue enters with the
+# last-used account on this device (small PIN panel first for
+# PIN accounts, 12.44), login is only called from
+# the title Account button, and after login the title shows
+# again — the login form never appears twice in a row.
 func _show_account_menu() -> void :
 	var menu_script: GDScript = load("res://scripts/account_menu.gd")
 	var menu: Control = menu_script.new()
@@ -389,20 +400,25 @@ func _qa_title() -> void :
 	get_tree().quit(0 if ok and save_kept else 1)
 
 
-# QA harness (--qa-login-title): reproduces the v2.7 APK bug where
-# an old bundled bootstrap (finished -> game directly, no
-# _show_title) skipped the title screen after account login, and
-# verifies the account-menu fallback shows it. Also checks the
-# new-bootstrap path does not double-show, and the Guest path.
+# QA harness (--qa-login-title / --qa-title-first): title-first
+# flow (Zico 28 Dec 12.36 + small PIN panel 12.44). Old APK host
+# (plain Control, no _show_title_first marker) creates the
+# account menu first, so the menu must show the title
+# immediately, Continue asks the last account's PIN in the small
+# panel (wrong PIN stays, Cancel returns, correct PIN enters
+# once), Account reveals login once and after that login
+# Continue does not ask PIN again. Also Guest (no PIN), no-save,
+# and the
+# new-bootstrap menu (no overlay, bootstrap owns the title).
 # Scratch account folder only; the real save is never touched.
 func _qa_login_title() -> void :
 	var log: Array = []
 	var acct: Node = get_tree().root.get_node_or_null("AccountSystem")
 	if acct == null:
-		print("LOGIN_TITLE_QA FAIL | no AccountSystem")
+		print("TITLE_FIRST_QA FAIL | no AccountSystem")
 		get_tree().quit(1)
 		return
-	acct.base_dir = "user://qa_login_title/"
+	acct.base_dir = "user://qa_title_first/"
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path(acct.base_dir))
 	for f in DirAccess.get_files_at(acct.base_dir):
@@ -413,11 +429,15 @@ func _qa_login_title() -> void :
 	seed.set_value("player", "class_key", "hunter")
 	seed.set_value("player", "adv_active", {})
 	seed.save(acct.save_path_for("zico"))
+	seed.save(acct.legacy_save_path())
+	# Simulate a fresh launch: session back to default guest,
+	# last_username still points at Zico.
+	acct.play_as_guest()
 	for child in get_children():
 		if child is CanvasItem:
 			(child as CanvasItem).visible = false
 	var menu_script: GDScript = load("res://scripts/account_menu.gd")
-	# 1) Old host (plain Control, no _show_title) + account login.
+	# 1) Old host: title first, Continue -> small PIN panel.
 	var old_host: = Control.new()
 	add_child(old_host)
 	var menu: Control = menu_script.new()
@@ -426,48 +446,69 @@ func _qa_login_title() -> void :
 	old_host.add_child(menu)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	menu._mode = "login"
-	menu._user_edit.text = "Zico"
-	menu._pin_edit.text = "1234"
-	menu._on_primary()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	log.append("old_login_title=%s" % str(menu._title_overlay != null))
-	log.append("old_login_not_finished=%s" % str(finished_count[0] == 0))
+	log.append("title_first=%s" % str(menu._title_overlay != null))
+	log.append("login_not_first=%s" % str(finished_count[0] == 0))
 	if menu._title_overlay != null:
 		log.append("save_line=%s" % menu._title_overlay._save_line.text)
-		# Account button returns to the menu, login shows title again.
-		menu._title_overlay.account_pressed.emit()
+		log.append("continue_visible=%s" % str(
+			menu._title_overlay._continue_btn.visible))
+		var t1: Control = menu._title_overlay
+		t1._continue_btn.pressed.emit()
 		await get_tree().process_frame
-		log.append("account_back=%s" % str(menu._title_overlay == null
-			and finished_count[0] == 0))
-		menu._on_primary()
+		log.append("pin_panel_shown=%s" % str(
+			t1._pin_overlay.visible and finished_count[0] == 0))
+		t1._pin_edit.text = "9999"
+		t1._submit_pin()
 		await get_tree().process_frame
+		log.append("pin_wrong_stays=%s" % str(
+			t1._pin_overlay.visible and finished_count[0] == 0
+			and t1._pin_edit.text == ""))
+		t1._hide_pin()
+		log.append("pin_cancel_back=%s" % str(
+			not t1._pin_overlay.visible and finished_count[0] == 0))
+		t1._continue_btn.pressed.emit()
 		await get_tree().process_frame
-		log.append("relogin_title=%s" % str(menu._title_overlay != null))
-		if menu._title_overlay != null:
-			menu._title_overlay.continue_pressed.emit()
-			await get_tree().process_frame
-	log.append("continue_finished_once=%s" % str(finished_count[0] == 1))
+		t1._pin_edit.text = "1234"
+		t1._submit_pin()
+		await get_tree().process_frame
+	log.append("pin_correct_once=%s" % str(finished_count[0] == 1))
+	log.append("session_last_account=%s" % str(
+		str(acct.current_username) == "zico"))
 	old_host.queue_free()
 	await get_tree().process_frame
-	# 2) New host (this bootstrap has _show_title): no double title.
+	# 2) Old host: title -> Account -> login -> title -> Continue
+	#    (no second PIN: login already verified this session).
+	acct.set_meta("pin_verified_for", "")
+	var old_host2: = Control.new()
+	add_child(old_host2)
 	var menu2: Control = menu_script.new()
 	var finished2: = [0]
 	menu2.finished.connect(func() -> void : finished2[0] += 1)
-	add_child(menu2)
+	old_host2.add_child(menu2)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if menu2._title_overlay != null:
+		menu2._title_overlay.account_pressed.emit()
+		await get_tree().process_frame
+	log.append("account_shows_login=%s" % str(
+		menu2._title_overlay == null and finished2[0] == 0))
 	menu2._mode = "login"
 	menu2._user_edit.text = "Zico"
 	menu2._pin_edit.text = "1234"
 	menu2._on_primary()
 	await get_tree().process_frame
-	log.append("new_host_no_overlay=%s" % str(menu2._title_overlay == null))
-	log.append("new_host_finished=%s" % str(finished2[0] == 1))
-	menu2.queue_free()
 	await get_tree().process_frame
-	# 3) Old host + Guest.
+	log.append("login_back_to_title=%s" % str(
+		menu2._title_overlay != null and finished2[0] == 0))
+	if menu2._title_overlay != null:
+		menu2._title_overlay._continue_btn.pressed.emit()
+		await get_tree().process_frame
+		log.append("login_no_second_pin=%s" % str(
+			finished2[0] == 1))
+	log.append("login_continue_once=%s" % str(finished2[0] == 1))
+	old_host2.queue_free()
+	await get_tree().process_frame
+	# 3) Old host: title -> Account -> Guest -> title (guest line).
 	var old_host3: = Control.new()
 	add_child(old_host3)
 	var menu3: Control = menu_script.new()
@@ -476,23 +517,63 @@ func _qa_login_title() -> void :
 	old_host3.add_child(menu3)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if menu3._title_overlay != null:
+		menu3._title_overlay.account_pressed.emit()
+		await get_tree().process_frame
 	menu3._on_guest()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	log.append("old_guest_title=%s" % str(menu3._title_overlay != null))
-	log.append("old_guest_not_finished=%s" % str(finished3[0] == 0))
+	log.append("guest_back_to_title=%s" % str(
+		menu3._title_overlay != null and finished3[0] == 0))
+	log.append("guest_remembered=%s" % str(acct.last_username() == ""))
+	if menu3._title_overlay != null and menu3._title_overlay._continue_btn.visible:
+		menu3._title_overlay._continue_btn.pressed.emit()
+		await get_tree().process_frame
+		log.append("guest_continue_no_pin=%s" % str(finished3[0] == 1))
+	else:
+		log.append("guest_continue_no_pin=false")
+	old_host3.queue_free()
+	await get_tree().process_frame
+	# 4) New host (this bootstrap): menu has no overlay, login
+	# finishes once and the bootstrap shows the title.
+	var menu4: Control = menu_script.new()
+	var finished4: = [0]
+	menu4.finished.connect(func() -> void : finished4[0] += 1)
+	add_child(menu4)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	log.append("new_host_no_overlay=%s" % str(menu4._title_overlay == null))
+	menu4._mode = "login"
+	menu4._user_edit.text = "Zico"
+	menu4._pin_edit.text = "1234"
+	menu4._on_primary()
+	await get_tree().process_frame
+	log.append("new_host_login_once=%s" % str(finished4[0] == 1))
+	menu4.queue_free()
+	await get_tree().process_frame
+	# 5) No save at all: Continue hidden on the title.
+	acct.base_dir = "user://qa_title_first_empty/"
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path(acct.base_dir))
 	for f in DirAccess.get_files_at(acct.base_dir):
 		DirAccess.remove_absolute(acct.base_dir + f)
-	var ok: = not log.has("old_login_title=false")\
-		and not log.has("old_login_not_finished=false")\
-		and not log.has("account_back=false")\
-		and not log.has("relogin_title=false")\
-		and not log.has("continue_finished_once=false")\
-		and not log.has("new_host_no_overlay=false")\
-		and not log.has("new_host_finished=false")\
-		and not log.has("old_guest_title=false")\
-		and not log.has("old_guest_not_finished=false")
-	print("LOGIN_TITLE_QA ", "PASS" if ok else "FAIL", " | ", " | ".join(log))
+	acct.play_as_guest()
+	var title_script: GDScript = load("res://scripts/title_screen.gd")
+	var title5: Control = title_script.new()
+	add_child(title5)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	log.append("no_save_continue_hidden=%s" % str(
+		not title5._continue_btn.visible))
+	log.append("no_save_line=%s" % title5._save_line.text)
+	title5.queue_free()
+	for f in DirAccess.get_files_at("user://qa_title_first/"):
+		DirAccess.remove_absolute("user://qa_title_first/" + f)
+	var ok: = true
+	for entry in log:
+		if str(entry).ends_with("=false"):
+			ok = false
+	print("TITLE_FIRST_QA ", "PASS" if ok else "FAIL", " | ", " | ".join(log))
 	get_tree().quit(0 if ok else 1)
 
 

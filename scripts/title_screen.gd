@@ -1,10 +1,13 @@
 extends Control
 ## TitleScreen — Emberfall title (key art + logo/tombol layer terpisah).
 ##
-## Ditampilkan bootstrap sesudah menu akun (login/guest) dan sebelum
-## scene utama, jadi PIN akun tidak pernah dilewati: CONTINUE masuk
-## dengan sesi yang sudah login, Account kembali ke menu akun untuk
-## ganti akun, New Game mereset save sesi aktif sesudah konfirmasi
+## Layar pertama sesudah splash/update (keputusan Zico 28 Des
+## 12.36 WIB: title dulu, login hanya lewat Account): CONTINUE
+## masuk dengan akun terakhir yang dipakai di perangkat ini tanpa
+## login ulang (akun ber-PIN: panel PIN kecil dulu, keputusan
+## Zico 28 Des 12.44; Guest/tanpa PIN dan sesi yang baru login
+## lewat Account langsung masuk), Account membuka menu akun
+## untuk ganti akun, New Game mereset save sesi aktif sesudah konfirmasi
 ## (save lama dicadangkan ke file *_backup_before_newgame.cfg),
 ## Settings mengubah bahasa/kamera yang memang ada di game
 ## (More > Settings: Bahasa + Kamera) dan menyimpannya ke bagian
@@ -51,6 +54,15 @@ var _save_line: Label
 var _row: HBoxContainer
 var _version_label: Label
 var _settings_overlay: Control
+var _pin_overlay: Control
+var _pin_panel: PanelContainer
+var _pin_style: StyleBoxFlat
+var _pin_title: Label
+var _pin_msg: Label
+var _pin_edit: LineEdit
+var _pin_cancel_btn: Button
+var _pin_enter_btn: Button
+var _pin_shift := 0.0
 var _lang_btn: Button
 var _cam_btn: Button
 var _has_save := false
@@ -107,10 +119,40 @@ func _acct() -> Node:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_restore_last_session()
 	_read_save_info()
 	_build()
 	_layout()
 	get_viewport().size_changed.connect(_layout)
+
+
+## Title is the first screen, so restore the last-used account on
+## this device as the active session: the save line and CONTINUE
+## then belong to that account. CONTINUE asks that account's PIN
+## in the small panel first (Zico's call 28 Dec 12.44), unless the
+## PIN was already entered this launch via Account login. Done
+## here, not
+## in account_system.gd, because the AccountSystem autoload runs
+## from the APK's bundled pack while this script is load()ed fresh
+## from the update pack. No last account (or guest chosen last,
+## which clears last_username) keeps the guest session/save.
+func _restore_last_session() -> void:
+	var acct := _acct()
+	if acct == null:
+		return
+	var last := str(acct.last_username())
+	if last == "" or not acct.account_exists(last):
+		return
+	if str(acct.current_username) == last:
+		return
+	var display := last
+	for name in acct.list_accounts():
+		if str(name).to_lower() == last:
+			display = str(name)
+			break
+	acct.current_username = last
+	acct.current_display = display
+	acct.is_guest = false
 
 
 func _read_save_info() -> void:
@@ -207,11 +249,7 @@ func _build() -> void:
 	_continue_btn = _make_button("CONTINUE", true)
 	_continue_btn.visible = _has_save
 	_continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_continue_btn.pressed.connect(func() -> void:
-		if _done:
-			return
-		_done = true
-		continue_pressed.emit())
+	_continue_btn.pressed.connect(_on_continue)
 	_bottom_box.add_child(_continue_btn)
 
 	# Di bawah Continue cukup "Nama · Lv · Job" dari save (tanpa
@@ -256,6 +294,185 @@ func _build() -> void:
 	add_child(_version_label)
 
 	_build_settings_overlay()
+	_build_pin_overlay()
+
+
+## CONTINUE: akun ber-PIN yang belum terverifikasi sesi ini ->
+## panel PIN kecil (rev2 disetujui Zico 28 Des 12.44, 360x168
+## pada 720p). Guest/tanpa PIN dan akun yang baru login lewat
+## Account (meta pin_verified_for di AccountSystem, hanya hidup
+## selama aplikasi berjalan) langsung masuk, tidak dobel PIN.
+func _needs_pin() -> bool:
+	var acct := _acct()
+	if acct == null or bool(acct.is_guest):
+		return false
+	var user := str(acct.current_username)
+	if user == "" or not acct.account_exists(user):
+		return false
+	return str(acct.get_meta("pin_verified_for", "")) != user
+
+
+func _on_continue() -> void:
+	if _done:
+		return
+	if _needs_pin():
+		_show_pin()
+		return
+	_done = true
+	continue_pressed.emit()
+
+
+func _build_pin_overlay() -> void:
+	_pin_overlay = Control.new()
+	_pin_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pin_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pin_overlay.visible = false
+	add_child(_pin_overlay)
+	_pin_panel = PanelContainer.new()
+	_pin_style = StyleBoxFlat.new()
+	_pin_style.bg_color = Color(0.03, 0.05, 0.13, 0.94)
+	_pin_style.border_color = Color(0.91, 0.72, 0.36)
+	_pin_style.set_border_width_all(1)
+	_pin_style.set_corner_radius_all(10)
+	_pin_style.shadow_color = Color(0, 0, 0, 0.55)
+	_pin_style.shadow_size = 6
+	_pin_style.shadow_offset = Vector2(0, 3)
+	_pin_panel.add_theme_stylebox_override("panel", _pin_style)
+	_pin_overlay.add_child(_pin_panel)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 3)
+	_pin_panel.add_child(vbox)
+	_pin_title = _center_label("", 12, Color(1.0, 0.97, 0.92))
+	var font := _nunito_bold()
+	if font != null:
+		_pin_title.add_theme_font_override("font", font)
+	vbox.add_child(_pin_title)
+	_pin_msg = _center_label("", 9, Color(0.89, 0.91, 0.96, 0.85))
+	if font != null:
+		_pin_msg.add_theme_font_override("font", font)
+	vbox.add_child(_pin_msg)
+	_pin_edit = LineEdit.new()
+	_pin_edit.secret = true
+	_pin_edit.secret_character = "•"
+	_pin_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pin_edit.placeholder_text = "PIN"
+	_pin_edit.max_length = 32
+	_pin_edit.virtual_keyboard_enabled = true
+	_pin_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	_pin_edit.add_theme_color_override("font_color", Color(1.0, 0.77, 0.25))
+	_pin_edit.add_theme_color_override("font_placeholder_color",
+		Color(0.85, 0.88, 0.96, 0.45))
+	_pin_edit.add_theme_color_override("caret_color", Color(1.0, 0.77, 0.25))
+	var edit_style := StyleBoxEmpty.new()
+	_pin_edit.add_theme_stylebox_override("normal", edit_style)
+	_pin_edit.add_theme_stylebox_override("focus", edit_style)
+	if font != null:
+		_pin_edit.add_theme_font_override("font", font)
+	_pin_edit.text_submitted.connect(func(_t: String) -> void:
+		_submit_pin())
+	vbox.add_child(_pin_edit)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	vbox.add_child(row)
+	_pin_cancel_btn = _make_button("", false)
+	_pin_cancel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pin_cancel_btn.pressed.connect(_hide_pin)
+	row.add_child(_pin_cancel_btn)
+	_pin_enter_btn = _make_button("", true)
+	_pin_enter_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var gold_style := StyleBoxFlat.new()
+	gold_style.bg_color = Color(1.0, 0.77, 0.25)
+	gold_style.set_corner_radius_all(14)
+	_pin_enter_btn.add_theme_stylebox_override("normal", gold_style)
+	var gold_hover := gold_style.duplicate() as StyleBoxFlat
+	gold_hover.bg_color = Color(1.0, 0.83, 0.38)
+	_pin_enter_btn.add_theme_stylebox_override("hover", gold_hover)
+	_pin_enter_btn.add_theme_stylebox_override("pressed", gold_hover)
+	_pin_enter_btn.add_theme_color_override("font_color",
+		Color(0.14, 0.11, 0.03))
+	_pin_enter_btn.add_theme_color_override("font_hover_color",
+		Color(0.14, 0.11, 0.03))
+	_pin_enter_btn.pressed.connect(_submit_pin)
+	row.add_child(_pin_enter_btn)
+
+
+func _show_pin() -> void:
+	_pin_title.text = _tr("Masukkan PIN", "Enter PIN")
+	_pin_msg.text = _save_line.text
+	_pin_msg.add_theme_color_override("font_color",
+		Color(0.89, 0.91, 0.96, 0.85))
+	_pin_style.border_color = Color(0.91, 0.72, 0.36)
+	_pin_cancel_btn.text = _tr("Batal", "Cancel")
+	_pin_enter_btn.text = _tr("Masuk", "Enter")
+	_pin_edit.text = ""
+	_pin_shift = 0.0
+	_pin_overlay.visible = true
+	_layout()
+	_pin_edit.grab_focus()
+
+
+func _hide_pin() -> void:
+	DisplayServer.virtual_keyboard_hide()
+	_pin_edit.text = ""
+	_pin_overlay.visible = false
+	_pin_shift = 0.0
+
+
+func _submit_pin() -> void:
+	if _done or not _pin_overlay.visible:
+		return
+	var acct := _acct()
+	if acct == null:
+		_hide_pin()
+		_on_continue()
+		return
+	# login() yang sudah ada di AccountSystem (termasuk dari pack
+	# bawaan APK lama) memverifikasi hash PIN dan memasang sesi.
+	var result: Dictionary = acct.login(
+		str(acct.current_username), _pin_edit.text)
+	if bool(result.get("ok", false)):
+		acct.set_meta("pin_verified_for", str(acct.current_username))
+		DisplayServer.virtual_keyboard_hide()
+		_pin_overlay.visible = false
+		_done = true
+		continue_pressed.emit()
+		return
+	_pin_edit.text = ""
+	_pin_msg.text = _tr("PIN salah, coba lagi", "Wrong PIN, try again")
+	_pin_msg.add_theme_color_override("font_color",
+		Color(1.0, 0.44, 0.39))
+	_pin_style.border_color = Color(1.0, 0.36, 0.32)
+	_pin_edit.grab_focus()
+
+
+## Panel geser naik hanya secukupnya agar di atas keyboard HP
+## (pola sama account_menu: jangan percaya >58% viewport,
+## panel tidak keluar layar atas).
+func _process(_delta: float) -> void:
+	if _pin_overlay == null or not _pin_overlay.visible:
+		return
+	if not _pin_edit.has_focus():
+		if _pin_shift != 0.0:
+			_pin_shift = 0.0
+			_layout()
+		return
+	var vp := get_viewport_rect().size
+	var kb := 0.0
+	var kb_px := float(DisplayServer.virtual_keyboard_get_height())
+	if kb_px > 0.0:
+		var skala := get_viewport().get_screen_transform().get_scale().y
+		if skala > 0.0:
+			kb = kb_px / skala
+	if kb <= 0.0 and DisplayServer.is_touchscreen_available():
+		kb = vp.y * 0.54
+	kb = minf(kb, vp.y * 0.58)
+	var k := vp.y / 390.0
+	var panel_bottom := 158.0 * k + 91.0 * k
+	var shift := clampf(panel_bottom + 6.0 * k - (vp.y - kb),
+		0.0, maxf(0.0, 158.0 * k - 6.0 * k))
+	if absf(shift - _pin_shift) >= 1.0:
+		_pin_shift = shift
+		_layout()
 
 
 func _gradient(top_frac: float, bottom_frac: float, alpha: float,
@@ -383,6 +600,31 @@ func _layout() -> void:
 	_version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_version_label.add_theme_font_size_override("font_size",
 		int(round(11.0 * k)))
+
+
+	# Panel PIN kecil rev2: 195x91 unit desain (360x168 @720p),
+	# tengah-atas (atas 158 unit), geser naik saat keyboard.
+	if _pin_panel != null:
+		var pin_w := minf(195.0 * k, vp.x * 0.72)
+		var pin_h := 91.0 * k
+		_pin_panel.position = Vector2((vp.x - pin_w) * 0.5,
+			158.0 * k - _pin_shift)
+		_pin_panel.size = Vector2(pin_w, pin_h)
+		_pin_style.content_margin_left = 9.0 * k
+		_pin_style.content_margin_right = 9.0 * k
+		_pin_style.content_margin_top = 6.0 * k
+		_pin_style.content_margin_bottom = 7.0 * k
+		_pin_title.add_theme_font_size_override("font_size",
+			int(round(11.5 * k)))
+		_pin_msg.add_theme_font_size_override("font_size",
+			int(round(8.0 * k)))
+		_pin_edit.custom_minimum_size = Vector2(0, 18.0 * k)
+		_pin_edit.add_theme_font_size_override("font_size",
+			int(round(14.0 * k)))
+		for b in [_pin_cancel_btn, _pin_enter_btn]:
+			(b as Button).custom_minimum_size = Vector2(0, 23.0 * k)
+			(b as Button).add_theme_font_size_override("font_size",
+				int(round(10.5 * k)))
 
 
 func set_version_text(text: String) -> void:
