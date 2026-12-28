@@ -5002,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v3.0"
+const GAME_VERSION: = "v3.1"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -12215,6 +12215,8 @@ func _ready() -> void :
 			for nf8 in ["idle", "walk0", "walk1", "walk2", "walk3"]:
 				_tex103("npc_%s_%s_%s" % [npc_name, nd8, nf8], AssetPaths.p("npc_%s_%s_%s" % [npc_name, nd8, nf8]), qa_args)
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--qa-") and not OS.is_debug_build():
+			continue
 		if arg.begins_with("--shot="):
 			shot_path = arg.trim_prefix("--shot=")
 			shot_t = 1.0
@@ -12256,6 +12258,18 @@ func _ready() -> void :
 		if arg == "--qa-death":
 			qa_mode = true
 			call_deferred("_qa_death")
+		if arg == "--qa-monster-hit":
+			qa_mode = true
+			call_deferred("_qa_monster_hit")
+		if arg == "--qa-hit-video":
+			qa_mode = true
+			call_deferred("_qa_hit_video")
+		if arg == "--qa-battle-fx-video":
+			qa_mode = true
+			call_deferred("_qa_battle_fx_video")
+		if arg == "--qa-archer-vfx":
+			qa_mode = true
+			call_deferred("_qa_archer_vfx")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--gear":
@@ -12627,7 +12641,12 @@ func _ready() -> void :
 				in_town = true
 				_snap_camera()
 				_open_dialog(nd)
-	if qa_mode and not qa_levels and not qa_lang_stats and not qa_cards:
+	if qa_mode and not qa_levels and not qa_lang_stats and not qa_cards \
+		and "--qa-monster-hit" not in OS.get_cmdline_user_args() \
+		and "--qa-hit-video" not in OS.get_cmdline_user_args() \
+		and "--qa-battle-fx-video" not in OS.get_cmdline_user_args() \
+		and "--qa-archer-vfx" not in OS.get_cmdline_user_args() \
+		and "--qa-death" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
 	_chat("Sistem", "Silver buat transaksi harian beli item (dari jualan junk/material). Gold susah & spesial, simpan untuk unlock fitur spesial nanti", "System", "Silver is for daily item purchases (from selling junk/materials). Gold is hard & special - save it to unlock special features later")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
@@ -19894,7 +19913,7 @@ func _qa_setboss139() -> void :
 	hp = 1.0
 	invuln_t = 0.0
 	dodge_t = 0.0
-	_hurt_player(999999.0)
+	_hurt_player(hp + 1.0)
 	ok = ok and not boss_dungeon139_active and zone == "town" and hp > 0.0
 	log.append("exit+respawn ok zoom=%.2f" % camera.zoom.x)
 	ok = ok and absf(camera.zoom.x - 0.52) < 0.001
@@ -34012,7 +34031,7 @@ func _qa_elite11() -> void :
 		"dir": Vector2.RIGHT, "range": 340.0, "angle": 0.62, 
 		"center": Vector2(800, 0), "radius": 96.0, "width": 96.0, 
 		"centers": [Vector2(800, 0), Vector2(1000, 80)]}
-	var hit_ok: = _elite_shape_hit11(cone11, Vector2(200, 40))\
+	var hit_ok: bool = _elite_shape_hit11(cone11, Vector2(200, 40))\
 	and not _elite_shape_hit11(cone11, Vector2(200, 260))\
 	and _elite_shape_hit11(line11, Vector2(300, 30))\
 	and not _elite_shape_hit11(line11, Vector2(300, 120))\
@@ -34479,7 +34498,7 @@ func _qa_emberfall12() -> void :
 	class_key = "barbarian";adv_active = {"barbarian": true}
 	m12.alive = true
 	m12.hp = float(m12.kind.hp)
-	_damage_monster(m12, 999999, Color(1, 0.5, 0.3), "skill", true)
+	_damage_monster(m12, int(m12.kind.hp) * 2, Color(1, 0.5, 0.3), "skill", true)
 	var berserk_ok12: bool = m12.alive and float(m12.hp) > 0.0\
 	and float(m12.hp) >= float(m12.kind.hp) * 0.55
 	var ok12: bool = GAME_VERSION in ["v2.1", "v2.2", "v2.3", "v2.4", "v2.5", "v2.6", "v2.7", "v2.8", "v2.9", "v3.0", "v3.1", "v3.2", "v3.3", "v3.4"]\
@@ -41593,6 +41612,8 @@ func _spawn_monsters() -> void :
 
 
 		var is_boss0: = i == 41
+		var bar_root: = Node2D.new()
+		node.add_child(bar_root)
 		var bar_w: = 92.0 if is_boss0 else 64.0
 		var bar_h: = 11.0 if is_boss0 else 8.0
 		var bar_y: = -88.0 if is_boss0 else -88.0
@@ -41601,36 +41622,36 @@ func _spawn_monsters() -> void :
 		bar_frame.size = Vector2(bar_w + 4, bar_h + 4)
 		bar_frame.color = Color(0.85, 0.62, 0.2, 0.95) if is_boss0\
 		else Color(0.08, 0.08, 0.12, 0.85)
-		node.add_child(bar_frame)
+		bar_root.add_child(bar_frame)
 		var bar_bg: = ColorRect.new()
 		bar_bg.position = Vector2( - bar_w * 0.5, bar_y)
 		bar_bg.size = Vector2(bar_w, bar_h)
 		bar_bg.color = Color(0.1, 0.05, 0.06, 0.92)
-		node.add_child(bar_bg)
+		bar_root.add_child(bar_bg)
 		var bar_chip: = ColorRect.new()
 		bar_chip.position = Vector2( - bar_w * 0.5, bar_y)
 		bar_chip.size = Vector2(bar_w, bar_h)
 		bar_chip.color = Color(1, 0.96, 0.88, 0.95)
-		node.add_child(bar_chip)
+		bar_root.add_child(bar_chip)
 		var bar: = ColorRect.new()
 		bar.position = Vector2( - bar_w * 0.5, bar_y)
 		bar.size = Vector2(bar_w, bar_h)
 		bar.color = Color(0.35, 0.9, 0.38)
-		node.add_child(bar)
+		bar_root.add_child(bar)
 		var bar_shine: = ColorRect.new()
 		bar_shine.position = Vector2( - bar_w * 0.5, bar_y)
 		bar_shine.size = Vector2(bar_w, bar_h * 0.42)
 		bar_shine.color = Color(1, 1, 1, 0.28)
-		node.add_child(bar_shine)
+		bar_root.add_child(bar_shine)
 		for tick_i in range(1, 4):
 			var tick: = ColorRect.new()
 			tick.position = Vector2( - bar_w * 0.5 + bar_w * tick_i / 4.0, 
 				bar_y)
 			tick.size = Vector2(1.5, bar_h)
 			tick.color = Color(0, 0, 0, 0.45)
-			node.add_child(tick)
+			bar_root.add_child(tick)
 		monsters.append({
-			"node": node, "sprite": sp, "blend": mblend, "shadow": mon_shadow, "tex_key": "", "blend_t": 0.0, "gait": 0.0, "dir_name": "down", "bar": bar, "label": ml, "pos": pos, "home": pos, 
+			"node": node, "sprite": sp, "blend": mblend, "shadow": mon_shadow, "tex_key": "", "blend_t": 0.0, "gait": 0.0, "dir_name": "down", "bar": bar, "bar_root": bar_root, "label": ml, "pos": pos, "home": pos, 
 			"kind": kind.duplicate(), "base_kind": kind, "slot": MON_KINDS.find(str(kind.tex)), 
 			"bar_chip": bar_chip, "bar_shine": bar_shine, "bar_w": bar_w, 
 			"bar_disp": 1.0, "bar_chip_disp": 1.0, 
@@ -62379,7 +62400,12 @@ func _start_skill_anim162(idx: int, kind: String,
 
 	skill_clean163_t = 1.35
 	skill_magic163_count += 1
-	_magic_circle_ground162(player_pos, color, 92.0, 0.95)
+	# Lingkaran sihir di tanah cukup saat casting.
+	var circle_dur163: = 0.95
+	if class_key in ["hunter", "huntress"] and not _is_adv():
+		circle_dur163 = 0.55 if kind == "signature" else 0.35
+	_magic_circle_ground162(player_pos, color, 92.0,
+		circle_dur163)
 	_sfx("cast", -7.0, 1.25)
 
 func _magic_circle_ground162(pos: Vector2, color: Color, 
@@ -62953,13 +62979,25 @@ func _use_skill(idx: int) -> void :
 	if not m.is_empty():
 		facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
-		"%s %s %s" % [str(def.symbol), 
-		_skill_display_name(def), str(def.symbol)], 
-		color.lightened(0.25), 32 if _is_adv() else 27)
+	if not (class_key in ["hunter", "huntress"] and not _is_adv()):
+		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
+			"%s %s %s" % [str(def.symbol), 
+			_skill_display_name(def), str(def.symbol)], 
+			color.lightened(0.25), 32 if _is_adv() else 27)
+	if class_key == "hunter" and not _is_adv():
+		_bfx_cast_balloon(_skill_display_name(def), color, 
+			0.55 if kind == "signature" else 0.35)
+		_bfx_sword_skill_fx(idx, m, color)
+	if class_key == "huntress" and not _is_adv():
+		_bfx_cast_balloon(_skill_display_name(def), color, 
+			0.55 if kind == "signature" else 0.35)
+		_bfx_archer_skill_fx(idx, m, color)
 	if _is_adv():
 		_adv_skill_fx114(idx, m, color)
-	_skill_wah10(idx, kind, color, m)
+	# Swordmaster/Archer: efek garis/lengkung lama dihapus,
+	# cukup spritesheet VFX + lingkaran sihir saat casting.
+	if not (class_key in ["hunter", "huntress"] and not _is_adv()):
+		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
 		var tw: = create_tween()
@@ -63013,13 +63051,15 @@ func _use_skill(idx: int) -> void :
 				_slash_fx(Color(color, 0.85))
 			if _eff_class() in ["healer", "paladin"] and idx == 2:
 				_heal_player(minf(0.16, 0.1 * power))
-			if not _is_adv():
+			if not _is_adv() and class_key != "huntress":
 				_real_boom119(center, color, radius_eff * 1.05, 
 					1.2, _style119(_eff_class()))
 				_aura119(player_pos, color, 1.05, 0.8)
 			_skill_impact110(center + Vector2(0, -16), color, 1.2)
-			_ring_fx(center + Vector2(0, 6), Color(color, 0.95), 
-				radius_eff, 0.55)
+			# Archer: ring garis lama dihapus (sheet VFX saja).
+			if not (class_key == "huntress" and not _is_adv()):
+				_ring_fx(center + Vector2(0, 6), Color(color, 0.95), 
+					radius_eff, 0.55)
 			_burst(center + Vector2(0, -34), color, 42, 260.0, 0.75, 60.0)
 			var slow_dur: float = float(def.get("slow_dur", def.dur if kind == "slow_target" else 0.0))\
 			* (1.0 + 0.08 * float(_job_skill_level(idx) - 1))
@@ -63402,9 +63442,12 @@ func _sync_monster_bar(m: Dictionary, instant: = false) -> void :
 	if m.get("bar_shine"):
 		m.bar_shine.size.x = bw * float(m.get("bar_disp", pct))
 
-func _trigger_hitstop() -> void :
-
-	if hitstop_cd <= 0.0:
+func _trigger_hitstop(crit: = false) -> void :
+	# Kritikal: jeda hit 0,05 dtk agar terasa berat.
+	if crit:
+		hitstop_t = maxf(hitstop_t, 0.05)
+		hitstop_cd = 0.45
+	elif hitstop_cd <= 0.0:
 		hitstop_t = HIT_STOP_TIME
 		hitstop_cd = 0.45
 
@@ -63435,6 +63478,8 @@ func _apply_lifesteal136(dmg: float) -> float:
 	return healed
 
 func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", crit: = false) -> void :
+	if not bool(m.get("alive", false)):
+		return
 
 
 
@@ -63548,15 +63593,16 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 		m.hp = maxf(1.0, float(m.hp))
 	if kind != "pet":
 		_apply_lifesteal136(float(dmg))
-	m.flash = 0.16
+	m.flash = 0.1
 	if crit or kind == "skill":
-		_trigger_hitstop()
+		_trigger_hitstop(crit)
 	m["state"] = "hurt"
 
 
 	var kb_dir: Vector2 = (m.pos - player_pos).normalized()
 	if kb_dir == Vector2.ZERO:
 		kb_dir = - facing
+	m["hit_dir"] = kb_dir
 	var kb_factor11: = 1.0
 	if _elite_is11(m):
 		kb_factor11 = 1.0 if float(m.get("elite_stagger11_t", 0.0)) > 0.0 else 0.12
@@ -63602,8 +63648,9 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 		_ring_fx(m.pos + Vector2(0, 6), 
 			Color(dmg_color162, 0.9), 62.0, 0.4)
 		skill_old_fx_bypass163 = false
-	if crit or kind == "skill":
-		shake_t = maxf(shake_t, 0.18)
+	_bfx_hit_spark(m.pos + Vector2(0, -44), dmg_color162, crit)
+	if crit:
+		shake_t = maxf(shake_t, 0.1)
 
 
 	if m.alive:
@@ -63736,6 +63783,11 @@ func _spawn_coin_drop(is_gold: bool, amount: int, pos: Vector2) -> void :
 		"silver": 0 if is_gold else amount, "base_y": pos.y})
 
 func _kill_monster(m: Dictionary) -> void :
+	# Death hanya sekali: pemanggil gameplay sudah cek HP <= 0
+	# dan alive; guard ini mencegah death_t/loot dobel.
+	if not bool(m.get("alive", false)):
+		return
+	m.hp = minf(float(m.hp), 0.0)
 	if woe_active21 and bool(m.kind.get("woe", false)):
 
 
@@ -63968,6 +64020,284 @@ func _fmt_short(n: int) -> String:
 		return "%d%s" % [int(roundf(v)), suf]
 	return ("%.1f%s" % [v, suf]).replace(".0" + suf, suf)
 
+var bfx_num_ms: = 0
+var bfx_num_seq: = 0
+
+# --- Battle FX gaya MMORPG klasik (Swordmaster dulu) ---
+# Art asli: semua digambar kode (polygon/line/label), sprite
+# animasi memakai vfx bawaan game. Damage/cooldown tidak diubah;
+# cast bar murni visual mengikuti waktu cast yang sudah ada.
+func _bfx_cast_balloon(skill_name: String, color: Color, 
+		dur: float) -> void :
+	var root: = Node2D.new()
+	root.position = player_pos + Vector2(0, -158)
+	root.z_index = 96
+	add_child(root)
+	var txt: = "%s !!" % skill_name
+	var w: = clampf(26.0 + float(txt.length()) * 11.5, 150.0, 340.0)
+	var bg: = Polygon2D.new()
+	var pts: = PackedVector2Array()
+	for i in range(28):
+		var a: = TAU * float(i) / 28.0
+		pts.append(Vector2(cos(a) * w * 0.5, sin(a) * 21.0))
+	bg.polygon = pts
+	bg.color = Color(0.08, 0.06, 0.14, 0.88)
+	root.add_child(bg)
+	var rim: = Line2D.new()
+	rim.points = pts
+	rim.closed = true
+	rim.width = 2.6
+	rim.default_color = Color(color.r, color.g, color.b, 0.95)
+	root.add_child(rim)
+	var tail: = Polygon2D.new()
+	tail.polygon = PackedVector2Array([Vector2(-9, 17), 
+		Vector2(9, 17), Vector2(0, 34)])
+	tail.color = bg.color
+	root.add_child(tail)
+	var l: = Label.new()
+	l.text = txt
+	l.size = Vector2(w, 34)
+	l.position = Vector2(-w * 0.5, -17)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 21)
+	l.add_theme_color_override("font_color", Color(1, 0.97, 0.88))
+	l.add_theme_color_override("font_outline_color", 
+		Color(0.2, 0.08, 0.02, 0.95))
+	l.add_theme_constant_override("outline_size", 5)
+	root.add_child(l)
+	# Cast bar kecil di atas kepala (di bawah balon).
+	var bar_bg: = Polygon2D.new()
+	bar_bg.polygon = PackedVector2Array([Vector2(-46, 40), 
+		Vector2(46, 40), Vector2(46, 49), Vector2(-46, 49)])
+	bar_bg.color = Color(0.05, 0.04, 0.08, 0.85)
+	root.add_child(bar_bg)
+	var bar: = Polygon2D.new()
+	bar.polygon = PackedVector2Array([Vector2(0, 0), 
+		Vector2(88, 0), Vector2(88, 5), Vector2(0, 5)])
+	bar.position = Vector2(-44, 42)
+	bar.color = Color(color.r, color.g, color.b, 0.98).lightened(0.2)
+	bar.scale.x = 0.02
+	root.add_child(bar)
+	root.scale = Vector2.ONE * 0.6
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.16)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(bar, "scale:x", 1.0, dur)\
+		.set_trans(Tween.TRANS_LINEAR)
+	tw.tween_property(root, "position:y", 
+		root.position.y - 14.0, dur + 0.45)
+	tw.chain().tween_property(root, "modulate:a", 0.0, 0.3)\
+		.set_delay(0.25)
+	tw.chain().tween_callback(root.queue_free)
+
+# Spritesheet VFX Swordmaster (8 frame 512, blend Add).
+# Sheet biner masuk pack lewat assets_override/vfx/ saat rilis;
+# bila sheet tidak ada, fallback efek garis lama.
+var bfx_sheet_cache: = {}
+func _bfx_sheet_tex(name: String) -> Texture2D:
+	if bfx_sheet_cache.has(name):
+		return bfx_sheet_cache[name]
+	var tex: Texture2D = null
+	for dir_name in ["swordmaster", "archer"]:
+		var path: = "res://assets/vfx/%s/%s" % [dir_name, name]
+		if ResourceLoader.exists(path):
+			tex = load(path)
+			break
+	bfx_sheet_cache[name] = tex
+	return tex
+
+func _bfx_play_sheet(name: String, pos: Vector2, disp: float,
+		durs: Array, z: int, alpha: float,
+		blend_add: = true, tint: = Color.WHITE,
+		rot: = 0.0) -> bool:
+	var tex: = _bfx_sheet_tex(name)
+	if tex == null:
+		return false
+	var spr: = AnimatedSprite2D.new()
+	var frames: = SpriteFrames.new()
+	frames.remove_animation("default")
+	frames.add_animation("vfx")
+	frames.set_animation_loop("vfx", false)
+	frames.set_animation_speed("vfx", 1000.0)
+	for i in range(8):
+		var at: = AtlasTexture.new()
+		at.atlas = tex
+		at.region = Rect2(i * 512, 0, 512, 512)
+		frames.add_frame("vfx", at, float(durs[i]))
+	spr.sprite_frames = frames
+	# blend_add=false -> blend Mix (material bawaan).
+	if blend_add:
+		spr.material = _fx110_add_mat()
+	spr.position = pos
+	spr.rotation = rot
+	spr.scale = Vector2.ONE * (disp / 512.0)
+	spr.z_index = z
+	spr.modulate = Color(tint.r, tint.g, tint.b, alpha)
+	add_child(spr)
+	spr.play("vfx")
+	spr.animation_finished.connect(spr.queue_free)
+	return true
+
+func _bfx_sword_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	var ok: = false
+	if idx == 0:
+		# Ember Cross Slash di badan monster (80% + opacity
+		# sudah dibakar di sheet), frame 3-4 paling lama.
+		var pos: = player_pos + facing * 150.0 + Vector2(0, -44)
+		if not m.is_empty():
+			pos = m.pos + Vector2(0, -44)
+		ok = _bfx_play_sheet("ember-cross-slash-8f-512.png",
+			pos, 350.0, [50, 50, 110, 110, 70, 60, 30, 25],
+			49, 1.0)
+	elif idx == 1:
+		# Swordmaster's Focus: pilar emas (80% + opacity turun
+		# di sheet), dasar di kaki, frame tengah paling lama.
+		ok = _bfx_play_sheet("swordmasters-focus-8f-512.png",
+			player_pos + Vector2(0, -196), 420.0,
+			[60, 60, 130, 130, 80, 60, 35, 25], 47, 1.0)
+	else:
+		# Whirlwind Fang dua layer blend Mix (bukan Add),
+		# cyan lebih pekat (kanal merah ditekan), belakang di
+		# bawah karakter, depan opacity 40%. 65 ms x 8 =
+		# 520 ms (minimal 0,5 dtk; Cross 505, Focus 580).
+		var wpos: = player_pos + Vector2(0, -36)
+		var wdurs: = [65, 65, 65, 65, 65, 65, 65, 65]
+		var wtint: = Color(0.22, 0.95, 1.0)
+		ok = _bfx_play_sheet("whirlwind-fang-8f-512.png",
+			wpos, 400.0, wdurs, -1, 1.0, false, wtint)
+		if ok:
+			_bfx_play_sheet("whirlwind-fang-8f-512.png",
+				wpos, 400.0, wdurs, 49, 0.4, false, wtint)
+	# Efek garis/lengkung lama dihapus: bila sheet tidak
+	# ada di pack, tidak ada fallback garis.
+
+func _bfx_archer_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	# Spritesheet VFX Archer (8 frame 512). Efek garis lama
+	# dihapus; lingkaran sihir cukup saat casting. Durasi
+	# semua >= 0,5 dtk. Damage/cooldown tidak diubah.
+	if idx == 0:
+		# Radiant Piercing Arrow blend Add: sprite menghadap
+		# +X, diputar mengikuti arah target. Titik kena di
+		# x=338/512 frame, jadi pusat sprite digeser mundur
+		# 82 px sheet dari target agar ledakan pas di badan.
+		var target: = player_pos + facing * 240.0 \
+			+ Vector2(0, -44)
+		if not m.is_empty():
+			target = m.pos + Vector2(0, -44)
+		var origin: = player_pos + Vector2(0, -46)
+		var dir: = (target - origin)
+		if dir.length() < 1.0:
+			dir = facing
+		dir = dir.normalized()
+		var disp: = 460.0
+		var pos: = target - dir * (82.0 * disp / 512.0)
+		_bfx_play_sheet("radiant-piercing-arrow-8f-512.png",
+			pos, disp, [50, 50, 110, 110, 70, 60, 30, 25],
+			49, 1.0, true, Color.WHITE, dir.angle())
+	elif idx == 1:
+		# Frost Trap blend Mix di titik target: lingkaran
+		# sheet radius 192 diskalakan ke radius damage 145,
+		# tanah sheet di y=0,76 frame (offset 123 px sheet).
+		var center: = player_pos
+		if not m.is_empty():
+			center = m.pos
+		var disp2: = 512.0 * 145.0 / 192.0
+		_bfx_play_sheet("frost-trap-8f-512.png",
+			center + Vector2(0, -123.0 * disp2 / 512.0),
+			disp2, [60, 60, 130, 130, 80, 60, 35, 25],
+			48, 1.0, false)
+	else:
+		# Arrow Rain blend Mix skala 1.0: lingkaran sheet
+		# radius 165 persis radius damage, tanah y=0,74
+		# frame (offset 123 px). Panah bertahap 5-12-22-36.
+		var center2: = player_pos
+		if not m.is_empty():
+			center2 = m.pos
+		_bfx_play_sheet("arrow-rain-8f-512.png",
+			center2 + Vector2(0, -123.0), 512.0,
+			[55, 55, 110, 110, 75, 60, 30, 25],
+			49, 1.0, false)
+
+var bfx_bush_tick: = 0
+func _bfx_sort_bushes() -> void :
+	# Semak di atas monster/karakter (base lebih tinggi di layar)
+	# digambar di belakang mereka; semak di bawah tetap y-sort normal.
+	bfx_bush_tick += 1
+	if bfx_bush_tick % 6 != 0:
+		return
+	for d in forest_decor:
+		if str(d.get("role", "")) != "bush":
+			continue
+		var spr: Sprite2D = d.sprite
+		if not spr.visible:
+			continue
+		var behind: = false
+		# Karakter juga: semak di atas pemain digambar di belakangnya.
+		if absf(player_pos.x - spr.position.x) < 150.0\
+		and spr.position.y < player_pos.y\
+		and player_pos.y - spr.position.y < 180.0:
+			behind = true
+		for m in monsters:
+			if m.alive and absf(m.pos.x - spr.position.x) < 170.0\
+			and spr.position.y < m.pos.y\
+			and m.pos.y - spr.position.y < 190.0:
+				behind = true
+				break
+		spr.z_index = -1 if behind else 0
+
+func _bfx_hit_spark(pos: Vector2, color: Color, 
+		crit: bool) -> void :
+	var n: = 10 if crit else 7
+	for i in range(n):
+		var a: = TAU * float(i) / float(n) + rng.randf_range(-0.2, 0.2)
+		var dir: = Vector2(cos(a), sin(a) * 0.8).normalized()
+		var sp: = Line2D.new()
+		sp.points = PackedVector2Array([Vector2.ZERO, 
+			dir * (34.0 if crit else 24.0)])
+		sp.width = 3.6 if crit else 2.8
+		sp.default_color = Color(1, 0.97, 0.86, 0.98)
+		sp.material = _fx110_add_mat()
+		sp.position = pos
+		sp.z_index = 49
+		add_child(sp)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(sp, "position", 
+			pos + dir * (52.0 if crit else 36.0), 0.22)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sp, "modulate:a", 0.0, 0.22)
+		tw.chain().tween_callback(sp.queue_free)
+
+func _bfx_crit_star(pos: Vector2, delay: float) -> void :
+	var star: = Polygon2D.new()
+	var pts: = PackedVector2Array()
+	for i in range(16):
+		var a: = TAU * float(i) / 16.0 - PI * 0.5
+		var r: = 52.0 if i % 2 == 0 else 20.0
+		pts.append(Vector2(cos(a), sin(a)) * r)
+	star.polygon = pts
+	star.color = Color(0.92, 0.14, 0.1, 0.92)
+	star.position = pos
+	star.z_index = 93
+	star.scale = Vector2.ONE * 0.3
+	star.modulate.a = 0.0
+	add_child(star)
+	var tw: = create_tween()
+	if delay > 0.0:
+		tw.tween_interval(delay)
+	tw.tween_property(star, "modulate:a", 1.0, 0.06)
+	tw.set_parallel(true)
+	tw.tween_property(star, "scale", Vector2.ONE, 0.18)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(star, "rotation", 0.5, 0.55)
+	tw.chain().tween_property(star, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(star.queue_free)
+
+
 func _damage_number(pos: Vector2, dmg: int, kind: String, crit: bool, color: Color) -> void :
 
 
@@ -64005,21 +64335,42 @@ func _damage_number(pos: Vector2, dmg: int, kind: String, crit: bool, color: Col
 	l.scale = Vector2.ONE * 0.35
 	l.rotation = rng.randf_range(-0.07, 0.07)
 	var drift: = rng.randf_range(-20.0, 20.0)
+	var now_ms: = Time.get_ticks_msec()
+	if now_ms - bfx_num_ms > 60:
+		bfx_num_seq = 0
+	bfx_num_ms = now_ms
+	var stagger: = float(bfx_num_seq % 6) * 0.1
+	bfx_num_seq += 1
+	if crit:
+		_bfx_crit_star(pos, stagger)
+	l.modulate.a = 0.0
 	var tw: = create_tween()
 	l.set_meta("tw74", tw)
+	if stagger > 0.0:
+		tw.tween_interval(stagger)
+	tw.tween_property(l, "modulate:a", 1.0, 0.05)
+	tw.set_parallel(true)
 	tw.tween_property(l, "scale", 
 		Vector2.ONE * (1.45 if crit else 1.28), 0.14)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(l, "scale", Vector2.ONE, 0.12)
-	tw.set_parallel(true)
-	tw.tween_property(l, "position", 
-		l.position + Vector2(drift, -58), 1.0)\
+	tw.chain().tween_property(l, "scale", Vector2.ONE, 0.12)
+	var twx: = create_tween()
+	if stagger > 0.0:
+		twx.tween_interval(stagger)
+	twx.tween_property(l, "position:x", 
+		l.position.x + drift, 0.85)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(l, "rotation", l.rotation * -0.5, 1.0)
-
-	tw.tween_property(l, "modulate:a", 0.0, 0.43)\
-	.set_delay(0.62)
-	tw.chain().tween_callback( func() -> void : l.visible = false)
+	var twy: = create_tween()
+	if stagger > 0.0:
+		twy.tween_interval(stagger)
+	twy.tween_property(l, "position:y", 
+		l.position.y - 64.0, 0.34)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	twy.tween_property(l, "position:y", 
+		l.position.y - 34.0, 0.42)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	twy.tween_property(l, "modulate:a", 0.0, 0.3)
+	twy.tween_callback( func() -> void : l.visible = false)
 	if crit:
 		_float_text(pos + Vector2(0, -46), 
 			_tr("KRITIS!", "CRITICAL!"), 
@@ -64539,6 +64890,7 @@ func _process(delta: float) -> void :
 	damage_combo_t = maxf(0, damage_combo_t - delta)
 	if damage_combo_t <= 0:
 		damage_combo = 0
+	_bfx_sort_bushes()
 	shake_t = maxf(0, shake_t - delta)
 	if camera:
 		camera.offset = Vector2(rng.randf_range(-5, 5), rng.randf_range(-4, 4)) if shake_t > 0 else Vector2.ZERO
@@ -65457,6 +65809,7 @@ func _process(delta: float) -> void :
 
 
 	var mon_idx74: = 0
+	var bfx_target: = _nearest_monster(420.0) if zone == "forest" else {}
 	for m in monsters:
 		mon_idx74 += 1
 
@@ -65527,6 +65880,9 @@ func _process(delta: float) -> void :
 
 
 		var on_screen80: bool = zone == "forest" and absf(m.pos.x - player_pos.x) < 880.0 and absf(m.pos.y - player_pos.y) < 440.0
+		m.label.visible = m.alive and zone == "forest" and (m == bfx_target or float(m.hp) < float(m.kind.hp) or bool(m.get("boss", false)))
+		if m.get("bar_root"):
+			m.bar_root.visible = m.label.visible
 		m["on_screen80"] = on_screen80
 		if not on_screen80 and not m.get("boss", false) and player_pos.distance_to(m.pos) > 1100.0:
 			m["state"] = "idle"
@@ -66160,9 +66516,10 @@ func _process(delta: float) -> void :
 				mkey = "char_%s_%s_walk%d" % [wcls21, mdir, int(m.stride * 1.5) % 4]
 			else:
 				mkey = "char_%s_%s_idle" % [wcls21, mdir]
-		elif float(m.get("recoil", 0.0)) > 0.0 and str(m.kind.tex) in FULL_FRAME_KINDS:
-
-			mkey = "mon_%s_%s_hurt" % [m.kind.tex, mdir]
+		# Kena hit (recoil): JANGAN pakai frame "hurt" — file
+		# *_hurt.png adalah pose tergeletak (frame mati; death
+		# memang meng-alias file yang sama). Tetap pose berdiri
+		# idle/walk/atk + kedip putih 0,1 dtk + geser 6 px.
 		elif float(m.get("skill_anim19", 0.0)) > 0.0\
 		and str(m.kind.tex) in MON_DIAG8_BOSS19:
 
@@ -66206,10 +66563,6 @@ func _process(delta: float) -> void :
 				lean = 0.0
 				sway90 = Vector2.ZERO
 
-		var recoil_k: = float(m.get("recoil", 0.0)) / 0.22
-		if recoil_k > 0.0:
-			squash *= 1.0 + sin(recoil_k * PI) * 0.09
-			lean += sin(recoil_k * PI) * 0.09
 		_blend_tex(m, m.sprite, m.blend, mkey, 0.05 if m.atk_anim > 0 or float(m.get("skill_anim19", 0.0)) > 0.0 else (0.03 if mside169 else 0.012))
 
 
@@ -66243,6 +66596,10 @@ func _process(delta: float) -> void :
 			m.sprite.skew = 0.0
 			if bool(m.kind.get("woe_crystal", false)):
 				m.sprite.flip_h = false
+		# Boss: kedip putih saja, tanpa geser 6 px.
+		if m.flash > 0.0 and not bool(m.get("boss", false))\
+		and not (woe_active21 and bool(m.kind.get("woe_crystal", false))):
+			m.sprite.position += Vector2(m.get("hit_dir", Vector2.RIGHT)) * 6.0
 		m.sprite.modulate = Color(mtint.r, mtint.g, mtint.b, 1.0 - mba * 0.25)
 		if m.get("blend"):
 			m.blend.position = m.sprite.position - vel * mba * 0.006
@@ -66466,7 +66823,7 @@ func _qa_death_shot() -> void :
 	_snap_camera()
 	hp = 1.0
 	invuln_t = 0.0
-	_hurt_player(999999.0)
+	_hurt_player(hp + 1.0)
 	if "--death-revive-shot" in OS.get_cmdline_user_args():
 		get_tree().create_timer(5.4).timeout.connect(_finish_revive)
 
@@ -66476,7 +66833,7 @@ func _qa_death() -> void :
 	var silver0: = silver
 	hp = 1.0
 	invuln_t = 0.0
-	_hurt_player(999999.0)
+	_hurt_player(hp + 1.0)
 	var ok1: = death_active and hp == 0.0 and death_pending
 	_finish_revive()
 	var ok2: = not death_active and hp == _hp_max_total() \
@@ -66486,7 +66843,7 @@ func _qa_death() -> void :
 	hp = 1.0
 	invuln_t = 0.0
 	var deaths0: = woe_deaths21
-	_hurt_player(999999.0)
+	_hurt_player(hp + 1.0)
 	var ok3: = death_active and death_context == "woe"
 	_finish_revive()
 	var ok4: = woe_deaths21 == deaths0 + 1 and hp == _hp_max_total()
@@ -66494,6 +66851,263 @@ func _qa_death() -> void :
 	print("QA_DEATH ok=", ok1 and ok2 and ok3 and ok4,
 		" normal=", ok1 and ok2, " woe=", ok3 and ok4,
 		" silver_same=", silver == silver0)
+	get_tree().quit()
+
+
+func _qa_monster_hit() -> void :
+	# QA bug 28 Des: kena hit tidak boleh pose mati; death
+	# hanya saat HP habis dan hanya sekali.
+	zone = "forest"
+	_apply_zone()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var m: Dictionary = {}
+	for cand in monsters:
+		if cand.alive and str(cand.kind.tex) in FULL_FRAME_KINDS \
+		and not bool(cand.get("boss", false)):
+			m = cand
+			break
+	var ok: = not m.is_empty()
+	if ok:
+		m.hp = float(m.kind.hp)
+		m.pos = player_pos + Vector2(120, 0)
+		m.node.position = m.pos
+		var kills0: = kills
+		_damage_monster(m, 1, Color.WHITE)
+		var flash_ok: bool = float(m.flash) > 0.0 and float(m.flash) <= 0.1
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var hurt_tex: = _tex103_get("mon_%s_%s_hurt" % [m.kind.tex, str(m.get("dir_name", "down"))])
+		var hit_ok: bool = bool(m.alive) and float(m.hp) > 0.0 \
+			and float(m.get("death_t", 0.0)) == 0.0 \
+			and m.sprite.texture != hurt_tex \
+			and not str(m.get("tex_key", "")).contains("hurt") \
+			and not str(m.get("tex_key", "")).contains("death")
+		_damage_monster(m, int(m.hp) + 1, Color.WHITE)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var death_ok: bool = not bool(m.alive) and float(m.hp) <= 0.0 \
+			and float(m.get("death_t", 0.0)) > 0.0 and kills == kills0 + 1
+		_kill_monster(m)
+		_damage_monster(m, int(m.hp) + 1, Color.WHITE)
+		var once_ok: bool = kills == kills0 + 1
+		print("QA_MONSTER_HIT hit_ok=", hit_ok, " flash_ok=", flash_ok,
+			" death_ok=", death_ok, " once_ok=", once_ok,
+			" tex=", str(m.kind.tex), " key=", str(m.get("tex_key", "")))
+		ok = hit_ok and flash_ok and death_ok and once_ok
+	var boss_m: Dictionary = monsters[41]
+	boss_m.alive = true
+	boss_m.hp = float(boss_m.kind.hp)
+	boss_m.pos = player_pos + Vector2(160, 0)
+	boss_m.node.position = boss_m.pos
+	boss_m.node.visible = true
+	_damage_monster(boss_m, 1, Color.WHITE)
+	var boss_flash0: float = float(boss_m.flash)
+	await get_tree().process_frame
+	var boss_base: = Vector2(0, -84.0 * float(boss_m.kind.scale))
+	var boss_flash_ok: bool = boss_flash0 > 0.0 and boss_flash0 <= 0.1\
+		and absf(boss_m.sprite.position.x - boss_base.x) < 6.0
+	print("QA_BOSS_FLASH ok=", boss_flash_ok,
+		" flash=", boss_flash0,
+		" tint_r=", boss_m.sprite.modulate.r,
+		" dx=", boss_m.sprite.position.x - boss_base.x)
+	ok = ok and boss_flash_ok
+	print("QA_MONSTER_HIT_RESULT ", "PASS" if ok else "FAIL")
+	get_tree().quit()
+
+
+func _qa_hit_video() -> void :
+	# Video tes bug hit/death: monster Wyvern Steppe dipukul
+	# berkali-kali (tetap berdiri), HP habis baru pose mati.
+	await get_tree().create_timer(0.6).timeout
+	invuln_t = 999.0
+	hp = _hp_max_total()
+	var m: Dictionary = {}
+	for cand in monsters:
+		if cand.alive and str(cand.kind.tex) == "steppe_scorpion":
+			m = cand
+			break
+	if m.is_empty():
+		for cand in monsters:
+			if cand.alive and str(cand.kind.tex) in FULL_FRAME_KINDS:
+				m = cand
+				break
+	for other in monsters:
+		if other != m:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	m.hp = float(m.kind.hp)
+	m["speed_mult"] = 0.0
+	m.atk_t = 999.0
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	var spot: = player_pos + Vector2(170, 10)
+	for i in range(5):
+		m.pos = spot
+		m.node.position = spot
+		m.vel = Vector2.ZERO
+		m.face = Vector2.LEFT
+		_snap_camera()
+		await get_tree().create_timer(0.55).timeout
+		_damage_monster(m, int(float(m.kind.hp) * 0.15), Color.WHITE)
+		_float_text(m.pos + Vector2(0, -200),
+			"HP %d/%d" % [int(m.hp), int(m.kind.hp)],
+			Color(0.6, 1.0, 0.6), 22)
+		await get_tree().create_timer(0.75).timeout
+	m.pos = spot
+	m.node.position = spot
+	m.vel = Vector2.ZERO
+	_float_text(m.pos + Vector2(0, -200), "LAST HIT",
+		Color(1.0, 0.55, 0.45), 20)
+	await get_tree().create_timer(0.7).timeout
+	_damage_monster(m, int(m.hp) + 1, Color.WHITE)
+	await get_tree().create_timer(1.6).timeout
+	get_tree().quit()
+
+
+func _qa_battle_fx_video() -> void :
+	# Video tes efek battle Swordmaster: cast bar + balon skill,
+	# efek tiap skill, angka melengkung, kritikal bintang merah.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(2)
+	_apply_zone()
+	class_key = "hunter"
+	invuln_t = 999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var targets: Array = []
+	for cand in monsters:
+		if cand.alive and targets.size() < 3:
+			targets.append(cand)
+	for other in monsters:
+		if other not in targets:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	player_pos = Vector2(3550, 1500)  # area terbuka Wyvern Steppe
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	var spots: = [Vector2(180, -90), Vector2(260, 10), Vector2(180, 110)]
+	for i in range(targets.size()):
+		var m: Dictionary = targets[i]
+		m.kind = m.kind.duplicate()
+		m.kind.hp = 99999.0
+		m.hp = 99999.0
+		m.pos = player_pos + spots[i]
+		m.home = m.pos
+		m.node.position = m.pos
+		m.vel = Vector2.ZERO
+		m.face = Vector2.LEFT
+		m.atk_t = 999.0
+		m.speed_mult = 0.0
+	_snap_camera()
+	await get_tree().create_timer(0.8).timeout
+	_attack()
+	await get_tree().create_timer(1.0).timeout
+	mp = _mp_max_total()
+	_use_skill(0)
+	await get_tree().create_timer(1.8).timeout
+	mp = _mp_max_total()
+	_use_skill(1)
+	await get_tree().create_timer(1.6).timeout
+	mp = _mp_max_total()
+	skill_cds = [0.0, 0.0, 0.0]
+	_use_skill(2)
+	await get_tree().create_timer(1.8).timeout
+	if not targets.is_empty():
+		_damage_monster(targets[0], 777, Color(1, 0.6, 0.25), "skill", true)
+	await get_tree().create_timer(2.0).timeout
+	print("QA_BATTLE_FX_VIDEO done")
+	get_tree().quit()
+
+
+func _qa_archer_vfx() -> void :
+	# QA VFX Archer: Piercing Arrow berputar ke target
+	# (atas/bawah/kiri/kanan), lalu video 3 skill lawan
+	# 3 monster area terbuka Wyvern Steppe.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(2)
+	_apply_zone()
+	class_key = "huntress"
+	if adv_active.has("huntress"):
+		adv_active["huntress"] = false
+	invuln_t = 999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var targets: Array = []
+	for cand in monsters:
+		if cand.alive and targets.size() < 3:
+			targets.append(cand)
+	for other in monsters:
+		if other not in targets:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	player_pos = Vector2(3550, 1500)  # area terbuka Wyvern Steppe
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	var spots: = [Vector2(150, -80), Vector2(215, 10),
+		Vector2(150, 100)]
+	for i in range(targets.size()):
+		var m: Dictionary = targets[i]
+		m.kind = m.kind.duplicate()
+		m.kind.hp = 99999.0
+		m.hp = 99999.0
+		m.pos = player_pos + spots[i]
+		m.home = m.pos
+		m.node.position = m.pos
+		m.vel = Vector2.ZERO
+		m.face = Vector2.LEFT
+		m.atk_t = 999.0
+		m.speed_mult = 0.0
+	_snap_camera()
+	# Tes arah: target palsu 4 penjuru, cek rotasi sprite.
+	# Hanya dengan --qa-archer-dir agar video bersih.
+	var dir_ok: = true
+	var dir_names: = ["kanan", "bawah", "kiri", "atas"]
+	var dir_vecs: = [Vector2.RIGHT, Vector2.DOWN,
+		Vector2.LEFT, Vector2.UP]
+	var dir_n: = 4 if "--qa-archer-dir" \
+		in OS.get_cmdline_user_args() else 0
+	for di in range(dir_n):
+		var fake: = {"pos": player_pos + Vector2(0, -46)
+			+ dir_vecs[di] * 240.0 + Vector2(0, 44)}
+		var before: = get_child_count()
+		_bfx_archer_skill_fx(0, fake, Color(1, 0.88, 0.42))
+		var spr: AnimatedSprite2D = null
+		for ci in range(before, get_child_count()):
+			if get_child(ci) is AnimatedSprite2D:
+				spr = get_child(ci)
+		var want: float = dir_vecs[di].angle()
+		var got: float = spr.rotation if spr else 999.0
+		var ok_i: bool = spr != null \
+			and absf(angle_difference(got, want)) < 0.01
+		dir_ok = dir_ok and ok_i
+		print("QA_ARCHER_DIR ", dir_names[di], " want=",
+			snappedf(want, 0.001), " got=",
+			snappedf(got, 0.001), " ok=", ok_i)
+		if spr:
+			spr.queue_free()
+	print("QA_ARCHER_DIR_RESULT ", "PASS" if dir_ok else "FAIL")
+	await get_tree().create_timer(0.8).timeout
+	_attack()
+	await get_tree().create_timer(1.0).timeout
+	for idx in range(3):
+		mp = _mp_max_total()
+		skill_cds = [0.0, 0.0, 0.0]
+		cast_t = 0.0
+		_use_skill(idx)
+		await get_tree().create_timer(1.9).timeout
+	print("QA_ARCHER_VFX_VIDEO done")
 	get_tree().quit()
 
 
@@ -76841,7 +77455,7 @@ func _qa_woe21() -> void :
 
 	var exp0_21: = exp
 	var kills0_21: = kills
-	_damage_monster(monsters[4], 999999, Color.WHITE, "normal")
+	_damage_monster(monsters[4], int(monsters[4].hp) + 1, Color.WHITE, "normal")
 	ok = ok and not monsters[4].alive and woe_kills21 == 1\
 	and exp == exp0_21 and kills == kills0_21 and drops.is_empty()
 	monsters[4]["woe_respawn_t"] = 0.01
@@ -76855,12 +77469,12 @@ func _qa_woe21() -> void :
 	and woe_damage21 >= 5000
 
 	hp = 1.0;invuln_t = 0.0;dodge_t = 0.0
-	_hurt_player(999999.0)
+	_hurt_player(hp + 1.0)
 	ok = ok and woe_active21 and woe_deaths21 == 1\
 	and player_pos.distance_to(WOE_CENTER21 + Vector2(0, 360)) < 2.0\
 	and hp >= _hp_max_total() * 0.99
 
-	_damage_monster(monsters[41], 9999999, Color.WHITE, "skill")
+	_damage_monster(monsters[41], int(monsters[41].hp) + 1, Color.WHITE, "skill")
 	ok = ok and woe_done21 and woe_owner21 == "Guild Ember"\
 	and woe_wins21 == 1 and silver == 9000\
 	and guild_contrib21 == 25 and gold == 7
@@ -76871,7 +77485,7 @@ func _qa_woe21() -> void :
 	and woe_allies21.is_empty()
 
 	ok = ok and _enter_woe21()
-	_damage_monster(monsters[41], 9999999, Color.WHITE, "skill")
+	_damage_monster(monsters[41], int(monsters[41].hp) + 1, Color.WHITE, "skill")
 	ok = ok and silver == 9000 and guild_contrib21 == 30\
 	and woe_wins21 == 2
 	_woe_tick21(4.0)
@@ -76939,7 +77553,7 @@ func _shot_woe21() -> void :
 			get_viewport().get_texture().get_image().save_png(
 				ProjectSettings.globalize_path(
 					"res://shots_emberfall21/woe-arena-penjaga-1124-20x9.png"))
-	_damage_monster(monsters[41], 9999999, Color.WHITE, "skill")
+	_damage_monster(monsters[41], int(monsters[41].hp) + 1, Color.WHITE, "skill")
 	await get_tree().create_timer(0.7).timeout
 	frames21.append(get_viewport().get_texture().get_image())
 	get_viewport().get_texture().get_image().save_png(
