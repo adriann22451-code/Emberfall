@@ -4581,7 +4581,7 @@ const JOB_PASSIVES: = {
 		{"name": "Titan Blood", "name_id": "Darah Titan", "icon": "stat_hp", "color": Color(1, 0.5, 0.42), "fx": {"hp_flat": 30.0}, "desc": "+30 HP / Lv", "desc_id": "+30 HP / Lv"}, 
 		{"name": "Thick Skin", "name_id": "Kulit Tebal", "icon": "skill_vital2", "color": Color(0.95, 0.72, 0.5), "fx": {"def_flat": 2.0, "dmg_reduce_pct": 0.01}, "desc": "+2 DEF, -1% damage taken / Lv", "desc_id": "+2 DEF, -1% damage diterima / Lv"}, 
 		{"name": "Rage Heart", "name_id": "Jantung Amarah", "icon": "skill_power3", "color": Color(1, 0.42, 0.3), "fx": {"atk_pct": 0.02, "lifesteal_pct": 0.0015}, "desc": "+2% ATK, +0.15% lifesteal / Lv", "desc_id": "+2% ATK, +0,15% lifesteal / Lv"}, 
-		{"name": "Earthshaker", "name_id": "Pengguncang Bumi", "icon": "skill_ult", "color": Color(0.95, 0.62, 0.35), "fx": {"skill_pct": 0.025, "hp_regen": 0.4}, "desc": "+2.5% skill dmg, +0.4 HP/s / Lv", "desc_id": "+2,5% dmg skill, +0,4 HP/dtk / Lv"}], 
+		{"name": "Earthshaker", "name_id": "Pengguncang Bumi", "icon": "skill_ult", "color": Color(0.95, 0.62, 0.35), "fx": {"skill_pct": 0.025}, "desc": "+2.5% skill dmg / Lv", "desc_id": "+2,5% dmg skill / Lv"}], 
 	"mage": [
 		{"name": "Arcane Mind", "name_id": "Pikiran Arcana", "icon": "stat_sp", "color": Color(0.68, 0.55, 1), "fx": {"sp_flat": 12.0}, "desc": "+12 SP / Lv", "desc_id": "+12 SP / Lv"}, 
 		{"name": "Elemental Mastery", "name_id": "Penguasaan Elemen", "icon": "skill_skill2", "color": Color(0.55, 0.85, 1), "fx": {"skill_pct": 0.03}, "desc": "+3% skill damage / Lv", "desc_id": "+3% damage skill / Lv"}, 
@@ -4596,7 +4596,7 @@ const JOB_PASSIVES: = {
 		{"name": "Divine Grace", "name_id": "Anugerah Ilahi", "icon": "stat_hp", "color": Color(0.55, 1, 0.75), "fx": {"hp_flat": 20.0, "sp_flat": 8.0}, "desc": "+20 HP, +8 SP / Lv", "desc_id": "+20 HP, +8 SP / Lv"}, 
 		{"name": "Holy Ward", "name_id": "Pelindung Suci", "icon": "stat_def", "color": Color(1, 0.9, 0.5), "fx": {"def_flat": 1.0, "dmg_reduce_pct": 0.015}, "desc": "+1 DEF, -1.5% damage taken / Lv", "desc_id": "+1 DEF, -1,5% damage diterima / Lv"}, 
 		{"name": "Blessing", "name_id": "Berkat", "icon": "skill_skill1", "color": Color(0.45, 0.95, 0.85), "fx": {"heal_pct": 0.015, "skill_pct": 0.02}, "desc": "+1.5% heal, +2% skill dmg / Lv", "desc_id": "+1,5% heal, +2% dmg skill / Lv"}, 
-		{"name": "Sanctuary Aura", "name_id": "Aura Tempat Suci", "icon": "skill_vital1", "color": Color(0.75, 1, 0.85), "fx": {"hp_regen": 0.8, "sp_regen": 0.25}, "desc": "+0.8 HP/s, +0.25 SP/s / Lv", "desc_id": "+0,8 HP/dtk, +0,25 SP/dtk / Lv"}], 
+		{"name": "Sanctuary Aura", "name_id": "Aura Tempat Suci", "icon": "skill_vital1", "color": Color(0.75, 1, 0.85), "fx": {"hp_regen": 0.8, "sp_regen": 0.25}, "desc": "HP Regen +0.8 HP/s, +0.25 SP/s / Lv", "desc_id": "HP Regen +0,8 HP/dtk, +0,25 SP/dtk / Lv"}], 
 }
 
 const ADV_SKILLS: = {
@@ -4640,7 +4640,7 @@ const ADV_PASSIVES: = {
 		{"name": "Undying Rage", "name_id": "Amuk Abadi", "icon": "stat_hp", "color": Color(1, 0.45, 0.38), "fx": {"hp_flat": 36.0}, "desc": "+36 HP / Lv", "desc_id": "+36 HP / Lv"}, 
 		{"name": "Blood Drinker", "name_id": "Peminum Darah", "icon": "skill_power3", "color": Color(1, 0.38, 0.3), "fx": {"atk_pct": 0.02, "lifesteal_pct": 0.002}, "desc": "+2% ATK, +0.2% lifesteal / Lv", "desc_id": "+2% ATK, +0,2% lifesteal / Lv"}, 
 		{"name": "Bone Armor", "name_id": "Armor Tulang", "icon": "skill_vital2", "color": Color(0.95, 0.8, 0.65), "fx": {"def_flat": 2.0, "dmg_reduce_pct": 0.015}, "desc": "+2 DEF, -1.5% damage taken / Lv", "desc_id": "+2 DEF, -1,5% damage diterima / Lv"}, 
-		{"name": "Maelstrom Heart", "name_id": "Jantung Pusaran", "icon": "skill_ult", "color": Color(1, 0.55, 0.32), "fx": {"skill_pct": 0.03, "hp_regen": 0.5}, "desc": "+3% skill dmg, +0.5 HP/s / Lv", "desc_id": "+3% dmg skill, +0,5 HP/dtk / Lv"}], 
+		{"name": "Maelstrom Heart", "name_id": "Jantung Pusaran", "icon": "skill_ult", "color": Color(1, 0.55, 0.32), "fx": {"skill_pct": 0.03}, "desc": "+3% skill dmg / Lv", "desc_id": "+3% dmg skill / Lv"}], 
 	"necromancer": [
 		{"name": "Soul Vessel", "name_id": "Wadah Jiwa", "icon": "stat_sp", "color": Color(0.6, 1, 0.72), "fx": {"sp_flat": 14.0, "hp_flat": 8.0}, "desc": "+14 SP, +8 HP / Lv", "desc_id": "+14 SP, +8 HP / Lv"}, 
 		{"name": "Death Mastery", "name_id": "Penguasaan Maut", "icon": "skill_skill2", "color": Color(0.5, 0.95, 0.62), "fx": {"skill_pct": 0.035}, "desc": "+3.5% skill damage / Lv", "desc_id": "+3,5% damage skill / Lv"}, 
@@ -4655,7 +4655,7 @@ const ADV_PASSIVES: = {
 		{"name": "Sacred Oath", "name_id": "Sumpah Suci", "icon": "stat_hp", "color": Color(1, 0.92, 0.6), "fx": {"hp_flat": 24.0, "sp_flat": 8.0}, "desc": "+24 HP, +8 SP / Lv", "desc_id": "+24 HP, +8 SP / Lv"}, 
 		{"name": "Aegis of Dawn", "name_id": "Perisai Fajar", "icon": "stat_def", "color": Color(1, 0.9, 0.5), "fx": {"def_flat": 1.0, "dmg_reduce_pct": 0.02}, "desc": "+1 DEF, -2% damage taken / Lv", "desc_id": "+1 DEF, -2% damage diterima / Lv"}, 
 		{"name": "Holy Blade", "name_id": "Pedang Suci", "icon": "skill_skill1", "color": Color(1, 0.88, 0.48), "fx": {"heal_pct": 0.015, "skill_pct": 0.025}, "desc": "+1.5% heal, +2.5% skill dmg / Lv", "desc_id": "+1,5% heal, +2,5% dmg skill / Lv"}, 
-		{"name": "Sanctuary Aura", "name_id": "Aura Tempat Suci", "icon": "skill_vital1", "color": Color(0.85, 1, 0.88), "fx": {"hp_regen": 1.0, "sp_regen": 0.3}, "desc": "+1 HP/s, +0.3 SP/s / Lv", "desc_id": "+1 HP/dtk, +0,3 SP/dtk / Lv"}], 
+		{"name": "Sanctuary Aura", "name_id": "Aura Tempat Suci", "icon": "skill_vital1", "color": Color(0.85, 1, 0.88), "fx": {"hp_regen": 1.0, "sp_regen": 0.3}, "desc": "HP Regen +1 HP/s, +0.3 SP/s / Lv", "desc_id": "HP Regen +1 HP/dtk, +0,3 SP/dtk / Lv"}], 
 }
 
 
@@ -5002,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v3.1"
+const GAME_VERSION: = "v3.2"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -5944,7 +5944,8 @@ var pet_ui: Array = []
 var pet_list: Control
 var pet_info_label: Label
 var shot_pet_panel: = false
-var gold: = 80
+var gold: = 0 # premium saja; gold save lama direset sekali (keputusan Zico 28 Des)
+var gold_reset_done: = false
 var silver: = 150
 var dodge_cd: = 0.0
 var dodge_t: = 0.0
@@ -6462,7 +6463,7 @@ var item_popup_equip_btn: Button
 var item_popup_sell_btn: Button
 var item_popup_lock_btn: Button
 var item_popup_card_btn: Button
-var map_panel: PanelContainer
+var map_panel: Control
 var map_ui: Array = []
 var map_view: Control
 var map_tab: = -1
@@ -6616,6 +6617,7 @@ var bot_collect: = true
 var bot_skill: = true
 var bot_sell_junk171: = true
 var bot_auto_return171: = true
+var bot_attack_elite: = true
 
 var daily_day171: = ""
 var daily_streak171: = 0
@@ -12258,6 +12260,18 @@ func _ready() -> void :
 		if arg == "--qa-death":
 			qa_mode = true
 			call_deferred("_qa_death")
+		if arg == "--qa-gold-premium":
+			qa_mode = true
+			call_deferred("_qa_gold_premium")
+		if arg == "--qa-gold-reset":
+			qa_mode = true
+			call_deferred("_qa_gold_reset")
+		if arg == "--qa-hp-regen":
+			qa_mode = true
+			call_deferred("_qa_hp_regen")
+		if arg == "--qa-level-up":
+			qa_mode = true
+			call_deferred("_qa_level_up")
 		if arg == "--qa-monster-hit":
 			qa_mode = true
 			call_deferred("_qa_monster_hit")
@@ -12646,7 +12660,8 @@ func _ready() -> void :
 		and "--qa-hit-video" not in OS.get_cmdline_user_args() \
 		and "--qa-battle-fx-video" not in OS.get_cmdline_user_args() \
 		and "--qa-archer-vfx" not in OS.get_cmdline_user_args() \
-		and "--qa-death" not in OS.get_cmdline_user_args():
+		and "--qa-death" not in OS.get_cmdline_user_args() \
+		and "--qa-hp-regen" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
 	_chat("Sistem", "Silver buat transaksi harian beli item (dari jualan junk/material). Gold susah & spesial, simpan untuk unlock fitur spesial nanti", "System", "Silver is for daily item purchases (from selling junk/materials). Gold is hard & special - save it to unlock special features later")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
@@ -13173,6 +13188,15 @@ func _ready() -> void :
 	if "--qa-nav-ui" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_qa_nav_ui")
+	if "--qa-elite-nav-auto" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_elite_nav_auto")
+	if "--shot-elite-nav" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_shot_elite_nav")
+	if "--qa-auto-elite-video" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_auto_elite_video")
 	if "--shot-codex-boss-shop-ui" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_shot_codex_boss_shop_ui")
@@ -16499,8 +16523,8 @@ func _qa_auto85() -> void :
 		_apply_zone()
 		bot_map_mode = region85 + 1
 		cave_active = false
-		hp = 999999.0
-		mp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
+		mp = (pow(10.0, 6.0) - 1.0)
 		for d85 in drops:
 			d85.node.queue_free()
 		drops.clear()
@@ -16512,7 +16536,7 @@ func _qa_auto85() -> void :
 		mon85.pos = sc85[3]
 		mon85.home = sc85[3]
 		mon85.node.position = sc85[3]
-		mon85.hp = 9999999.0
+		mon85.hp = (pow(10.0, 7.0) - 1.0)
 		player_pos = sc85[2]
 		player_vel = Vector2.ZERO
 		auto_mode = true
@@ -16528,13 +16552,13 @@ func _qa_auto85() -> void :
 			frames85 = f85 + 1
 			_process(1.0 / 30.0)
 			hp = 120.0
-			mp = 999999.0
+			mp = (pow(10.0, 6.0) - 1.0)
 
 
 			mon85.alive = true
 			mon85.pos = sc85[3]
 			mon85.node.position = sc85[3]
-			mon85.hp = 9999999.0
+			mon85.hp = (pow(10.0, 7.0) - 1.0)
 			traveled85 += prev85.distance_to(player_pos)
 			prev85 = player_pos
 			hist85.append([player_pos, traveled85])
@@ -16567,8 +16591,8 @@ func _qa_auto85() -> void :
 		auto_mode = true
 		auto_to_map = false
 		cave_active = false
-		hp = 999999.0
-		mp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
+		mp = (pow(10.0, 6.0) - 1.0)
 		player_pos = Vector2(1540, 1070)
 		player_vel = Vector2.ZERO
 		_auto_reset_route()
@@ -16579,7 +16603,7 @@ func _qa_auto85() -> void :
 		for f_r85 in range(450):
 			_process(1.0 / 15.0)
 			hp = 120.0
-			mp = 999999.0
+			mp = (pow(10.0, 6.0) - 1.0)
 			if zone != "forest" or region_idx != ri85:
 				zone = "forest"
 				in_town = false
@@ -16977,8 +17001,8 @@ func _qa_mon80() -> void :
 	in_town = false
 	auto_mode = false
 	class_key = "hunter"
-	hp = 999999.0
-	mp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
+	mp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(0)
 	_apply_zone()
 
@@ -17021,8 +17045,8 @@ func _qa_mon80() -> void :
 		bot_map_mode = ri + 1
 		auto_mode = true
 		auto_to_map = false
-		hp = 999999.0
-		mp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
+		mp = (pow(10.0, 6.0) - 1.0)
 		player_pos = Vector2(1540, 1070)
 		player_vel = Vector2.ZERO
 		_auto_reset_route()
@@ -17034,7 +17058,7 @@ func _qa_mon80() -> void :
 		for frame in range(900):
 			_process(1.0 / 15.0)
 			hp = 120.0
-			mp = 999999.0
+			mp = (pow(10.0, 6.0) - 1.0)
 			if zone != "forest" or region_idx != ri:
 
 				zone = "forest"
@@ -18159,8 +18183,8 @@ func _qa_advfx114() -> void :
 			mm.alive = false
 		var m: Dictionary = monsters[0]
 		m.alive = true
-		m.hp = 9999999.0
-		m.kind.hp = 9999999.0
+		m.hp = (pow(10.0, 7.0) - 1.0)
+		m.kind.hp = (pow(10.0, 7.0) - 1.0)
 		player_pos = m.pos + Vector2(-120, 0)
 		mp = _mp_max_total()
 		hp = _hp_max_total() * 0.5
@@ -18199,8 +18223,8 @@ func _qa_advfx114() -> void :
 	for fi in range(4):
 		var fm: Dictionary = monsters[fi]
 		fm.alive = true
-		fm.hp = 9999999.0
-		fm.kind.hp = 9999999.0
+		fm.hp = (pow(10.0, 7.0) - 1.0)
+		fm.kind.hp = (pow(10.0, 7.0) - 1.0)
 		fm.pos = player_pos + Vector2(180.0 + fi * 55.0, fi * 34.0 - 50.0)
 		far114.append(fm)
 	skill_cds = [0.0, 0.0, 0.0]
@@ -18266,8 +18290,8 @@ func _qa_dark115() -> void :
 		mm.alive = false
 	var m: Dictionary = monsters[0]
 	m.alive = true
-	m.hp = 9999999.0
-	m.kind.hp = 9999999.0
+	m.hp = (pow(10.0, 7.0) - 1.0)
+	m.kind.hp = (pow(10.0, 7.0) - 1.0)
 	player_pos = m.pos + Vector2(-170, 0)
 	mp = _mp_max_total()
 	skill_cds = [0.0, 0.0, 0.0]
@@ -18342,8 +18366,8 @@ func _qa_summon116() -> void :
 		mm.alive = false
 	var m: Dictionary = monsters[0]
 	m.alive = true
-	m.hp = 9999999.0
-	m.kind.hp = 9999999.0
+	m.hp = (pow(10.0, 7.0) - 1.0)
+	m.kind.hp = (pow(10.0, 7.0) - 1.0)
 	m.pos = Vector2(2100, 760)
 	player_pos = m.pos + Vector2(-260, 0)
 	facing = Vector2.RIGHT
@@ -18423,8 +18447,8 @@ func _qa_summon116() -> void :
 	_apply_zone()
 	m = monsters[0]
 	m.alive = true
-	m.hp = 9999999.0
-	m.kind.hp = 9999999.0
+	m.hp = (pow(10.0, 7.0) - 1.0)
+	m.kind.hp = (pow(10.0, 7.0) - 1.0)
 	m.pos = Vector2(2100, 760)
 	player_pos = m.pos + Vector2(-170, 0)
 	cast_t = 0.0
@@ -20053,7 +20077,7 @@ func _shot148() -> void :
 	in_town = true
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	player_pos = Vector2(1450, 760)
 	player_vel = Vector2.ZERO
 	_snap_camera()
@@ -20264,7 +20288,7 @@ func _shot150() -> void :
 	in_town = true
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	var centers150: = [Vector2(62, -275), Vector2(1238, -275), 
 		Vector2(62, 475), Vector2(1238, 475), 
 		Vector2(62, 1225), Vector2(1238, 1225), 
@@ -20325,7 +20349,7 @@ func _qa_verdant151() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(0)
 	_apply_zone()
 	ok = ok and VerdantForestLayout.TILE == 56\
@@ -20627,7 +20651,7 @@ func _shot151() -> void :
 	_apply_region(0)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	var centers151: = [Vector2(2052, -275), Vector2(3228, -275), 
 		Vector2(2052, 475), Vector2(3228, 475), 
 		Vector2(2052, 1225), Vector2(3228, 1225), 
@@ -20689,7 +20713,7 @@ func _qa_ashdune152() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(1)
 	_apply_zone()
 	ok = ok and AshduneWastesLayout.TILE == 56\
@@ -21013,7 +21037,7 @@ func _shot152() -> void :
 	_apply_region(1)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	var centers152: = [Vector2(2052, -275), Vector2(3228, -275), 
 		Vector2(2052, 475), Vector2(3228, 475), 
 		Vector2(2052, 1225), Vector2(3228, 1225), 
@@ -21074,7 +21098,7 @@ func _qa_wyvern153() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(2)
 	_apply_zone()
 	ok = ok and WyvernSteppeLayout.TILE == 56\
@@ -21413,7 +21437,7 @@ func _shot153() -> void :
 	_apply_region(2)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	var centers153: = [Vector2(2052, -275), Vector2(3228, -275), 
 		Vector2(2052, 475), Vector2(3228, 475), 
 		Vector2(2052, 1225), Vector2(3228, 1225), 
@@ -21506,7 +21530,7 @@ func _qa_moors154() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(3)
 	_apply_zone()
 	ok = ok and CursedMoorsLayout.TILE == 56\
@@ -21874,7 +21898,7 @@ func _shot154() -> void :
 	_apply_region(3)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m154 in monsters:
 		m154.aggro = 0.0
 	var centers154: = [Vector2(2052, -275), Vector2(3228, -275), 
@@ -21939,7 +21963,7 @@ func _qa_frost155() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(4)
 	_apply_zone()
 	ok = ok and FrostpeakMountainsLayout.TILE == 56\
@@ -22315,7 +22339,7 @@ func _qa_aether159() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(8)
 	_apply_zone()
 	var items159: = _aetherion_decor159()
@@ -22648,7 +22672,7 @@ func _shot159() -> void :
 	_apply_region(8)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m159 in monsters:
 		m159.aggro = 0.0
 	var exp159: = _aetherion_export159(
@@ -22717,7 +22741,7 @@ func _qa_drake160() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(9)
 	_apply_zone()
 	var items160: = _drakemourn_decor160()
@@ -23020,7 +23044,7 @@ func _shot160() -> void :
 	_apply_region(9)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m160 in monsters:
 		m160.aggro = 0.0
 	var exp160: = _drakemourn_export160(
@@ -23089,8 +23113,8 @@ func _qa_skill163() -> void :
 	auto_mode = false
 	_apply_region(0)
 	_apply_zone()
-	hp = 999999.0
-	mp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
+	mp = (pow(10.0, 6.0) - 1.0)
 
 
 	var normal_h163: = 128.0 * 0.58
@@ -23126,12 +23150,12 @@ func _qa_skill163() -> void :
 			skill_anim162_t = 0.0
 			skill_clean163_t = 0.0
 			buff_t = 0.0
-			mp = 999999.0
+			mp = (pow(10.0, 6.0) - 1.0)
 			hp = 120.0
 			var m163: = _nearest_monster(99999.0)
 			if not m163.is_empty():
 				m163.pos = player_pos + Vector2(150, 0)
-				m163.hp = 999999.0
+				m163.hp = (pow(10.0, 6.0) - 1.0)
 				m163.alive = true
 				m163.vel = Vector2.ZERO
 			_use_skill(idx163)
@@ -23199,7 +23223,7 @@ func _qa_skill163() -> void :
 
 	var mr163: = _nearest_monster(99999.0)
 	mr163.pos = player_pos + Vector2(150, 0)
-	mr163.hp = 999999.0
+	mr163.hp = (pow(10.0, 6.0) - 1.0)
 	mr163.alive = true
 	mr163.vel = Vector2.ZERO
 	mr163.flash = 0.0
@@ -23227,10 +23251,10 @@ func _qa_skill163() -> void :
 	skill_cds = [0.0, 0.0, 0.0]
 	cast_t = 0.0
 	skill_clean163_t = 0.0
-	mp = 999999.0
+	mp = (pow(10.0, 6.0) - 1.0)
 	var ml163: = _nearest_monster(99999.0)
 	ml163.pos = player_pos + Vector2(-160, 0)
-	ml163.hp = 999999.0
+	ml163.hp = (pow(10.0, 6.0) - 1.0)
 	ml163.alive = true
 	_use_skill(0)
 	await get_tree().create_timer(0.2).timeout
@@ -23280,11 +23304,11 @@ func _shot163() -> void :
 		skill_clean163_t = 0.0
 		buff_t = 0.0
 		hp = _hp_max_total() * 0.55
-		mp = 999999.0
+		mp = (pow(10.0, 6.0) - 1.0)
 		var m163: = _nearest_monster(99999.0)
 		if not m163.is_empty():
 			m163.pos = player_pos + Vector2(sc163[4])
-			m163.hp = 999999.0
+			m163.hp = (pow(10.0, 6.0) - 1.0)
 			m163.alive = true
 			m163.vel = Vector2.ZERO
 		_snap_camera()
@@ -23320,8 +23344,8 @@ func _qa_skill162() -> void :
 	auto_mode = false
 	_apply_region(0)
 	_apply_zone()
-	hp = 999999.0
-	mp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
+	mp = (pow(10.0, 6.0) - 1.0)
 	var jobs162: = ["hunter", "huntress", "barbarian", "mage", 
 		"assassin", "healer", "dragoon", "ranger", "berserker", 
 		"necromancer", "shadowblade", "paladin"]
@@ -23358,12 +23382,12 @@ func _qa_skill162() -> void :
 			skill_cds = [0.0, 0.0, 0.0]
 			cast_t = 0.0
 			skill_anim162_t = 0.0
-			mp = 999999.0
+			mp = (pow(10.0, 6.0) - 1.0)
 			hp = 120.0
 			var m162: = _nearest_monster(99999.0)
 			if not m162.is_empty():
 				m162.pos = player_pos + Vector2(150, 0)
-				m162.hp = 999999.0
+				m162.hp = (pow(10.0, 6.0) - 1.0)
 				m162.alive = true
 			_use_skill(idx162)
 			if skill_anim162_job == job162\
@@ -23380,10 +23404,10 @@ func _qa_skill162() -> void :
 	facing = Vector2.RIGHT
 	skill_cds = [0.0, 0.0, 0.0]
 	cast_t = 0.0
-	mp = 999999.0
+	mp = (pow(10.0, 6.0) - 1.0)
 	var ml162: = _nearest_monster(99999.0)
 	ml162.pos = player_pos + Vector2(-160, 0)
-	ml162.hp = 999999.0
+	ml162.hp = (pow(10.0, 6.0) - 1.0)
 	ml162.alive = true
 	_use_skill(0)
 	await get_tree().create_timer(0.2).timeout
@@ -23426,11 +23450,11 @@ func _shot162() -> void :
 		cast_t = 0.0
 		skill_anim162_t = 0.0
 		hp = _hp_max_total() * 0.55
-		mp = 999999.0
+		mp = (pow(10.0, 6.0) - 1.0)
 		var m162: = _nearest_monster(99999.0)
 		if not m162.is_empty():
 			m162.pos = player_pos + Vector2(sc162[4])
-			m162.hp = 999999.0
+			m162.hp = (pow(10.0, 6.0) - 1.0)
 			m162.alive = true
 		_snap_camera()
 		await get_tree().create_timer(0.25).timeout
@@ -23455,7 +23479,7 @@ func _qa_thorn161() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(10)
 	_apply_zone()
 	var items161: = _thornspire_decor161()
@@ -23761,7 +23785,7 @@ func _shot161() -> void :
 	_apply_region(10)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m161 in monsters:
 		m161.aggro = 0.0
 	var exp161: = _thornspire_export161(
@@ -23830,7 +23854,7 @@ func _qa_cath164() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(11)
 	_apply_zone()
 	var items164: = _vhaldorn_decor164()
@@ -24136,7 +24160,7 @@ func _shot164() -> void :
 	_apply_region(11)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m164 in monsters:
 		m164.aggro = 0.0
 	var exp164: = _vhaldorn_export164(
@@ -24205,7 +24229,7 @@ func _qa_bast165() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(12)
 	_apply_zone()
 	var items165: = _ashkar_decor165()
@@ -24512,7 +24536,7 @@ func _shot165() -> void :
 	_apply_region(12)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m165 in monsters:
 		m165.aggro = 0.0
 	var exp165: = _ashkar_export165(
@@ -24579,7 +24603,7 @@ func _qa_thal175() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(16)
 	_apply_zone()
 	var items175: = _thal_decor175()
@@ -24832,7 +24856,7 @@ func _qa_vael176() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(17)
 	_apply_zone()
 	var items176: = _vael_decor176()
@@ -25086,7 +25110,7 @@ func _qa_xal177() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(18)
 	_apply_zone()
 	var items177: = _xal_decor177()
@@ -25340,7 +25364,7 @@ func _shot175() -> void :
 	_apply_region(16)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m175 in monsters:
 		m175.aggro = 0.0
 	var exp175: = _thal_export175("res://map_export.json")
@@ -25396,7 +25420,7 @@ func _shot176() -> void :
 	_apply_region(17)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m176 in monsters:
 		m176.aggro = 0.0
 	var exp176: = _vael_export176("res://map_export.json")
@@ -25452,7 +25476,7 @@ func _shot177() -> void :
 	_apply_region(18)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m177 in monsters:
 		m177.aggro = 0.0
 	if not cur177:
@@ -25499,7 +25523,7 @@ func _qa_ery178() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(19)
 	_apply_zone()
 	var items178: = _ery_decor178()
@@ -25755,7 +25779,7 @@ func _shot178() -> void :
 	_apply_region(19)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m178 in monsters:
 		m178.aggro = 0.0
 	if not cur178:
@@ -25802,7 +25826,7 @@ func _qa_sable168() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(15)
 	_apply_zone()
 	var items168: = _sable_decor168()
@@ -26067,7 +26091,7 @@ func _shot168() -> void :
 	_apply_region(15)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m168 in monsters:
 		m168.aggro = 0.0
 	var exp168: = _sable_export168("res://map_export.json")
@@ -26124,7 +26148,7 @@ func _qa_morg167() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(14)
 	_apply_zone()
 	var items167: = _morg_decor167()
@@ -26385,7 +26409,7 @@ func _shot167() -> void :
 	_apply_region(14)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m167 in monsters:
 		m167.aggro = 0.0
 	var exp167: = _morg_export167("res://map_export.json")
@@ -26441,7 +26465,7 @@ func _qa_noct166() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(13)
 	_apply_zone()
 	var items166: = _noct_decor166()
@@ -26711,7 +26735,7 @@ func _shot166() -> void :
 	_apply_region(13)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m166 in monsters:
 		m166.aggro = 0.0
 	var exp166: = _noct_export166("res://map_export.json")
@@ -26771,7 +26795,7 @@ func _qa_witch158() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(7)
 	_apply_zone()
 	ok = ok and WitchwoodHollowLayout.TILE == 56\
@@ -27162,7 +27186,7 @@ func _shot158() -> void :
 	_apply_region(7)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m158 in monsters:
 		m158.aggro = 0.0
 	var centers158: = [Vector2(2052, -275), Vector2(3228, -275), 
@@ -27228,7 +27252,7 @@ func _qa_ember157() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(6)
 	_apply_zone()
 	ok = ok and EmberCalderaLayout.TILE == 56\
@@ -27641,7 +27665,7 @@ func _shot157() -> void :
 	_apply_region(6)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m157 in monsters:
 		m157.aggro = 0.0
 	var centers157: = [Vector2(2052, -275), Vector2(3228, -275), 
@@ -27706,7 +27730,7 @@ func _qa_gloom156() -> void :
 	zone = "forest"
 	in_town = false
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	_apply_region(5)
 	_apply_zone()
 	ok = ok and GloomfenHauntedLakeLayout.TILE == 56\
@@ -28097,7 +28121,7 @@ func _shot156() -> void :
 	_apply_region(5)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m156 in monsters:
 		m156.aggro = 0.0
 	var centers156: = [Vector2(2052, -275), Vector2(3228, -275), 
@@ -28160,7 +28184,7 @@ func _shot155() -> void :
 	_apply_region(4)
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	for m155 in monsters:
 		m155.aggro = 0.0
 	var centers155: = [Vector2(2052, -275), Vector2(3228, -275), 
@@ -28264,7 +28288,7 @@ func _shot147() -> void :
 	in_town = true
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	var spots147: = [Vector2(1450, 760), Vector2(1680, 760), Vector2(650, 760)]
 	for si147 in range(spots147.size()):
 		player_pos = spots147[si147]
@@ -28316,7 +28340,7 @@ func _qa_facing146() -> void :
 		var center146: = Vector2(1540, 1070)
 		player_pos = center146 + Vector2(720, 0)
 		player_vel = Vector2.ZERO
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		var m146: Dictionary = {}
 		for mm146 in monsters:
 			mm146.alive = false
@@ -28333,7 +28357,7 @@ func _qa_facing146() -> void :
 		m146["flip146"] = d146.x > 0.0
 		m146["move_dir146"] = - d146
 		m146["dir_name"] = "down"
-		m146.hp = 9999999.0
+		m146.hp = (pow(10.0, 7.0) - 1.0)
 		m146.atk_anim = 0.0
 		m146.t = 99.0
 		for f146 in range(24):
@@ -28362,7 +28386,7 @@ func _qa_facing146() -> void :
 	_apply_zone()
 	var c146: = Vector2(1540, 1070)
 	player_pos = c146 + Vector2(-720, 0)
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	var mr146: Dictionary = {}
 	for mm146 in monsters:
 		mm146.alive = false
@@ -28379,11 +28403,11 @@ func _qa_facing146() -> void :
 	mr146["flip146"] = false
 	mr146["move_dir146"] = Vector2.RIGHT
 	mr146["dir_name"] = "side"
-	mr146.hp = 9999999.0
+	mr146.hp = (pow(10.0, 7.0) - 1.0)
 	mr146.t = 99.0
 	for f146 in range(15):
 		_process(1.0 / 30.0)
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		player_pos = c146 + Vector2(-720, 0)
 		player_vel = Vector2.ZERO
 		mr146.t = 99.0
@@ -28393,7 +28417,7 @@ func _qa_facing146() -> void :
 	var prev_pos146: Vector2 = mr146.pos
 	for f146 in range(60):
 		_process(1.0 / 30.0)
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		player_pos = c146 + Vector2(-720, 0)
 		player_vel = Vector2.ZERO
 		mr146.target = c146 + Vector2(-520, 0)
@@ -28423,7 +28447,7 @@ func _shot146() -> void :
 	_apply_zone()
 	player_pos = Vector2(1540, 1070)
 	facing = Vector2.RIGHT
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	auto_mode = false
 	_snap_camera()
 	var n146: = 0
@@ -28440,11 +28464,11 @@ func _shot146() -> void :
 		m146.node.position = m146.pos
 		m146.vel = Vector2.ZERO
 		m146.face = (player_pos - m146.pos).normalized()
-		m146.hp = 9999999.0
+		m146.hp = (pow(10.0, 7.0) - 1.0)
 		n146 += 1
 	for step146 in range(3):
 		await get_tree().create_timer(1.1).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		get_viewport().get_texture().get_image().save_png(
 			ProjectSettings.globalize_path(
 				"res://shots_lumi146/facing_%d.png" % step146))
@@ -28467,7 +28491,7 @@ func _qa_chase145() -> void :
 		_apply_zone()
 		player_pos = Vector2(1540, 1070)
 		player_vel = Vector2.ZERO
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		var tracked145: Array = []
 		var n145: = 0
 		for m145 in monsters:
@@ -28484,7 +28508,7 @@ func _qa_chase145() -> void :
 			m145.node.position = m145.pos
 			m145.vel = Vector2.ZERO
 			m145.face = (player_pos - m145.pos).normalized()
-			m145.hp = 9999999.0
+			m145.hp = (pow(10.0, 7.0) - 1.0)
 			m145.atk_t = 0.0
 			m145.atk_anim = 0.0
 			tracked145.append({"m": m145, "face_ang": m145.face.angle(), 
@@ -28565,7 +28589,7 @@ func _shot145() -> void :
 	_apply_zone()
 	player_pos = Vector2(1540, 1070)
 	facing = Vector2.RIGHT
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	auto_mode = false
 	_snap_camera()
 	var n145: = 0
@@ -28581,11 +28605,11 @@ func _shot145() -> void :
 		m145.node.position = m145.pos
 		m145.vel = Vector2.ZERO
 		m145.face = (player_pos - m145.pos).normalized()
-		m145.hp = 9999999.0
+		m145.hp = (pow(10.0, 7.0) - 1.0)
 		n145 += 1
 	for step145 in range(3):
 		await get_tree().create_timer(1.6).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		get_viewport().get_texture().get_image().save_png(
 			ProjectSettings.globalize_path(
 				"res://shots_lumi145/chase_%d.png" % step145))
@@ -28917,6 +28941,130 @@ func _qa_auto171() -> void :
 	print("AUTO171_QA ", "PASS" if ok else "FAIL", " | ", " | ".join(log))
 	get_tree().quit(0 if ok else 1)
 
+
+func _qa_gold_premium() -> void :
+	var ok: = true
+	gold = 0;silver = 1000;kills = 5000;lv = 12
+	daily_day171 = "";daily_streak171 = 0
+	achieve_claimed171 = {};mail171 = [];mail_seq171 = 0;mail_welcome171 = false
+	event_claimed171 = {};event_prog171 = {"kills": 9999, "elite": 9999, "silver": 999999}
+	item_stacks = {"potion_hp": 1}
+	for i in range(50):
+		_spawn_coin_drop(true, 10, player_pos)
+		var d: Dictionary = drops[drops.size() - 1]
+		ok = ok and str(d.kind) == "silver" and int(d.gold) == 0
+		_collect_drop(d)
+		drops.remove_at(drops.size() - 1)
+	ok = ok and gold == 0 and silver == 1500
+	_ensure_welcome_mail171()
+	_claim_daily171()
+	_claim_achieve171("hunt100")
+	for t in range(3):
+		_claim_event171(t)
+	while not mail171.is_empty():
+		if not _claim_mail171(str(mail171[0].id)):
+			break
+	ok = ok and gold == 0 and silver > 1500 and mail171.is_empty()
+	var sil_before: = silver
+	inventory = [_roll_item("dagger_ember")]
+	var sold_v: = _sell_gear_at(0)
+	print("QA_GOLD_PREMIUM gold=", gold, " silver=", silver, " sold_silver=", sold_v)
+	ok = ok and gold == 0 and sold_v > 0 and silver == sil_before + sold_v
+	print("QA_GOLD_PREMIUM_RESULT ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+
+func _qa_gold_reset() -> void :
+	# Save lama gold>0 tanpa flag: load -> gold 0, silver/item/lv utuh.
+	# Save ulang menulis flag; load kedua tidak merusak apa pun, dan
+	# gold premium yang datang SESUDAH flag tidak ikut terhapus.
+	active_save_path = "user://qa_save_v20.cfg"
+	_load_game()
+	var ok: = gold == 0 and gold_reset_done and silver == 123456 \
+		and lv == 42 and _stack_count("arrow") == 321 \
+		and inventory.size() == 2
+	active_save_path = "user://qa_gold_reset.cfg"
+	qa_mode = false
+	_save_game()
+	qa_mode = true
+	var cfg: = ConfigFile.new()
+	ok = ok and cfg.load(active_save_path) == OK \
+		and int(cfg.get_value("player", "gold", -1)) == 0 \
+		and bool(cfg.get_value("player", "gold_reset_done", false))
+	_load_game()
+	ok = ok and gold == 0 and silver == 123456 and lv == 42 \
+		and _stack_count("arrow") == 321 and inventory.size() == 2
+	cfg.set_value("player", "gold", 55)
+	cfg.save(active_save_path)
+	_load_game()
+	ok = ok and gold == 55 and silver == 123456 and lv == 42
+	print("QA_GOLD_RESET gold=", gold, " silver=", silver, " lv=", lv,
+		" flag=", gold_reset_done)
+	print("QA_GOLD_RESET_RESULT ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func _qa_hp_regen() -> void :
+	# Diam 60 detik di kota, tanpa efek HP Regen: HP tidak berubah,
+	# SP tetap regen. Pasif Barbarian/Berserker tidak lagi hp_regen;
+	# aura Saint tetap (skill heal Saint), kartu berlabel HP Regen.
+	auto_mode = false
+	zone = "town"
+	in_town = true
+	party171 = []
+	class_key = "hunter"
+	equipped = {"weapon": {}, "armor": {}, "accessory": {}, "shoes": {}, "hat": {}}
+	hp = _hp_max_total() * 0.5
+	mp = _mp_max_total() * 0.5
+	var hp0: = hp
+	var mp0: = mp
+	await get_tree().create_timer(60.0).timeout
+	var ok: = hp == hp0 and mp > mp0
+	var barb_regen: = 0.0
+	for def in JOB_PASSIVES["barbarian"]:
+		barb_regen += float(def.fx.get("hp_regen", 0.0))
+	for def in ADV_PASSIVES["berserker"]:
+		barb_regen += float(def.fx.get("hp_regen", 0.0))
+	var saint_regen: = 0.0
+	for def in JOB_PASSIVES["healer"]:
+		saint_regen += float(def.fx.get("hp_regen", 0.0))
+	var card_text: = _card_fx_text({"fx": "regen", "fx_value": 1.1})
+	ok = ok and barb_regen == 0.0 and saint_regen > 0.0 \
+	and card_text.contains("HP Regen")
+	print("QA_HP_REGEN idle60 hp ", hp0, "->", hp, " sp ", mp0, "->", mp,
+		" barb_regen=", barb_regen, " saint_regen=", saint_regen,
+		" card=\"", card_text, "\"")
+	print("QA_HP_REGEN_RESULT ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func _qa_level_up() -> void :
+	# Keputusan Zico 28 Des 2026: level up HP/SP tidak penuh,
+	# hanya maks naik; HP/SP sekarang tetap angka yang sama.
+	# Pet bonus HP dan set maks HP/lifesteal tidak diubah.
+	auto_mode = false
+	lv = 10
+	exp_next = _base_exp_next_for(lv)
+	exp = exp_next - 1
+	hp = 37.0
+	mp = 11.0
+	var hp_max0: = hp_max
+	var mp_max0: = mp_max
+	var pet_hp_pct0: = 0.0
+	for pet in PET_DEFS:
+		pet_hp_pct0 += float(pet.get("hp_pct", 0.0))
+	_gain_exp(10)
+	var pet_hp_pct1: = 0.0
+	for pet in PET_DEFS:
+		pet_hp_pct1 += float(pet.get("hp_pct", 0.0))
+	var ok: = lv == 11 and hp == 37.0 and mp == 11.0 \
+	and hp_max == hp_max0 + 22 and mp_max == mp_max0 + 8 \
+	and hp < _hp_max_total() and mp < _mp_max_total() \
+	and pet_hp_pct0 == pet_hp_pct1 and pet_hp_pct0 > 0.0
+	print("QA_LEVEL_UP lv=", lv, " hp=", hp, "/", _hp_max_total(),
+		" sp=", mp, "/", _mp_max_total(),
+		" hp_max ", hp_max0, "->", hp_max,
+		" mp_max ", mp_max0, "->", mp_max)
+	print("QA_LEVEL_UP_RESULT ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
 
 func _qa_reward171() -> void :
 
@@ -30247,7 +30395,7 @@ func _shot_ery8() -> void :
 			mm8.gait = 1.0
 			mm8.atk_anim = 0.42 - float(i8 - 26) * 0.045\
 			if i8 >= 26 else 0.0
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		frames8.append(get_viewport().get_texture().get_image())
@@ -30363,7 +30511,7 @@ func _shot_xal8() -> void :
 			mm8.gait = 1.0
 			mm8.atk_anim = 0.42 - float(i8 - 26) * 0.045\
 			if i8 >= 26 else 0.0
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		frames8.append(get_viewport().get_texture().get_image())
@@ -30773,7 +30921,7 @@ func _shot_forge_ui() -> void :
 	var hood_sell: = _item_sell_silver(hood)
 	var hood_ref: = _market_ref_price21({"kind": "gear",
 		"item": hood, "price": 1})
-	var hood_min: = 999999
+	var hood_min: = 1000000 - 1
 	for i in range(100):
 		_roll_market_listings()
 		for li in market_listings:
@@ -31106,7 +31254,7 @@ func _qa_save_compat() -> void :
 		" bot_collect=", bot_collect, " bot_skill=", bot_skill,
 		" sell_junk=", bot_sell_junk171, " map_mode=", bot_map_mode,
 		" auto_potion=", auto_potion_on, " auto_sp=", auto_sp_on)
-	var ok: = silver == 123456 and gold == 789 and lv == 42 \
+	var ok: = silver == 123456 and gold == 0 and gold_reset_done and lv == 42 \
 		and kills == 7777 and class_key == "hunter" \
 		and region_idx == 2 and forge_lv == 3 \
 		and _stack_count("potion_hp") == 7 \
@@ -31257,6 +31405,304 @@ func _nav_reset_ui() -> void :
 		story_cinema_layer2.visible = false
 	nav_guard = false
 	_nav_clear()
+
+
+func _qa_elite_nav_auto() -> void :
+	await get_tree().create_timer(1.2).timeout
+	auto_mode = false
+	zone = "town";in_town = true
+	_apply_zone();_snap_camera();_layout_hud24()
+	var ok: = true
+	# BUG back: buka Map dulu, lalu tiap menu, "<" tidak boleh
+	# membuka World Map lagi.
+	var menus: Array = [
+		["more", func() -> void : _toggle_more_panel(true)],
+		["bag", func() -> void : _toggle_bag(true)],
+		["equip", func() -> void : _toggle_equip_panel(true)],
+		["class", func() -> void : _toggle_class_panel(true)],
+		["skill", func() -> void : _toggle_skill_panel(true)],
+		["codex", func() -> void : _toggle_codex_panel(true)],
+		["bot", func() -> void : _toggle_bot_panel(true)]]
+	for mn in menus:
+		_nav_reset_ui()
+		_toggle_map_panel(true)
+		await get_tree().create_timer(0.35).timeout
+		var map_ok: bool = map_panel.visible and nav_current == "map"
+		_nav_back()
+		await get_tree().create_timer(0.35).timeout
+		map_ok = map_ok and not map_panel.visible and nav_current == ""
+		(mn[1] as Callable).call()
+		await get_tree().create_timer(0.45).timeout
+		var stack_has_map: = false
+		for e in nav_stack:
+			if str(e.id) == "map":
+				stack_has_map = true
+		var cur_ok: bool = nav_current == str(mn[0]) and not stack_has_map
+		_nav_back()
+		await get_tree().create_timer(0.45).timeout
+		var back_ok: bool = not map_panel.visible and nav_current == ""
+		print("ELITE_NAV_AUTO menu=", mn[0], " map=", map_ok,
+			" cur=", cur_ok, " back=", back_ok)
+		ok = ok and map_ok and cur_ok and back_ok
+	# Kasus persis bug: Map masih terbuka lalu More dibuka.
+	_nav_reset_ui()
+	_toggle_map_panel(true)
+	await get_tree().create_timer(0.35).timeout
+	_toggle_more_panel(true)
+	await get_tree().create_timer(0.4).timeout
+	var switch_ok: bool = more_panel.visible and not map_panel.visible
+	for e in nav_stack:
+		switch_ok = switch_ok and str(e.id) != "map"
+	_nav_back()
+	await get_tree().create_timer(0.45).timeout
+	switch_ok = switch_ok and not map_panel.visible \
+		and not more_panel.visible and nav_current == ""
+	print("ELITE_NAV_AUTO map_to_more_switch=", switch_ok)
+	ok = ok and switch_ok
+	# Asal More tetap bekerja: More > Daily > back = More.
+	_nav_reset_ui()
+	more_cat = "Rewards"
+	_toggle_more_panel(true)
+	await get_tree().create_timer(0.4).timeout
+	_more_action("daily")
+	await get_tree().create_timer(0.55).timeout
+	var origin_ok: bool = reward_screen.visible and nav_current == "daily"
+	_nav_back()
+	await get_tree().create_timer(0.45).timeout
+	origin_ok = origin_ok and more_panel.visible \
+		and more_cat == "Rewards" and not map_panel.visible
+	print("ELITE_NAV_AUTO more_origin=", origin_ok)
+	ok = ok and origin_ok
+	_nav_reset_ui()
+	# Auto elite + panel kecil.
+	_apply_region(2)
+	zone = "forest";in_town = false;_apply_zone()
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 60
+	player_pos = Vector2(3250, 760)
+	player_vel = Vector2.ZERO
+	elite_state = "warning"
+	elite_pos = player_pos + Vector2(500, 0)
+	elite_timer = 0.01
+	_elite_tick(0.02)
+	var em: Dictionary = monsters[41]
+	em.pos = player_pos + Vector2(500, 0)
+	em.home = em.pos
+	em.node.position = em.pos
+	em.hp = float(em.kind.hp)
+	var normal: Dictionary = monsters[0]
+	normal.alive = true
+	normal.hp = float(normal.kind.hp)
+	normal.pos = player_pos + Vector2(200, 0)
+	normal.home = normal.pos
+	normal.node.position = normal.pos
+	auto_target = normal
+	bot_attack_elite = true
+	var pick_on: Dictionary = _auto_target_pick()
+	var auto_on_ok: bool = pick_on == em
+	bot_attack_elite = false
+	auto_target = {}
+	var pick_off: Dictionary = _auto_target_pick()
+	var auto_off_ok: bool = pick_off != em
+	bot_attack_elite = true
+	auto_target = normal
+	var auto_on2_ok: bool = _auto_target_pick() == em
+	_elite_banner11("ELITE %s Lv%d" % [str(REGIONS[region_idx].boss_name), int(em.lvl)])
+	var panel_ok: bool = elite_hud_panel11.size == Vector2(360, 48) \
+		and elite_banner_t11 == 2.0
+	_elite_hud_update11()
+	panel_ok = panel_ok and elite_hud_panel11.visible \
+		and not elite_hud_sub11.visible \
+		and elite_hud_fill11.size.x <= 316.0
+	# 28 Des 19.40: label elite seukuran monster (13), World Map
+	# full screen MenuScreen tanpa Close, kartu tanpa bingkai emas.
+	var label_ok: bool = em.label.get_theme_font_size("font_size") == 13
+	_toggle_map_panel(true)
+	await get_tree().create_timer(0.4).timeout
+	var tab_sb: = map_view.tab_btns[3].get_theme_stylebox("normal") as StyleBoxFlat
+	var map_full_ok: bool = map_view.screen.visible \
+		and map_view.screen.size.x > 844.0 \
+		and map_view.travel_btn.size.x == 184.0 \
+		and tab_sb != null and tab_sb.border_color != Color(1.0, 0.84, 0.38)
+	_nav_back()
+	await get_tree().create_timer(0.4).timeout
+	map_full_ok = map_full_ok and not map_panel.visible
+	print("ELITE_NAV_AUTO label13=", label_ok, " map_full=", map_full_ok,
+		" screen_size=", map_view.screen.size)
+	print("ELITE_NAV_AUTO auto_on=", auto_on_ok, " auto_off=",
+		auto_off_ok, " auto_on2=", auto_on2_ok, " panel=", panel_ok,
+		" panel_size=", elite_hud_panel11.size)
+	# 28 Des 20.05: balon skill geser ke bawah panel elite
+	# bila bertabrakan; Detail World Map bisa digeser sampai
+	# Portals, Exploration tetap di bawah panel.
+	_elite_banner11("ELITE %s Lv%d" % [str(REGIONS[region_idx].boss_name), int(em.lvl)])
+	_elite_hud_update11()
+	_snap_camera()
+	await get_tree().create_timer(0.1).timeout
+	var balloon: Node2D = _bfx_cast_balloon("Earthshatter Slam",
+		Color(1, 0.45, 0.25), 0.55)
+	var bzoom: = camera.zoom.x
+	var bsp: = (balloon.position - camera.position) * bzoom \
+		+ get_viewport_rect().size * 0.5
+	var btop: = bsp.y - 21.0 * bzoom
+	var prect: = elite_hud_panel11.get_global_rect()
+	var balloon_ok: bool = elite_hud_panel11.visible \
+		and btop >= prect.end.y
+	print("ELITE_NAV_AUTO balloon_below_panel=", balloon_ok,
+		" balloon_top=", btop, " panel_bottom=", prect.end.y)
+	_toggle_map_panel(true)
+	await get_tree().create_timer(0.4).timeout
+	map_view.set_tab(2)
+	await get_tree().create_timer(0.3).timeout
+	var dscroll: ScrollContainer = map_view.detail_scroll
+	var dbar: VScrollBar = dscroll.get_v_scroll_bar()
+	dscroll.scroll_vertical = int(dbar.max_value)
+	await get_tree().create_timer(0.2).timeout
+	var label_bottom: float = map_view.info_label.position.y \
+		+ map_view.info_label.size.y - float(dscroll.scroll_vertical)
+	var detail_ok: bool = "Portals" in map_view.info_label.text \
+		and label_bottom <= dscroll.size.y + 2.0 \
+		and map_view.prog_label.position.y \
+			>= dscroll.position.y + dscroll.size.y
+	print("ELITE_NAV_AUTO detail_scroll=", detail_ok,
+		" label_h=", map_view.info_label.size.y,
+		" scroll_max=", dbar.max_value,
+		" label_bottom=", label_bottom,
+		" prog_y=", map_view.prog_label.position.y)
+	_nav_back()
+	await get_tree().create_timer(0.3).timeout
+	ok = ok and auto_on_ok and auto_off_ok and auto_on2_ok and panel_ok \
+		and label_ok and map_full_ok and balloon_ok and detail_ok
+	print("ELITE_NAV_AUTO_QA ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func _shot_elite_nav() -> void :
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://shots_elite_nav"))
+	await get_tree().create_timer(1.2).timeout
+	auto_mode = false
+	_apply_region(2)
+	zone = "forest";in_town = false;_apply_zone()
+	lv = 60;hp = _hp_max_total();mp = _mp_max_total()
+	cam_near170 = true
+	player_pos = Vector2(3250, 760)
+	player_vel = Vector2.ZERO
+	_snap_camera();_layout_hud24()
+	elite_state = "warning"
+	elite_pos = player_pos + Vector2(320, -40)
+	elite_timer = 0.01
+	_elite_tick(0.02)
+	var em: Dictionary = monsters[41]
+	em.pos = elite_pos
+	em.home = em.pos
+	em.node.position = em.pos
+	em.hp = float(em.kind.hp) * 0.72
+	_elite_banner11("ELITE %s Lv%d" % [str(REGIONS[region_idx].boss_name), int(em.lvl)])
+	_elite_hud_update11()
+	await get_tree().create_timer(0.6).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_elite_nav/elite-panel.png"))
+	# Balon skill saat panel elite tampil: harus di bawah panel.
+	_elite_banner11("ELITE %s Lv%d" % [str(REGIONS[region_idx].boss_name), int(em.lvl)])
+	_elite_hud_update11()
+	cam_near170 = false
+	_snap_camera()
+	_bfx_cast_balloon("Earthshatter Slam", Color(1, 0.45, 0.25), 0.55)
+	await get_tree().create_timer(0.35).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_elite_nav/balloon-panel.png"))
+	elite_banner_t11 = 0.0
+	elite_state = "off"
+	_elite_hud_update11()
+	_toggle_map_panel(true)
+	await get_tree().create_timer(0.6).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_elite_nav/world-map-menuscreen.png"))
+	# Detail digeser sampai bawah: baris Portals terlihat,
+	# Exploration tetap di bawah panel.
+	map_view.set_tab(2)
+	await get_tree().create_timer(0.3).timeout
+	var dbar2: VScrollBar = map_view.detail_scroll.get_v_scroll_bar()
+	map_view.detail_scroll.scroll_vertical = int(dbar2.max_value)
+	await get_tree().create_timer(0.3).timeout
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_elite_nav/world-map-detail-bottom.png"))
+	print("SHOT_ELITE_NAV done")
+	get_tree().quit(0)
+
+
+func _qa_auto_elite_video() -> void :
+	# Video tes Auto Elite ON lalu OFF (28 Des 19.40): ON hero
+	# mendekati elite walau monster normal lebih dekat; OFF hero
+	# memilih monster normal dan melewati elite.
+	await get_tree().create_timer(0.8).timeout
+	_apply_region(2)
+	zone = "forest";in_town = false;_apply_zone()
+	lv = 60;hp = _hp_max_total();mp = _mp_max_total()
+	invuln_t = 999.0
+	bot_map_mode = region_idx + 1
+	cam_near170 = true
+	var em: Dictionary = monsters[41]
+	var normal: Dictionary = monsters[0]
+	for other in monsters:
+		if other != em and other != normal:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	for phase in [true, false]:
+		player_pos = Vector2(3000, 1500)
+		player_vel = Vector2.ZERO
+		facing = Vector2.RIGHT
+		player_dir_name = "side"
+		elite_state = "warning"
+		elite_pos = player_pos + Vector2(420, -30)
+		elite_timer = 0.01
+		_elite_tick(0.02)
+		em.pos = elite_pos;em.home = em.pos
+		em.node.position = em.pos
+		em.kind = em.kind.duplicate()
+		em.kind.hp = float(em.kind.hp) * 30.0
+		em.hp = float(em.kind.hp)
+		em.atk_t = 999.0
+		em.kind.speed = 0.0
+		em["elite_skill_cd11"] = 999.0
+		em["elite_cast11_t"] = 0.0
+		normal.alive = true
+		normal.kind = normal.kind.duplicate()
+		normal.kind.hp = float(normal.kind.hp) * 30.0
+		normal.hp = float(normal.kind.hp)
+		normal.pos = player_pos + Vector2(210, 120)
+		normal.home = normal.pos
+		normal.node.position = normal.pos
+		normal.node.visible = true
+		normal.label.visible = true
+		normal.atk_t = 999.0
+		normal.kind.speed = 0.0
+		auto_target = {}
+		bot_attack_elite = phase
+		_snap_camera();_layout_hud24()
+		_float_text(player_pos + Vector2(0, -190),
+			"Attack Elite: ON" if phase else "Attack Elite: OFF",
+			Color(0.55, 1.0, 0.65) if phase else Color(1.0, 0.6, 0.5), 26)
+		await get_tree().create_timer(1.0).timeout
+		_float_text(player_pos + Vector2(0, -190),
+			"Attack Elite: ON" if phase else "Attack Elite: OFF",
+			Color(0.55, 1.0, 0.65) if phase else Color(1.0, 0.6, 0.5), 26)
+		auto_mode = true
+		await get_tree().create_timer(5.0).timeout
+		auto_mode = false
+		print("AUTO_ELITE_VIDEO phase_on=", phase,
+			" target_elite=", auto_target == em,
+			" dist_elite=", int(player_pos.distance_to(Vector2(em.pos))),
+			" dist_normal=", int(player_pos.distance_to(Vector2(normal.pos))))
+		await get_tree().create_timer(0.8).timeout
+	print("AUTO_ELITE_VIDEO done")
+	get_tree().quit()
 
 func _qa_nav_ui() -> void :
 	await get_tree().create_timer(1.2).timeout
@@ -32738,7 +33184,7 @@ func _qa_dungeonkey21() -> void :
 	log21.append("def_key=%s ikon=%s" % [str(def21.get("cat", "")), 
 		str(ResourceLoader.exists(AssetPaths.p("item_dungeon_key")))])
 	auto_mode = false
-	lv = 90;hp_max = 999999.0;mp_max = 9999.0
+	lv = 90;hp_max = (pow(10.0, 6.0) - 1.0);mp_max = 9999.0
 	hp = _hp_max_total();mp = _mp_max_total()
 	item_stacks.erase(DUNGEON_KEY)
 
@@ -32792,7 +33238,7 @@ func _shot_dungeonkey21() -> void :
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path("res://shots_emberfall21/frames_key21"))
 	auto_mode = false
-	lv = 90;hp_max = 999999.0;mp_max = 9999.0;atk = 4000
+	lv = 90;hp_max = (pow(10.0, 6.0) - 1.0);mp_max = 9999.0;atk = 4000
 	hp = _hp_max_total();mp = _mp_max_total()
 	silver = 12000
 	item_stacks.erase(DUNGEON_KEY)
@@ -32848,7 +33294,7 @@ func _qa_bossvictory21() -> void :
 	var ok: = GAME_VERSION in ["v3.0", "v3.1", "v3.2", "v3.3", "v3.4"]
 	var log21: Array = []
 	auto_mode = false
-	lv = 90;hp_max = 999999.0;mp_max = 9999.0;atk = 4000
+	lv = 90;hp_max = (pow(10.0, 6.0) - 1.0);mp_max = 9999.0;atk = 4000
 	hp = _hp_max_total();mp = _mp_max_total()
 	bot_skill = true;bot_collect = true
 	item_stacks[DUNGEON_KEY] = 1
@@ -32944,7 +33390,7 @@ func _shot_bossvictory21() -> void :
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path("res://shots_emberfall21/frames"))
 	auto_mode = false
-	lv = 90;hp_max = 999999.0;mp_max = 9999.0;atk = 4000
+	lv = 90;hp_max = (pow(10.0, 6.0) - 1.0);mp_max = 9999.0;atk = 4000
 	hp = _hp_max_total();mp = _mp_max_total()
 	bot_skill = true;bot_collect = true
 	item_stacks[DUNGEON_KEY] = 1
@@ -33006,7 +33452,7 @@ func _qa_autoboss20() -> void :
 	var ok: = GAME_VERSION in ["v2.9", "v3.0", "v3.1", "v3.2", "v3.3", "v3.4"]
 	var log20: Array = []
 	auto_mode = false
-	lv = 90;hp_max = 999999.0;mp_max = 9999.0;atk = 4000
+	lv = 90;hp_max = (pow(10.0, 6.0) - 1.0);mp_max = 9999.0;atk = 4000
 	hp = _hp_max_total();mp = _mp_max_total()
 	bot_skill = true;bot_collect = false
 	item_stacks[DUNGEON_KEY] = 1
@@ -33093,7 +33539,7 @@ func _shot_autoboss20() -> void :
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path("res://shots_emberfall20/frames"))
 	auto_mode = false
-	lv = 90;hp_max = 999999.0;mp_max = 9999.0;atk = 4000
+	lv = 90;hp_max = (pow(10.0, 6.0) - 1.0);mp_max = 9999.0;atk = 4000
 	hp = _hp_max_total();mp = _mp_max_total()
 	bot_skill = true;bot_collect = false
 	cam_near170 = false
@@ -33555,7 +34001,7 @@ func _qa_poise45() -> void :
 	wb_arena172 = false
 	_apply_region(2)
 	zone = "forest";in_town = false;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 60
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 60
 	player_pos = Vector2(3250, 760)
 	player_vel = Vector2.ZERO
 	facing = Vector2.RIGHT
@@ -34043,7 +34489,7 @@ func _qa_elite11() -> void :
 	auto_mode = false
 	_apply_region(2)
 	zone = "forest";in_town = false;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 60
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 60
 	player_pos = Vector2(3250, 760)
 	player_vel = Vector2.ZERO
 	facing = Vector2.RIGHT
@@ -34068,7 +34514,7 @@ func _qa_elite11() -> void :
 	player_pos = Vector2(em.pos) + Vector2(-180, 0)
 	_elite_battle_tick11(1.2)
 	var strike_ok: bool = elite_telegraphs11.is_empty() and hp < hp_before11
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 
 	em.hp = float(em.kind.hp) * 5.0
 	em["elite_poise11"] = 30.0
@@ -34122,7 +34568,7 @@ func _shot_elite11() -> void :
 	auto_mode = false
 	_apply_region(2)
 	zone = "forest";in_town = false;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 60
+	lv = 60;hp = _hp_max_total();mp = _mp_max_total()
 	cam_near170 = true
 	player_pos = Vector2(3250, 760)
 	player_vel = Vector2.ZERO
@@ -34177,7 +34623,7 @@ func _shot_elite11() -> void :
 
 	for i11 in range(12):
 		await get_tree().create_timer(0.11).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames11.append(get_viewport().get_texture().get_image())
 
 	skill_cds = [0.0, 0.0, 0.0];cast_t = 0.0;mp = 9999.0
@@ -34185,7 +34631,7 @@ func _shot_elite11() -> void :
 	_use_skill(2)
 	for i11 in range(12):
 		await get_tree().create_timer(0.1).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames11.append(get_viewport().get_texture().get_image())
 		if i11 == 4:
 			get_viewport().get_texture().get_image().save_png(
@@ -34201,7 +34647,7 @@ func _shot_elite11() -> void :
 	_elite_battle_tick11(0.016)
 	for i11 in range(10):
 		await get_tree().create_timer(0.1).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames11.append(get_viewport().get_texture().get_image())
 		if i11 == 3:
 			get_viewport().get_texture().get_image().save_png(
@@ -34212,7 +34658,7 @@ func _shot_elite11() -> void :
 	_damage_monster(em, 4200, Color(1, 0.55, 0.25), "skill", true)
 	for i11 in range(14):
 		await get_tree().create_timer(0.1).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames11.append(get_viewport().get_texture().get_image())
 		if i11 == 3:
 			get_viewport().get_texture().get_image().save_png(
@@ -34471,7 +34917,7 @@ func _qa_emberfall12() -> void :
 	zone = "forest";in_town = false;_apply_zone()
 	player_pos = Vector2(3250, 760)
 	facing = Vector2.RIGHT
-	hp = 999999.0;mp = 9999.0
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0
 	var m12: Dictionary = monsters[0]
 	m12.alive = true
 	m12.hp = float(m12.kind.hp)
@@ -34521,7 +34967,7 @@ func _shot_emberfall12() -> void :
 	auto_mode = false
 	_apply_region(0)
 	zone = "forest";in_town = false;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 60
+	lv = 60;hp = _hp_max_total();mp = _mp_max_total()
 	cam_near170 = true
 	player_pos = Vector2(3250, 760)
 	player_vel = Vector2.ZERO
@@ -34555,7 +35001,7 @@ func _shot_emberfall12() -> void :
 	_use_skill(2)
 	for i12 in range(18):
 		await get_tree().create_timer(0.09).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames12.append(get_viewport().get_texture().get_image())
 		if i12 == 6:
 			get_viewport().get_texture().get_image().save_png(
@@ -34569,7 +35015,7 @@ func _shot_emberfall12() -> void :
 	_use_skill(2)
 	for i12 in range(18):
 		await get_tree().create_timer(0.09).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames12.append(get_viewport().get_texture().get_image())
 		if i12 == 7:
 			get_viewport().get_texture().get_image().save_png(
@@ -34583,7 +35029,7 @@ func _shot_emberfall12() -> void :
 	_use_skill(2)
 	for i12 in range(18):
 		await get_tree().create_timer(0.09).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames12.append(get_viewport().get_texture().get_image())
 		if i12 == 8:
 			get_viewport().get_texture().get_image().save_png(
@@ -34611,11 +35057,11 @@ func _shot_emberfall12() -> void :
 		class_key = str(jobs12[ji12][0])
 		adv_active = {class_key: true} if bool(jobs12[ji12][1]) else {}
 		skill_cds = [0.0, 0.0, 0.0];cast_t = 0.0;mp = 9999.0
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		facing = Vector2.RIGHT
 		_use_skill(2)
 		await get_tree().create_timer(0.5).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		get_viewport().get_texture().get_image().save_png(
 			ProjectSettings.globalize_path(
 			"res://shots_emberfall12/job12_%02d_%s.png" % [
@@ -34784,7 +35230,7 @@ func _shot_emberfall10() -> void :
 	auto_mode = false
 	_apply_region(0)
 	zone = "forest";in_town = false;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 60;kills = 6400
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 60;kills = 6400
 	class_key = "assassin"
 	adv_active["assassin"] = true
 	cam_near170 = true
@@ -34823,7 +35269,7 @@ func _shot_emberfall10() -> void :
 
 	for i10 in range(10):
 		await get_tree().create_timer(0.11).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames10.append(get_viewport().get_texture().get_image())
 
 	skill_cds = [0.0, 0.0, 0.0];cast_t = 0.0
@@ -34831,7 +35277,7 @@ func _shot_emberfall10() -> void :
 	_use_skill(2)
 	for i10 in range(16):
 		await get_tree().create_timer(0.09).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames10.append(get_viewport().get_texture().get_image())
 		if i10 == 5:
 			get_viewport().get_texture().get_image().save_png(
@@ -34846,7 +35292,7 @@ func _shot_emberfall10() -> void :
 	weak10["flee_t"] = 2.2
 	for i10 in range(14):
 		await get_tree().create_timer(0.11).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames10.append(get_viewport().get_texture().get_image())
 		if i10 == 5:
 			get_viewport().get_texture().get_image().save_png(
@@ -35405,7 +35851,7 @@ func _qa_life179() -> void :
 	auto_mode = false
 	_apply_region(0)
 	zone = "forest";in_town = false;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 60
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 60
 	player_pos = Vector2(2400, 700)
 	player_vel = Vector2.ZERO
 	facing = Vector2.DOWN
@@ -35415,8 +35861,8 @@ func _qa_life179() -> void :
 		var m179: Dictionary = monsters[i179]
 		var ang179: = TAU * float(i179) / 12.0
 		m179.alive = true
-		m179.hp = 999999.0
-		m179.kind.hp = 999999.0
+		m179.hp = (pow(10.0, 6.0) - 1.0)
+		m179.kind.hp = (pow(10.0, 6.0) - 1.0)
 		m179.aggro = 0.0
 		m179.pos = player_pos + Vector2(cos(ang179) * 430.0, 
 			sin(ang179) * 250.0)
@@ -35445,7 +35891,7 @@ func _qa_life179() -> void :
 	var paces179: = {}
 	for step179 in range(16):
 		await get_tree().create_timer(0.5).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		for i179 in range(12):
 			acts179[str(monsters[i179].get("act179", ""))] = true
 		for m179p in monsters:
@@ -35474,7 +35920,7 @@ func _qa_life179() -> void :
 	var chase_d0_179: float = player_pos.distance_to(monsters[0].pos)
 	for step179 in range(12):
 		await get_tree().create_timer(0.25).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		if player_pos.distance_to(monsters[0].pos) < chase_d0_179 - 90.0:
 			break
 	ok = ok and str(monsters[0].get("state", "")) in ["chase", "attack"]\
@@ -35535,7 +35981,7 @@ func _shot179() -> void :
 	auto_mode = false
 	_apply_region(0)
 	zone = "forest";in_town = false;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 60;kills = 6400
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 60;kills = 6400
 	class_key = "huntress"
 	if adv_active.has("huntress"):
 		adv_active["huntress"] = false
@@ -35566,8 +36012,8 @@ func _shot179() -> void :
 		var m179: Dictionary = monsters[i179]
 		m179.aggro = 0.0
 		m179.alive = true
-		m179.hp = 999999.0
-		m179.kind.hp = 999999.0
+		m179.hp = (pow(10.0, 6.0) - 1.0)
+		m179.kind.hp = (pow(10.0, 6.0) - 1.0)
 		m179.pos = player_pos + Vector2(2400, 1600)
 		m179.home = m179.pos
 		m179.node.position = m179.pos
@@ -35588,7 +36034,7 @@ func _shot179() -> void :
 	var frames179: Array = []
 	for i179 in range(48):
 		await get_tree().create_timer(0.13).timeout
-		hp = 999999.0
+		hp = (pow(10.0, 6.0) - 1.0)
 		frames179.append(get_viewport().get_texture().get_image())
 		if i179 == 24:
 			get_viewport().get_texture().get_image().save_png(
@@ -35657,7 +36103,7 @@ func _shot174() -> void :
 		ProjectSettings.globalize_path("res://shots_lumi174"))
 	zone = "town";in_town = true;_apply_zone()
 	auto_mode = false
-	hp = 999999.0;lv = 120;kills = 6400
+	hp = (pow(10.0, 6.0) - 1.0);lv = 120;kills = 6400
 	player_pos = Vector2(650, 1180)
 	player_vel = Vector2.ZERO
 	_snap_camera()
@@ -35675,7 +36121,7 @@ func _qa_wbauto173() -> void :
 	wb_date171 = "";wb_damage171 = 0;wb_hits171 = 0
 	wb_claimed171 = false;mail171 = [];mail_seq171 = 0
 	zone = "town";in_town = true;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 63
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 63
 	player_pos = Vector2(650, 1180)
 	ok = ok and _wb_attack171() == 1 and wb_arena172
 	player_pos = WB_ARENA_CENTER172 + Vector2(-700, 40)
@@ -35708,7 +36154,7 @@ func _shot173() -> void :
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path("res://shots_lumi173"))
 	zone = "town";in_town = true;_apply_zone()
-	hp = 999999.0;mp = 9999.0;lv = 120;kills = 6400
+	hp = (pow(10.0, 6.0) - 1.0);mp = 9999.0;lv = 120;kills = 6400
 	player_pos = Vector2(650, 1180)
 	wb_date171 = _today_key();wb_damage171 = 0
 	wb_hits171 = 0;wb_claimed171 = false
@@ -35742,7 +36188,7 @@ func _shot172() -> void :
 		ProjectSettings.globalize_path("res://shots_lumi172"))
 	zone = "town";in_town = true;_apply_zone()
 	auto_mode = false
-	hp = 999999.0;lv = 63;kills = 6400
+	hp = (pow(10.0, 6.0) - 1.0);lv = 63;kills = 6400
 	player_pos = Vector2(650, 1180)
 	wb_date171 = _today_key();wb_damage171 = 0
 	wb_hits171 = 0;wb_claimed171 = false
@@ -35787,7 +36233,7 @@ func _shot171() -> void :
 	_apply_region(14)
 	zone = "forest";in_town = false
 	_apply_zone()
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	player_pos = Vector2(2000, 800)
 	player_vel = Vector2.ZERO
 	elite_state = "active";elite_timer = 180.0
@@ -35898,7 +36344,7 @@ func _shot170() -> void :
 	zone = "town";in_town = true
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	player_pos = Vector2(650, 1180)
 	player_vel = Vector2.ZERO
 	silver = 19800;gold = 80
@@ -35958,7 +36404,7 @@ func _shot169() -> void :
 	in_town = true
 	_apply_zone()
 	auto_mode = false
-	hp = 999999.0
+	hp = (pow(10.0, 6.0) - 1.0)
 	player_pos = Vector2(650, 1180)
 	player_vel = Vector2.ZERO
 	_snap_camera()
@@ -38005,8 +38451,8 @@ func _shot116() -> void :
 	for fi in range(3):
 		var fm: Dictionary = monsters[fi]
 		fm.alive = true
-		fm.hp = 9999999.0
-		fm.kind.hp = 9999999.0
+		fm.hp = (pow(10.0, 7.0) - 1.0)
+		fm.kind.hp = (pow(10.0, 7.0) - 1.0)
 		fm.pos = player_pos + Vector2(230.0 + fi * 70.0, 
 			fi * 55.0 - 55.0)
 	mp = _mp_max_total()
@@ -38040,8 +38486,8 @@ func _shot115() -> void :
 	for fi in range(3):
 		var fm: Dictionary = monsters[fi]
 		fm.alive = true
-		fm.hp = 9999999.0
-		fm.kind.hp = 9999999.0
+		fm.hp = (pow(10.0, 7.0) - 1.0)
+		fm.kind.hp = (pow(10.0, 7.0) - 1.0)
 		fm.pos = player_pos + Vector2(230.0 + fi * 70.0, fi * 55.0 - 55.0)
 	mp = _mp_max_total()
 	hp = _hp_max_total()
@@ -38080,8 +38526,8 @@ func _shot114(spec: String) -> void :
 		mm.alive = false
 	var m: Dictionary = monsters[0]
 	m.alive = true
-	m.hp = 9999999.0
-	m.kind.hp = 9999999.0
+	m.hp = (pow(10.0, 7.0) - 1.0)
+	m.kind.hp = (pow(10.0, 7.0) - 1.0)
 	player_pos = m.pos + Vector2(-150, 30)
 	mp = _mp_max_total()
 	hp = _hp_max_total() * 0.55
@@ -38161,8 +38607,8 @@ func _qa_berserk119() -> void :
 			for fi in range(4):
 				var fm: Dictionary = monsters[fi]
 				fm.alive = true
-				fm.hp = 9999999.0
-				fm.kind.hp = 9999999.0
+				fm.hp = (pow(10.0, 7.0) - 1.0)
+				fm.kind.hp = (pow(10.0, 7.0) - 1.0)
 				fm.pos = Vector2(1900.0 + fi * 62.0, 
 					760.0 + fi * 34.0 - 50.0)
 			player_pos = Vector2(1780, 760)
@@ -38198,8 +38644,8 @@ func _qa_berserk119() -> void :
 	for fi2 in range(3):
 		var fm2: Dictionary = monsters[fi2]
 		fm2.alive = true
-		fm2.hp = 9999999.0
-		fm2.kind.hp = 9999999.0
+		fm2.hp = (pow(10.0, 7.0) - 1.0)
+		fm2.kind.hp = (pow(10.0, 7.0) - 1.0)
 		fm2.pos = player_pos + Vector2(90.0 + fi2 * 40.0, 
 			fi2 * 30.0 - 30.0)
 		fm2.vel = Vector2.ZERO
@@ -38267,8 +38713,8 @@ func _shot119() -> void :
 		for fi in range(4):
 			var fm: Dictionary = monsters[fi]
 			fm.alive = true
-			fm.hp = 9999999.0
-			fm.kind.hp = 9999999.0
+			fm.hp = (pow(10.0, 7.0) - 1.0)
+			fm.kind.hp = (pow(10.0, 7.0) - 1.0)
 			fm.pos = Vector2(1960.0 + fi * 66.0, 
 				760.0 + fi * 36.0 - 54.0)
 		player_pos = Vector2(1820, 760)
@@ -38310,8 +38756,8 @@ func _qa_fx110() -> void :
 			mm.alive = false
 		var m: Dictionary = monsters[0]
 		m.alive = true
-		m.hp = 999999.0
-		m.kind.hp = 999999.0
+		m.hp = (pow(10.0, 6.0) - 1.0)
+		m.kind.hp = (pow(10.0, 6.0) - 1.0)
 		player_pos = m.pos + Vector2(-70, 0)
 		mp = _mp_max_total()
 		skill_cds = [0.0, 0.0, 0.0]
@@ -50213,7 +50659,7 @@ func _apply_region(idx: int) -> void :
 			Color(1, 0.55, 0.42) if lvl_diff >= 4 else (
 			Color(1, 0.88, 0.55) if lvl_diff >= 1
 			else Color(0.92, 0.96, 0.92)))))
-		m.label.add_theme_font_size_override("font_size", 15 if is_boss else 13)
+		m.label.add_theme_font_size_override("font_size", 13)
 		_sync_monster_bar(m, true)
 		m.node.visible = zone == "forest"
 	for mi151 in range(monsters.size()):
@@ -50253,7 +50699,7 @@ func _elite_is11(m: Dictionary) -> bool:
 func _elite_banner11(text: String, sub: = "") -> void :
 	elite_banner_text11 = text
 	elite_banner_sub11 = sub
-	elite_banner_t11 = 3.0
+	elite_banner_t11 = 2.0
 
 func _elite_clear_telegraph11() -> void :
 	for tg11 in elite_telegraphs11:
@@ -50542,7 +50988,7 @@ func _elite_hud_update11() -> void :
 		or float(em.hp) < float(em.kind.hp))
 	elite_hud_panel11.visible = show11
 	elite_hud_title11.visible = show11
-	elite_hud_sub11.visible = show11
+	elite_hud_sub11.visible = false
 	for part11 in elite_hud_parts11:
 		if part11 and is_instance_valid(part11):
 			part11.visible = show11
@@ -50550,9 +50996,9 @@ func _elite_hud_update11() -> void :
 		return
 	if elite_banner_t11 > 0.0 and elite_banner_sub11 != "":
 		elite_hud_title11.text = elite_banner_text11
-		elite_hud_fill11.size.x = 356.0
+		elite_hud_fill11.size.x = 316.0
 		elite_hud_fill11.color = Color(0.98, 0.8, 0.42)
-		elite_hud_sub11.text = elite_banner_sub11
+		elite_hud_sub11.text = ""
 		return
 	var prof11: = _elite_profile11()
 	var ename11: = str(REGIONS[region_idx].boss_name)
@@ -50560,8 +51006,7 @@ func _elite_hud_update11() -> void :
 		elite_hud_title11.text = "!! ELITE %s %s !!" % [ename11, 
 			_tr("MENDEKAT", "APPROACHING")]
 		elite_hud_fill11.size.x = 0.0
-		elite_hud_sub11.text = _tr("Lihat penanda merah di minimap", 
-			"Watch the red minimap marker")
+		elite_hud_sub11.text = ""
 		return
 	if monsters.size() <= 41:
 		return
@@ -50569,17 +51014,10 @@ func _elite_hud_update11() -> void :
 	var frac11: = clampf(float(em.hp) / maxf(1.0, float(em.kind.hp)), 0.0, 1.0)
 	elite_hud_title11.text = elite_banner_text11\
 	if elite_banner_t11 > 0.0 else "ELITE %s  Lv%d" % [ename11, int(em.lvl)]
-	elite_hud_fill11.size.x = 356.0 * frac11
+	elite_hud_fill11.size.x = 316.0 * frac11
 	elite_hud_fill11.color = Color(prof11.color).darkened(0.12)
-	var state11: = _tr("STAGGER! Damage +25%", "STAGGERED! Damage +25%")\
-	if float(em.get("elite_stagger11_t", 0.0)) > 0.0 else\
-	(("POISE IMMUNE %ds" % int(ceil(
-			float(em.get("elite_poise_immune45_t", 0.0)))))
-		if float(em.get("elite_poise_immune45_t", 0.0)) > 0.0 else\
-		("POISE %d/100" % int(ceil(float(em.get("elite_poise11", 100.0))))))
-	elite_hud_sub11.text = "%s  •  %s  •  HP %s/%s" % [
-		_tr(str(prof11.skill_id), str(prof11.skill)), state11, 
-		_fmt_price(maxi(0, int(em.hp))), _fmt_price(int(em.kind.hp))]
+	elite_hud_sub11.text = ""
+
 
 
 func _tactical15_decide(m: Dictionary, dist: float) -> String:
@@ -50756,8 +51194,6 @@ func _elite_tick(delta: float) -> void :
 		elite_timer = 8.0 if region_idx <= 1 else 5.0
 		elite_pos = _elite_pick_pos()
 		_elite_banner11("!! ELITE %s Lv%d !!" % [ename99, elv99])
-		_toast("! ELITE %s akan muncul di antara monster %s!" % [ename99, ername99], 
-			"! ELITE %s is about to appear among the %s monsters!" % [ename99, ername99])
 		_chat("Sistem", "Aura elite menguat - ELITE %s muncul dalam 5 detik! Lihat penanda merah di minimap." % ename99, 
 			"System", "Elite aura rising - ELITE %s appears in 5 seconds! Watch the red minimap marker." % ename99)
 		_sfx("portal", -6.0, 0.7)
@@ -50794,10 +51230,8 @@ func _elite_tick(delta: float) -> void :
 			_sync_monster_bar(em, true)
 			_elite_banner11("!! ELITE %s Lv%d !!" % [ename99, elv99])
 			_elite_roar11(em, 1)
-			_float_text(elite_pos + Vector2(0, -120), "ELITE %s" % ename99, 
-				Color(1, 0.45, 0.4), 22)
-			_toast("ELITE %s Lv%d muncul! Kalahkan sebelum kabur!" % [ename99, elv99], 
-				"ELITE %s Lv%d appeared! Defeat it before it escapes!" % [ename99, elv99])
+			# Teks elite besar di dunia dihapus (28 Des 19.40):
+			# cukup panel ramping + label di atas elite.
 			_sfx("boom", -8.0, 0.8)
 			if minimap:
 				minimap.queue_redraw()
@@ -50821,8 +51255,8 @@ func _elite_tick(delta: float) -> void :
 			em2.label.visible = false
 			if auto_target == em2:
 				auto_target = {}
-			_toast("ELITE %s kabur ke kegelapan %s..." % [ename99, ername99], 
-				"ELITE %s escaped into the %s dark..." % [ename99, ername99])
+			_toast("ELITE %s kabur" % ename99, 
+				"ELITE %s escaped" % ename99)
 			if minimap:
 				minimap.queue_redraw()
 
@@ -51995,7 +52429,7 @@ func _layout_hud24() -> void :
 		Vector2(340.0 * u, 22.0 * u)), 0.5, 0.0, vp)
 	_place_scaled24(hud_elite24, 
 		Vector2(vp.x / 2.0 - 180.0 * u, top + 48.0 * u), 
-		Vector2(400, 52), 0.9 * u, 0.5, 0.0, vp)
+		Vector2(360, 48), 0.9 * u, 0.5, 0.0, vp)
 	_place_scaled24(hud_bagwarn24, 
 		Vector2(vp.x / 2.0 - 185.0 * u, top + 104.0 * u), 
 		Vector2(370, 56), u, 0.5, 0.0, vp)
@@ -56009,7 +56443,7 @@ func _build_ui() -> void :
 	bag_warn_sub.visible = false
 
 
-	elite_hud_panel11 = _panel(Vector2(222, 88), Vector2(400, 52), ui)
+	elite_hud_panel11 = _panel(Vector2(242, 88), Vector2(360, 48), ui)
 	var elite_sb11: = StyleBoxFlat.new()
 	elite_sb11.bg_color = Color(0.05, 0.02, 0.08, 0.88)
 	elite_sb11.border_color = Color(0.95, 0.72, 0.32, 0.95)
@@ -56020,15 +56454,15 @@ func _build_ui() -> void :
 	elite_hud_panel11.add_theme_stylebox_override("panel", elite_sb11)
 	elite_hud_panel11.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	elite_hud_panel11.z_index = 190
-	elite_hud_title11 = _label("", Vector2(232, 91), 16, 
+	elite_hud_title11 = _label("", Vector2(252, 91), 15, 
 		Color(1, 0.82, 0.55), ui)
-	elite_hud_title11.size = Vector2(380, 20)
+	elite_hud_title11.size = Vector2(340, 20)
 	elite_hud_title11.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	elite_hud_title11.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	elite_hud_title11.z_index = 191
 	var elite_bar_bg11: = Panel.new()
-	elite_bar_bg11.position = Vector2(244, 113)
-	elite_bar_bg11.size = Vector2(356, 10)
+	elite_bar_bg11.position = Vector2(264, 113)
+	elite_bar_bg11.size = Vector2(316, 10)
 	elite_bar_bg11.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	elite_bar_bg11.z_index = 191
 	var elite_bg_sb11: = StyleBoxFlat.new()
@@ -56038,8 +56472,8 @@ func _build_ui() -> void :
 	ui_root27.add_child(elite_bar_bg11)
 	elite_hud_parts11.append(elite_bar_bg11)
 	elite_hud_fill11 = ColorRect.new()
-	elite_hud_fill11.position = Vector2(244, 113)
-	elite_hud_fill11.size = Vector2(356, 10)
+	elite_hud_fill11.position = Vector2(264, 113)
+	elite_hud_fill11.size = Vector2(316, 10)
 	elite_hud_fill11.color = Color(0.95, 0.35, 0.28)
 	elite_hud_fill11.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	elite_hud_fill11.z_index = 192
@@ -56050,14 +56484,14 @@ func _build_ui() -> void :
 		div11.color = Color(0.05, 0.02, 0.08, 0.95)
 		div11.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui_root27.add_child(div11)
-		div11.position = Vector2(244 + seg11 * 35.6, 113)
+		div11.position = Vector2(264 + seg11 * 31.6, 113)
 		div11.size = Vector2(3, 10)
 		div11.custom_minimum_size = Vector2(3, 10)
 		div11.z_index = 193
 		elite_hud_parts11.append(div11)
-	elite_hud_sub11 = _label("", Vector2(232, 124), 10, 
+	elite_hud_sub11 = _label("", Vector2(252, 124), 10, 
 		Color(0.96, 0.9, 0.82), ui)
-	elite_hud_sub11.size = Vector2(380, 14)
+	elite_hud_sub11.size = Vector2(340, 14)
 	elite_hud_sub11.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	elite_hud_sub11.clip_text = true
 	elite_hud_sub11.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -56842,14 +57276,10 @@ func _polish65_tick(delta: float) -> void :
 		var win65: = DisplayServer.window_get_size()
 		portrait65_label.visible = win65.y > win65.x
 
-	if hp > 0.0 and hp < _hp_max_total() and not dungeon_active:
-		var near_foe65: = false
-		for m65 in monsters:
-			if m65.alive and Vector2(m65.pos).distance_to(player_pos) < 190.0:
-				near_foe65 = true
-				break
-		if not near_foe65:
-			hp = minf(_hp_max_total(), hp + _hp_max_total() * 0.008 * delta)
+	# HP tidak regen sendiri (keputusan Zico 28 Des): tidak ada
+	# regen dari waktu/diam/kota. HP naik hanya potion/elixir,
+	# efek "HP Regen" item/gear (kartu), skill heal Saint, dan
+	# bangkit di altar. SP tetap regen seperti semula.
 
 func _pn(text: String) -> String:
 	# Nama pemain dari save/akun menggantikan "ZYX" tertulis tetap
@@ -57766,8 +58196,8 @@ func _npc_greeting(key: String) -> Array:
 			"Pick your favorite pet! 9 choices, prices from 100,000 silver. Pricier pets bite harder!"], 
 		"dimas": ["Guild Ember selalu terbuka untuk hunter pemberani sepertimu.", 
 			"Ember Guild is always open to a brave hunter like you."], 
-		"farmer": ["Halo ZYX! Aku Tobias, petani Emberfall. Hasil kebunku segar - makan di sini memulihkan HP, atau bawa pulang roti tani buat bekal hunting.", 
-			"Hello ZYX! I am Tobias, Emberfall's farmer. My produce is fresh - eat here to restore HP, or take farm bread for your hunt."], 
+		"farmer": ["Halo ZYX! Aku Tobias, petani Emberfall. Hasil kebunku segar - kubungkus jadi HP Potion buat bekal hunting, HP tidak pulih sendiri.", 
+			"Hello ZYX! I am Tobias, Emberfall's farmer. My produce is fresh - I pack it as HP Potions for your hunt; HP does not recover on its own."], 
 		"livestock": ["Halo ZYX! Aku Greta, penjaga ternak kota. Sapi, domba, babi, kambing, kuda - semua sehat. Susu segarku memulihkan SP!", 
 			"Hello ZYX! I am Greta, keeper of the city livestock. Cows, sheep, pigs, goats, horses - all healthy. My fresh milk restores SP!"], 
 		"merchant": ["Halo ZYX! Cassian, pedagang keliling. Barang langka dari negeri jauh: Fire Tonic dan Grand Elixir, harga jujur untuk hunter berani!", 
@@ -57976,11 +58406,11 @@ func _npc_action(idx: int) -> void :
 			"nara": "9 pet pilihan: Emberpup 100.000 sampai Solar Phoenix 1.200.000 silver. Pet mengikutimu dan menggigit monster terdekat; yang sudah dibeli bisa diganti kapan saja gratis.", 
 			"dimas": "Anggota Guild Ember dapat +10% EXP (naik s.d. +15% via donasi Guild Hall) dan ransum sekali ambil.", 
 			"rania": "Pasar Antarplayer: klik lapak hunter di West Market atau lihat semua lapak di sini. Beli harga tetap, buka lapakmu, atur harga -25% sampai +50%, pajak 5%. Harga murah lebih cepat laku.", 
-			"farmer": "Kebun Tobias di dekat kolam barat. Makan hasil kebun memulihkan 50% HP seharga 30 silver; roti tani jadi HP Potion di tasmu.", 
+			"farmer": "Kebun Tobias di dekat kolam barat. Hasil kebun dibungkus jadi HP Potion di tasmu (30 silver); HP tidak regen sendiri.", 
 			"livestock": "Kandang ternak Greta berpagar di timur Guild Hall: sapi, kuda, domba, babi, kambing, ayam semua di dalam pagar. Susu segar memulihkan 50% SP.", 
 			"merchant": "Cassian berkeliling antar kota membawa barang langka. Fire Tonic +6 ATK 60 detik; Grand Elixir memulihkan 70% HP+SP.", 
 			"carpenter": "Oswald membuat panah kayu lurus dan tajam (0,2 silver/biji, x100 = 20 silver) dan menjual Shield Tonic +4 DEF 60 detik.", 
-			"elder": "Tetua Aldous menjaga altar plaza griffin Emberfall. Berkah altar memulihkan HP/SP penuh; doanya memberi EXP kecil sekali per kunjungan.", 
+			"elder": "Tetua Aldous menjaga altar plaza griffin Emberfall. Berkah altar memulihkan SP penuh (HP dari potion/elixir, HP Regen, heal Saint); doanya memberi EXP kecil.", 
 			"guard": "Penjaga gerbang Emberfall. Portal di luar gerbang utara/selatan menuju semua wilayah monster; portal tepi tiap map saling terhubung.", 
 			"guard2": "Penjaga gerbang Emberfall. Portal di luar gerbang utara/selatan menuju semua wilayah monster; portal tepi tiap map saling terhubung.", 
 			"guard3": "Penjaga gerbang Emberfall. Portal di luar gerbang utara/selatan menuju semua wilayah monster; portal tepi tiap map saling terhubung.", 
@@ -57994,7 +58424,7 @@ func _npc_action(idx: int) -> void :
 			"nara": "9 pets to choose from: Emberpup 100,000 up to Solar Phoenix 1,200,000 silver. Your pet follows and bites the nearest monster; owned pets can be swapped free anytime.", 
 			"dimas": "Ember Guild members get +10% EXP (up to +15% via Guild Hall donations) and a one-time ration.", 
 			"rania": "Player Market: tap a hunter stall in the West Market or browse all stalls here. Fixed prices, open your own stall, set prices from -25% to +50%, 5% tax. Cheaper goods sell faster.", 
-			"farmer": "Tobias's farm sits by the west pond. Eating produce restores 50% HP for 30 silver; farm bread becomes an HP Potion in your bag.", 
+			"farmer": "Tobias's farm sits by the west pond. Produce is packed as an HP Potion in your bag (30 silver); HP does not regenerate on its own.", 
 			"livestock": "Greta's fenced livestock pen east of the Guild Hall: cows, horses, sheep, pigs, goats, chickens all inside the fence. Fresh milk restores 50% SP.", 
 			"merchant": "Cassian travels between villages with rare goods. Fire Tonic +6 ATK for 60s; Grand Elixir restores 70% HP+SP.", 
 			"carpenter": "Oswald makes straight, sharp wooden arrows (0.2 silver each, x100 = 20 silver) and sells Shield Tonics +4 DEF for 60s.", 
@@ -58110,6 +58540,8 @@ func _npc_service(key: String, idx: int) -> void :
 	if idx == 1:
 		svc_item = {"farmer": "potion_hp", "livestock": "potion_sp", 
 			"merchant": "elixir", "carpenter": "tonic_def"}.get(key, "")
+	elif key == "farmer":
+		svc_item = "potion_hp"
 	elif key == "merchant":
 		svc_item = "tonic_atk"
 	elif key == "carpenter":
@@ -58123,8 +58555,8 @@ func _npc_service(key: String, idx: int) -> void :
 	match key:
 		"farmer":
 			if idx == 0:
-				hp = minf(_hp_max_total(), hp + _hp_max_total() * 0.5)
-				_refresh_dialog("Kamu makan hasil kebun Tobias: +50% HP. Segar sekali!", "You ate Tobias's farm produce: +50% HP. So fresh!")
+				_add_stack("potion_hp", 1, true)
+				_refresh_dialog("Hasil kebun Tobias dibungkus jadi HP Potion di tasmu. HP hanya pulih dari potion/elixir, efek HP Regen, atau heal Saint.", "Tobias's produce is packed as an HP Potion in your bag. HP only recovers from potions/elixirs, HP Regen effects, or Saint healing.")
 			else:
 				_add_stack("potion_hp", 1, true)
 				_refresh_dialog("Roti tani masuk tasmu sebagai HP Potion. Bekal hunting aman!", "Farm bread added to your bag as an HP Potion. Hunt safely!")
@@ -58151,10 +58583,9 @@ func _npc_service(key: String, idx: int) -> void :
 				_refresh_dialog("Shield Tonic milikmu! +4 DEF selama 60 detik saat dipakai.", "The Shield Tonic is yours! +4 DEF for 60 seconds when used.")
 		"elder":
 			if idx == 0:
-				hp = _hp_max_total()
 				mp = mp_max
 				_burst(player_pos + Vector2(0, -60), Color(1, 0.88, 0.45), 26, 150.0, 0.8, 50.0)
-				_refresh_dialog("Berkah altar menyelimutimu: HP/SP penuh. Pergilah dengan selamat, ZYX.", "The altar's blessing surrounds you: full HP/SP. Go safely, ZYX.")
+				_refresh_dialog("Berkah altar menyelimutimu: SP penuh. HP pulihkan dengan potion/elixir, efek HP Regen, atau heal Saint.", "The altar's blessing surrounds you: full SP. Restore HP with potions/elixirs, HP Regen effects, or Saint healing.")
 			else:
 				_gain_exp(15 + lv * 2)
 				_refresh_dialog("Doa Tetua Aldous menguatkan hatimu: +%d EXP." % (15 + lv * 2), "Elder Aldous's prayer strengthens your heart: +%d EXP." % (15 + lv * 2))
@@ -58975,8 +59406,8 @@ func _gain_exp(amount: int) -> void :
 		hp_max += 22
 		mp_max += 8
 		atk += 3
-		hp = _hp_max_total()
-		mp = _mp_max_total()
+		# Keputusan Zico 28 Des 2026: level up hanya menaikkan maks,
+		# HP/SP sekarang tetap angka yang sama (tidak diisi penuh).
 		_sfx("levelup", -5.0)
 		_burst(player_pos + Vector2(0, -46), Color(1, 0.88, 0.4), 30, 150.0, 0.8, 60.0)
 		_ring_fx(player_pos + Vector2(0, 4), Color(1, 0.88, 0.4, 0.9), 80.0, 0.55)
@@ -60186,8 +60617,18 @@ func _auto_target_pick() -> Dictionary:
 	if woe_active21:
 		auto_target = _woe_auto_target21()
 		return auto_target
+	# Elite dekat = prioritas (bila sakelar ON): jangan lewati
+	# hanya karena flag boss; filter lama membuang semua boss
+	# di luar dungeon sehingga hero melewati elite.
+	if bot_attack_elite and elite_state == "active"\
+	and monsters.size() > 41 and monsters[41].alive\
+	and float(monsters[41].hp) > 0.0 and _elite_is11(monsters[41])\
+	and player_pos.distance_to(Vector2(monsters[41].pos)) < 900.0:
+		auto_target = monsters[41]
+		return auto_target
 	if not auto_target.is_empty() and bool(auto_target.get("boss", false))\
-	and not dungeon_active:
+	and not dungeon_active and not (bot_attack_elite\
+	and _elite_is11(auto_target)):
 		auto_target = {}
 	if not auto_target.is_empty()\
 	and bool(auto_target.get("alive", false))\
@@ -60197,6 +60638,7 @@ func _auto_target_pick() -> Dictionary:
 			if d_old > 420.0:
 				var near: = _nearest_monster(260.0)
 				if not near.is_empty() and not bool(near.get("boss", false))\
+				and not _elite_is11(auto_target)\
 				and near.pos != auto_target.pos\
 				and not _hazard_between(player_pos, near.pos):
 					auto_target = near
@@ -60209,10 +60651,8 @@ func _auto_target_pick() -> Dictionary:
 	for m in monsters:
 		if not m.alive or m.hp <= 0:
 			continue
-		if bool(m.get("boss", false)):
-
-
-
+		if bool(m.get("boss", false))\
+		and not (bot_attack_elite and _elite_is11(m)):
 			if dungeon_active:
 				boss_fallback20 = m
 			continue
@@ -63664,8 +64104,8 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 	and not (wb_arena172 and m == monsters[41])\
 	and not bool(m.kind.get("woe_crystal", false)):
 		m["enraged10"] = true
-		_float_text(m.pos + Vector2(0, -118), "ENRAGE!", 
-			Color(1, 0.42, 0.3), 22)
+		_float_text(m.pos + Vector2(0, -92), "ENRAGE!", 
+			Color(1, 0.42, 0.3), 14)
 		_wah_burst10(m.pos + Vector2(0, -44), 
 			Color(1, 0.4, 0.28), 24, 190.0, 0.65, -60.0)
 		_wah_ring10(m.pos, Color(1, 0.42, 0.3), 74.0, 0.5, 8.0)
@@ -63763,6 +64203,7 @@ func _spawn_item_drop(key: String, count: int, pos: Vector2) -> void :
 		"label_node": l})
 
 func _spawn_coin_drop(is_gold: bool, amount: int, pos: Vector2) -> void :
+	is_gold = false # gold premium saja, drop koin selalu silver
 	var node: = Node2D.new()
 	node.position = pos
 	node.z_index = 30
@@ -63827,8 +64268,8 @@ func _kill_monster(m: Dictionary) -> void :
 			if int(other10.get("slot", 0)) == 5\
 			and not bool(other10.get("enraged10", false)):
 				other10["enraged10"] = true
-				_float_text(other10.pos + Vector2(0, -118), "ENRAGE!", 
-					Color(1, 0.42, 0.3), 20)
+				_float_text(other10.pos + Vector2(0, -92), "ENRAGE!", 
+					Color(1, 0.42, 0.3), 14)
 	if _elite_is11(m):
 		_elite_clear_telegraph11()
 		_elite_banner11(_tr("ELITE %s TUMBANG!", "ELITE %s DEFEATED!")
@@ -64027,14 +64468,34 @@ var bfx_num_seq: = 0
 # Art asli: semua digambar kode (polygon/line/label), sprite
 # animasi memakai vfx bawaan game. Damage/cooldown tidak diubah;
 # cast bar murni visual mengikuti waktu cast yang sudah ada.
+var bfx_last_balloon: Node2D
+
 func _bfx_cast_balloon(skill_name: String, color: Color, 
-		dur: float) -> void :
+		dur: float) -> Node2D :
 	var root: = Node2D.new()
 	root.position = player_pos + Vector2(0, -158)
 	root.z_index = 96
 	add_child(root)
+	bfx_last_balloon = root
 	var txt: = "%s !!" % skill_name
 	var w: = clampf(26.0 + float(txt.length()) * 11.5, 150.0, 340.0)
+	# Balon digambar di bawah panel elite (UI layer di atas
+	# dunia); bila bertabrakan dengan panel, geser balon ke
+	# bawah sampai tepi atasnya di bawah panel (+margin buat
+	# gerakan naik tween) supaya teksnya tetap terbaca.
+	if elite_hud_panel11 != null \
+			and is_instance_valid(elite_hud_panel11) \
+			and elite_hud_panel11.visible and camera != null:
+		var zoom: = camera.zoom.x
+		var vp: = get_viewport_rect().size
+		var sp: = (root.position - camera.position) * zoom \
+			+ vp * 0.5
+		var brect: = Rect2(sp - Vector2(w * 0.5, 21.0) * zoom, 
+			Vector2(w, 70.0) * zoom)
+		var prect: = elite_hud_panel11.get_global_rect()
+		if brect.intersects(prect.grow(4.0)):
+			var dy: = prect.end.y + 16.0 - brect.position.y
+			root.position.y += dy / zoom
 	var bg: = Polygon2D.new()
 	var pts: = PackedVector2Array()
 	for i in range(28):
@@ -64091,6 +64552,7 @@ func _bfx_cast_balloon(skill_name: String, color: Color,
 	tw.chain().tween_property(root, "modulate:a", 0.0, 0.3)\
 		.set_delay(0.25)
 	tw.chain().tween_callback(root.queue_free)
+	return root
 
 # Spritesheet VFX Swordmaster (8 frame 512, blend Add).
 # Sheet biner masuk pack lewat assets_override/vfx/ saat rilis;
@@ -64193,7 +64655,9 @@ func _bfx_archer_skill_fx(idx: int, m: Dictionary,
 		if dir.length() < 1.0:
 			dir = facing
 		dir = dir.normalized()
-		var disp: = 460.0
+		# 1,3x dari 460 (polesan 28 Des 19.28): jingga
+		# lebih pekat + outline gelap tipis di sheet.
+		var disp: = 598.0
 		var pos: = target - dir * (82.0 * disp / 512.0)
 		_bfx_play_sheet("radiant-piercing-arrow-8f-512.png",
 			pos, disp, [50, 50, 110, 110, 70, 60, 30, 25],
@@ -64213,13 +64677,15 @@ func _bfx_archer_skill_fx(idx: int, m: Dictionary,
 	else:
 		# Arrow Rain blend Mix skala 1.0: lingkaran sheet
 		# radius 165 persis radius damage, tanah y=0,74
-		# frame (offset 123 px). Panah bertahap 5-12-22-36.
+		# frame (offset 123 px). Panah bertahap 5-12-22-36,
+		# panah 1,3x di sheet, total durasi 0,8 dtk
+		# (polesan 28 Des 19.28).
 		var center2: = player_pos
 		if not m.is_empty():
 			center2 = m.pos
 		_bfx_play_sheet("arrow-rain-8f-512.png",
 			center2 + Vector2(0, -123.0), 512.0,
-			[55, 55, 110, 110, 75, 60, 30, 25],
+			[85, 85, 170, 170, 115, 90, 45, 40],
 			49, 1.0, false)
 
 var bfx_bush_tick: = 0
@@ -64899,8 +65365,11 @@ func _process(delta: float) -> void :
 		hotbar_t74 = 0.08
 		_update_skill_hotbar()
 	mp = minf(_mp_max_total(), mp + delta * (2.4 + _passive_bonus("sp_regen") + _card_fx("sp_regen")))
-	if (_passive_bonus("hp_regen") + _card_fx("regen")) > 0.0 and hp > 0.0:
-		hp = minf(_hp_max_total(), hp + delta * (_passive_bonus("hp_regen") + _card_fx("regen")))
+	var hp_regen_rate: = _card_fx("regen")
+	if _eff_class() in ["healer", "paladin"]:
+		hp_regen_rate += _passive_bonus("hp_regen")
+	if hp_regen_rate > 0.0 and hp > 0.0:
+		hp = minf(_hp_max_total(), hp + delta * hp_regen_rate)
 
 	var dir: = _input_dir()
 	if dir.length() > 0.12:
@@ -66768,10 +67237,10 @@ func _collect_drop(d: Dictionary) -> bool:
 		_sfx("coin", -10.0, 1.25)
 		_float_text(player_pos + Vector2(0, -84), "+%d silver" % int(d.silver), Color(0.88, 0.92, 0.98))
 		_save_game()
-	else:
-		gold += int(d.gold)
+	else: # drop lama kind gold dikonversi silver, gold tidak bertambah
+		silver += int(d.gold)
 		_sfx("coin", -10.0)
-		_float_text(player_pos + Vector2(0, -84), "+%d gold" % int(d.gold), Color(1, 0.88, 0.4))
+		_float_text(player_pos + Vector2(0, -84), "+%d silver" % int(d.gold), Color(0.88, 0.92, 0.98))
 		_save_game()
 	d.node.queue_free()
 	_refresh_ui()
@@ -67665,7 +68134,7 @@ func _card_fx_text(def: Dictionary) -> String:
 		"critdmg": return _tr("Efek: damage kritis +%d%%", "Effect: critical damage +%d%%") % pct
 		"execute": return _tr("Efek: +%d%% damage ke monster HP di bawah 35%%", "Effect: +%d%% damage to monsters below 35%% HP") % pct
 		"thorns": return _tr("Efek: memantulkan %d%% damage diterima", "Effect: reflect %d%% of damage taken") % pct
-		"regen": return _tr("Efek: regen %.1f HP/detik", "Effect: regenerate %.1f HP/s") % v
+		"regen": return _tr("Efek: HP Regen +%.1f HP/detik", "Effect: HP Regen +%.1f HP/s") % v
 		"reduce": return _tr("Efek: damage diterima -%d%%", "Effect: damage taken -%d%%") % pct
 		"hp_kill": return _tr("Efek: +%d HP tiap membunuh monster", "Effect: +%d HP on every kill") % int(v)
 		"sp_regen": return _tr("Efek: regen %.1f SP/detik", "Effect: regenerate %.1f SP/s") % v
@@ -68658,6 +69127,11 @@ func _bot_toggle(key: String) -> void :
 		bot_sell_junk171 = not bot_sell_junk171
 	elif key == "auto_return":
 		bot_auto_return171 = not bot_auto_return171
+	elif key == "attack_elite":
+		bot_attack_elite = not bot_attack_elite
+		if not bot_attack_elite and not auto_target.is_empty()\
+		and _elite_is11(auto_target):
+			auto_target = {}
 	elif key.begins_with("potion"):
 		if key == "potion_hp":
 			auto_potion_on = not auto_potion_on
@@ -72675,12 +73149,19 @@ func _nav_entry(id: String) -> Dictionary:
 func _nav_opened(id: String) -> void :
 	if nav_guard or id == "" or nav_current == id:
 		return
-	if nav_current != "":
+	# Hanya More dan dialog NPC yang jadi layar asal. Layar
+	# top-level lain (Map/Bag/Equip/dll) yang ditutup karena
+	# membuka menu lain adalah pindah layar, bukan asal:
+	# dulu Map yang baru ditutup ter-push ke stack saat More
+	# dibuka di frame yang sama, sehingga "<" di More malah
+	# membuka World Map lagi.
+	if nav_current in ["more", "dialog"]:
 		nav_stack.append(_nav_entry(nav_current))
-	elif not nav_last_closed.is_empty() \
+	elif nav_current == "" and not nav_last_closed.is_empty() \
 			and Engine.get_process_frames() \
 				- nav_last_closed_frame <= 2 \
-			and str(nav_last_closed.id) != id:
+			and str(nav_last_closed.id) != id \
+			and str(nav_last_closed.id) in ["more", "dialog"]:
 		nav_stack.append(nav_last_closed)
 	nav_last_closed = {}
 	nav_current = id
@@ -72688,7 +73169,12 @@ func _nav_opened(id: String) -> void :
 		func(e: Dictionary) -> bool: return str(e.id) != id)
 
 func _nav_closed(id: String) -> void :
-	if nav_guard or id == "" or nav_current != id:
+	if nav_guard or id == "":
+		return
+	# Layar yang sudah ditutup dikeluarkan dari stack.
+	nav_stack = nav_stack.filter(
+		func(e: Dictionary) -> bool: return str(e.id) != id)
+	if nav_current != id:
 		return
 	nav_last_closed = _nav_entry(id)
 	nav_last_closed_frame = Engine.get_process_frames()
@@ -72712,6 +73198,9 @@ func _nav_pop_to_prev() -> void :
 		return
 	var prev: Dictionary = nav_stack.pop_back()
 	var pid: String = str(prev.id)
+	while pid == nav_current and not nav_stack.is_empty():
+		prev = nav_stack.pop_back()
+		pid = str(prev.id)
 	nav_guard = true
 	if pid == "more":
 		more_cat = str(prev.cat)
@@ -73504,7 +73993,7 @@ func _shot_npc_ui() -> void :
 	quest_claimed = 0;lv = 1
 	lala_quest = {}
 	var lq: = _lala_ensure()
-	lq.prog = 0;lq.base = 999999
+	lq.prog = 0;lq.base = 1000000 - 1
 	lala_quest = lq
 	elder_quest = {"state": 2, "base": 0}
 	resident_quests["warga_wulan"] = {"state": 1, "base": kills}
@@ -73898,7 +74387,10 @@ func _refresh_auto_screen(gold: Color) -> void :
 			bot_sell_junk171, "junk_rat_tail"],
 		["auto_return", _tr("Pulang Otomatis", "Auto Return"),
 			_tr("Saat potion habis", "When potions run out"),
-			bot_auto_return171, "ui_map_ai"]]
+			bot_auto_return171, "ui_map_ai"],
+		["attack_elite", "Attack Elite",
+			_tr("Elite dekat jadi prioritas", "Nearby elite first"),
+			bot_attack_elite, "act_skill_ai"]]
 	for i in range(rows.size()):
 		var row: Array = rows[i]
 		var on: bool = bool(row[3])
@@ -79642,8 +80134,8 @@ func _qa_adv113() -> void :
 			mm.alive = false
 		var m: Dictionary = monsters[0]
 		m.alive = true
-		m.hp = 999999.0
-		m.kind.hp = 999999.0
+		m.hp = (pow(10.0, 6.0) - 1.0)
+		m.kind.hp = (pow(10.0, 6.0) - 1.0)
 		player_pos = m.pos + Vector2(-70, 0)
 		facing = Vector2.RIGHT
 		hp = _hp_max_total() * 0.5
@@ -85164,6 +85656,7 @@ func _save_game() -> void :
 		return
 	var cfg: = ConfigFile.new()
 	cfg.set_value("player", "gold", gold)
+	cfg.set_value("player", "gold_reset_done", gold_reset_done)
 	cfg.set_value("player", "silver", silver)
 	cfg.set_value("player", "owned_pets", owned_pets)
 	cfg.set_value("player", "active_pet", active_pet)
@@ -85204,6 +85697,7 @@ func _save_game() -> void :
 	cfg.set_value("bot", "skill", bot_skill)
 	cfg.set_value("bot", "sell_junk171", bot_sell_junk171)
 	cfg.set_value("bot", "auto_return171", bot_auto_return171)
+	cfg.set_value("bot", "attack_elite", bot_attack_elite)
 	cfg.set_value("bot", "map_mode", bot_map_mode)
 	cfg.set_value("player", "skill_alloc", skill_alloc)
 	cfg.set_value("player", "stat_alloc", stat_alloc)
@@ -85298,6 +85792,13 @@ func _load_game() -> void :
 	tutorial65_done = bool(cfg.get_value("settings", "tutorial65_done", lv > 5))
 	save65_time = str(cfg.get_value("settings", "save65_time", ""))
 	gold = int(cfg.get_value("player", "gold", gold))
+	gold_reset_done = bool(cfg.get_value("player", "gold_reset_done", false))
+	if not gold_reset_done:
+		# Migrasi sekali: gold lama (dari drop/save awal) dihapus.
+		# Silver/item/level tidak disentuh. Flag tersimpan di save
+		# berikutnya agar gold premium masa depan tidak ikut terhapus.
+		gold = 0
+		gold_reset_done = true
 	silver = int(cfg.get_value("player", "silver", silver))
 
 
@@ -85497,6 +85998,7 @@ func _load_game() -> void :
 	bot_skill = bool(cfg.get_value("bot", "skill", true))
 	bot_sell_junk171 = bool(cfg.get_value("bot", "sell_junk171", true))
 	bot_auto_return171 = bool(cfg.get_value("bot", "auto_return171", true))
+	bot_attack_elite = bool(cfg.get_value("bot", "attack_elite", true))
 
 	bot_map_mode = clampi(int(cfg.get_value("bot", "map_mode", 0)), 0, REGIONS.size())
 	if region_schema < 56 and bot_map_mode > STEPPE_REGION:
