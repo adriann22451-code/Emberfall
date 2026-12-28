@@ -5002,7 +5002,7 @@ const GAME_NAME: = "Emberfall"
 # account (AccountSystem autoload) picks its own save file in _ready().
 var active_save_path: String = SAVE_PATH
 var hero_name: String = "ZYX"
-const GAME_VERSION: = "v2.9"
+const GAME_VERSION: = "v3.0"
 const TEX: = {
 	"tree": "res://assets/zones/verdant/props/env_tree.png", "pine": "res://assets/zones/verdant/props/env_pine.png", 
 
@@ -6110,6 +6110,13 @@ var buff_symbol: = ""
 var skill_hotbar: Array = []
 var hurt_t: = 0.0
 var invuln_t: = 0.0
+# Death screen (28 Des 13.11): hanya tampilan, tujuan respawn +
+# penalti tetap logika lama. death_pending disimpan supaya tutup
+# game saat mati tetap bangkit penuh di altar kota.
+var death_active: = false
+var death_context: = ""
+var death_pending: = false
+var death_screen_node: CanvasLayer = null
 var hitstop_t: = 0.0
 var hitstop_cd: = 0.0
 var lunge_t: = 0.0
@@ -12244,6 +12251,11 @@ func _ready() -> void :
 			qa_mode = true
 			qa_cards = true
 			call_deferred("_qa_cards")
+		if arg == "--death-shot":
+			call_deferred("_qa_death_shot")
+		if arg == "--qa-death":
+			qa_mode = true
+			call_deferred("_qa_death")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--gear":
@@ -64365,6 +64377,17 @@ func _process(delta: float) -> void :
 		_story_cinema_tick2(real_delta72)
 		_drain_tex103()
 		return
+	if death_active:
+		# Kontrol, skill, dan monster berhenti selama death screen.
+		_drain_tex103()
+		if shot_t > 0:
+			shot_t -= delta
+			if shot_t <= 0:
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(shot_path)
+				print("SHOT_SAVED ", shot_path)
+				get_tree().quit()
+		return
 	if hitstop_t > 0.0:
 		hitstop_t = maxf(0.0, hitstop_t - real_delta72)
 		delta *= 0.3
@@ -66398,6 +66421,8 @@ func _collect_drop(d: Dictionary) -> bool:
 	return true
 
 func _hurt_player(dmg: float) -> void :
+	if death_active:
+		return
 	if invuln_t > 0:
 		return
 	if dodge_t > 0:
@@ -66425,23 +66450,107 @@ func _hurt_player(dmg: float) -> void :
 	_sfx("hurt", -7.0)
 	_damage_number(player_pos + Vector2(0, -92), int(reduced), "hurt", false, Color(1, 0.45, 0.42))
 	if hp <= 0 and woe_active21:
+		_begin_death("woe")
+		return
+	if hp <= 0:
+		_begin_death("normal")
+	_refresh_ui()
 
 
+func _qa_death_shot() -> void :
+	# Screenshot death screen: mati di hutan, overlay + hitung mundur.
+	zone = "forest"
+	in_town = false
+	player_pos = Vector2(2200, 900)
+	_apply_zone()
+	_snap_camera()
+	hp = 1.0
+	invuln_t = 0.0
+	_hurt_player(999999.0)
+	if "--death-revive-shot" in OS.get_cmdline_user_args():
+		get_tree().create_timer(5.4).timeout.connect(_finish_revive)
+
+
+func _qa_death() -> void :
+	# QA mati/respawn: konteks normal, siege, dan flag save.
+	var silver0: = silver
+	hp = 1.0
+	invuln_t = 0.0
+	_hurt_player(999999.0)
+	var ok1: = death_active and hp == 0.0 and death_pending
+	_finish_revive()
+	var ok2: = not death_active and hp == _hp_max_total() \
+		and player_pos == Vector2(650, 1060) and zone == "town" \
+		and invuln_t == 3.0 and silver == silver0 and not death_pending
+	woe_active21 = true
+	hp = 1.0
+	invuln_t = 0.0
+	var deaths0: = woe_deaths21
+	_hurt_player(999999.0)
+	var ok3: = death_active and death_context == "woe"
+	_finish_revive()
+	var ok4: = woe_deaths21 == deaths0 + 1 and hp == _hp_max_total()
+	woe_active21 = false
+	print("QA_DEATH ok=", ok1 and ok2 and ok3 and ok4,
+		" normal=", ok1 and ok2, " woe=", ok3 and ok4,
+		" silver_same=", silver == silver0)
+	get_tree().quit()
+
+
+## Death screen: kontrol/skill berhenti (death_active dicek di
+## _process), monster berhenti menargetkan (invuln + target
+## dibersihkan), animasi jatuh, overlay gelap/abu + hitung
+## mundur. Tujuan respawn persis logika lama di _finish_revive.
+func _begin_death(context: String) -> void :
+	if death_active:
+		return
+	death_active = true
+	death_context = context
+	death_pending = true
+	hp = 0.0
+	player_vel = Vector2.ZERO
+	dodge_vel = Vector2.ZERO
+	invuln_t = 9999.0
+	for m in monsters:
+		if m is Dictionary:
+			m.atk_t = maxf(float(m.get("atk_t", 0.0)), 1.0)
+	_save_game()
+	if player_sprite:
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(player_sprite, "rotation", -PI * 0.5, 0.8)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(player_sprite, "modulate",
+			Color(0.55, 0.55, 0.58, 1.0), 0.8)
+	if death_screen_node == null or not is_instance_valid(death_screen_node):
+		death_screen_node = preload("res://scripts/death_screen.gd").new()
+		add_child.call_deferred(death_screen_node)
+		death_screen_node.revive_pressed.connect(_finish_revive)
+	death_screen_node.begin.call_deferred()
+	_refresh_ui()
+
+
+## Tombol REVIVE: respawn persis aturan lama per konteks
+## (siege gerbang, selain itu altar kota; dungeon/boss/arena
+## keluar), HP/MP penuh, tanpa penalti, kebal 3 detik.
+func _finish_revive() -> void :
+	if not death_active:
+		return
+	death_active = false
+	death_pending = false
+	if death_context == "woe":
 		woe_deaths21 += 1
 		hp = _hp_max_total()
 		mp = _mp_max_total()
 		player_pos = WOE_CENTER21 + Vector2(0, 360)
 		player_vel = Vector2.ZERO
-		invuln_t = 2.0
 		_snap_camera()
 		_ring_fx(player_pos + Vector2(0, 4), Color(1, 0.82, 0.35, 0.9), 80.0, 0.55)
-		_float_text(player_pos + Vector2(0, -96), 
-			_tr("Respawn di gerbang siege!", "Respawned at the siege gate!"), 
+		_float_text(player_pos + Vector2(0, -96),
+			_tr("Respawn di gerbang siege!", "Respawned at the siege gate!"),
 			Color(1, 0.86, 0.45), 19)
 		_chat("Sistem", "ZYX tumbang di War of Emperium - respawn di gerbang, kristal tetap harus dihancurkan sebelum waktu habis.", "System", "ZYX fell in War of Emperium - respawned at the gate; the crystal must still fall before time runs out.")
-		_refresh_ui()
-		return
-	if hp <= 0:
+	else:
 		hp = _hp_max_total()
 		mp = _mp_max_total()
 		player_pos = Vector2(650, 1060)
@@ -66450,7 +66559,7 @@ func _hurt_player(dmg: float) -> void :
 			boss_dungeon139_active = false
 			boss139_telegraphs.clear()
 			_apply_region(boss139_prev_region)
-			_chat("Sistem", "Kalah dari Blood Lord Vharok - respawn Emberfall, coba lagi (reward harian belum hangus).", 
+			_chat("Sistem", "Kalah dari Blood Lord Vharok - respawn Emberfall, coba lagi (reward harian belum hangus).",
 				"System", "Defeated by Blood Lord Vharok - respawned in Emberfall, try again (daily reward not lost).")
 		if dungeon_active:
 			dungeon_active = false
@@ -66466,13 +66575,27 @@ func _hurt_player(dmg: float) -> void :
 					c172.queue_free()
 			wb_arena_hud172.clear()
 			_apply_region(wb_arena_prev_region172)
-			_chat("Sistem", "Kalah di Arena World Boss - respawn Emberfall, damage tetap tercatat.", 
+			_chat("Sistem", "Kalah di Arena World Boss - respawn Emberfall, damage tetap tercatat.",
 				"System", "Defeated in the World Boss Arena - respawned in Emberfall, damage still counts.")
 		_apply_zone()
+		_snap_camera()
 		_chat("Sistem", "ZYX pingsan dan kembali ke Emberfall.", "System", "ZYX fainted and returned to Emberfall.")
+	invuln_t = 3.0
+	if player_sprite:
+		player_sprite.rotation = 0.0
+		player_sprite.modulate = Color(1, 1, 1, 0.0)
+		var tw2: = create_tween()
+		tw2.tween_property(player_sprite, "modulate:a", 1.0, 0.9)
+	if death_screen_node and is_instance_valid(death_screen_node):
+		death_screen_node.play_revive_fx()
+		var ds: = death_screen_node
+		get_tree().create_timer(1.7).timeout.connect(func() -> void :
+			if is_instance_valid(ds):
+				ds.queue_free()
+			if death_screen_node == ds:
+				death_screen_node = null)
+	_save_game()
 	_refresh_ui()
-
-
 
 func _stack_base(key: String) -> String:
 	return key.split("@")[0]
@@ -84443,6 +84566,7 @@ func _save_game() -> void :
 	cfg.set_value("player", "exp_next", exp_next)
 	cfg.set_value("player", "atk", atk)
 	cfg.set_value("player", "hp", hp)
+	cfg.set_value("player", "death_pending", death_pending)
 	cfg.set_value("player", "hp_max", hp_max)
 	cfg.set_value("player", "mp_max", mp_max)
 	cfg.set_value("player", "class_key", class_key)
@@ -84639,6 +84763,15 @@ func _load_game() -> void :
 	hp_max = float(cfg.get_value("player", "hp_max", hp_max))
 	mp_max = float(cfg.get_value("player", "mp_max", mp_max))
 	hp = clampf(float(cfg.get_value("player", "hp", hp_max)), 1.0, hp_max + 200.0)
+	death_pending = bool(cfg.get_value("player", "death_pending", false))
+	if death_pending:
+		# Game ditutup saat mati: bangkit penuh di altar kota,
+		# tanpa HP 0 yang macet (posisi awal memang kota).
+		death_pending = false
+		hp = _hp_max_total()
+		mp = _mp_max_total()
+		player_pos = Vector2(650, 1060)
+		zone = "town"
 	class_key = str(cfg.get_value("player", "class_key", class_key))
 	if class_key not in CLASSES:
 		class_key = "hunter"
