@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 18
-const BUNDLED_VERSION: = "v2.7"
+const BUNDLED_LABEL: = 19
+const BUNDLED_VERSION: = "v2.8"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -48,6 +48,9 @@ func _ready() -> void :
 		return
 	if "--qa-title" in args:
 		_qa_title()
+		return
+	if "--qa-login-title" in args:
+		_qa_login_title()
 		return
 	for a in args:
 		if a.begins_with("--shot-title="):
@@ -384,6 +387,113 @@ func _qa_title() -> void :
 		str(acct.current_save_path()))
 	print("TITLE_QA save_kept=", save_kept)
 	get_tree().quit(0 if ok and save_kept else 1)
+
+
+# QA harness (--qa-login-title): reproduces the v2.7 APK bug where
+# an old bundled bootstrap (finished -> game directly, no
+# _show_title) skipped the title screen after account login, and
+# verifies the account-menu fallback shows it. Also checks the
+# new-bootstrap path does not double-show, and the Guest path.
+# Scratch account folder only; the real save is never touched.
+func _qa_login_title() -> void :
+	var log: Array = []
+	var acct: Node = get_tree().root.get_node_or_null("AccountSystem")
+	if acct == null:
+		print("LOGIN_TITLE_QA FAIL | no AccountSystem")
+		get_tree().quit(1)
+		return
+	acct.base_dir = "user://qa_login_title/"
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path(acct.base_dir))
+	for f in DirAccess.get_files_at(acct.base_dir):
+		DirAccess.remove_absolute(acct.base_dir + f)
+	acct.create_account("Zico", "1234", false)
+	var seed: = ConfigFile.new()
+	seed.set_value("player", "lv", 42)
+	seed.set_value("player", "class_key", "hunter")
+	seed.set_value("player", "adv_active", {})
+	seed.save(acct.save_path_for("zico"))
+	for child in get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).visible = false
+	var menu_script: GDScript = load("res://scripts/account_menu.gd")
+	# 1) Old host (plain Control, no _show_title) + account login.
+	var old_host: = Control.new()
+	add_child(old_host)
+	var menu: Control = menu_script.new()
+	var finished_count: = [0]
+	menu.finished.connect(func() -> void : finished_count[0] += 1)
+	old_host.add_child(menu)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	menu._mode = "login"
+	menu._user_edit.text = "Zico"
+	menu._pin_edit.text = "1234"
+	menu._on_primary()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	log.append("old_login_title=%s" % str(menu._title_overlay != null))
+	log.append("old_login_not_finished=%s" % str(finished_count[0] == 0))
+	if menu._title_overlay != null:
+		log.append("save_line=%s" % menu._title_overlay._save_line.text)
+		# Account button returns to the menu, login shows title again.
+		menu._title_overlay.account_pressed.emit()
+		await get_tree().process_frame
+		log.append("account_back=%s" % str(menu._title_overlay == null
+			and finished_count[0] == 0))
+		menu._on_primary()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		log.append("relogin_title=%s" % str(menu._title_overlay != null))
+		if menu._title_overlay != null:
+			menu._title_overlay.continue_pressed.emit()
+			await get_tree().process_frame
+	log.append("continue_finished_once=%s" % str(finished_count[0] == 1))
+	old_host.queue_free()
+	await get_tree().process_frame
+	# 2) New host (this bootstrap has _show_title): no double title.
+	var menu2: Control = menu_script.new()
+	var finished2: = [0]
+	menu2.finished.connect(func() -> void : finished2[0] += 1)
+	add_child(menu2)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	menu2._mode = "login"
+	menu2._user_edit.text = "Zico"
+	menu2._pin_edit.text = "1234"
+	menu2._on_primary()
+	await get_tree().process_frame
+	log.append("new_host_no_overlay=%s" % str(menu2._title_overlay == null))
+	log.append("new_host_finished=%s" % str(finished2[0] == 1))
+	menu2.queue_free()
+	await get_tree().process_frame
+	# 3) Old host + Guest.
+	var old_host3: = Control.new()
+	add_child(old_host3)
+	var menu3: Control = menu_script.new()
+	var finished3: = [0]
+	menu3.finished.connect(func() -> void : finished3[0] += 1)
+	old_host3.add_child(menu3)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	menu3._on_guest()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	log.append("old_guest_title=%s" % str(menu3._title_overlay != null))
+	log.append("old_guest_not_finished=%s" % str(finished3[0] == 0))
+	for f in DirAccess.get_files_at(acct.base_dir):
+		DirAccess.remove_absolute(acct.base_dir + f)
+	var ok: = not log.has("old_login_title=false")\
+		and not log.has("old_login_not_finished=false")\
+		and not log.has("account_back=false")\
+		and not log.has("relogin_title=false")\
+		and not log.has("continue_finished_once=false")\
+		and not log.has("new_host_no_overlay=false")\
+		and not log.has("new_host_finished=false")\
+		and not log.has("old_guest_title=false")\
+		and not log.has("old_guest_not_finished=false")
+	print("LOGIN_TITLE_QA ", "PASS" if ok else "FAIL", " | ", " | ".join(log))
+	get_tree().quit(0 if ok else 1)
 
 
 func _shot_title(path: String) -> void :

@@ -56,6 +56,7 @@ var _tabs: HBoxContainer
 var _edits: Array = []
 var _wall: TextureRect
 var _typing := false
+var _title_overlay: Control
 
 
 func _acct() -> Node:
@@ -372,8 +373,53 @@ func _fail(msg: String) -> void:
 func _finish() -> void:
 	if _done:
 		return
+	# Title screen fallback (v2.8 fix): on Android the bootstrap
+	# script instance runs from the APK's bundled pack, so a
+	# downloaded update pack cannot replace its flow. An old APK
+	# (<= v2.6) connects finished straight to the game and never
+	# shows the title screen added in v2.7, even with the new
+	# pack loaded. This menu is load()ed fresh from the pack, so
+	# when the host bootstrap has no _show_title() of its own,
+	# show the title here first and only emit finished after
+	# Continue / New Game. New bootstraps keep owning the flow.
+	var host := get_parent()
+	if _title_overlay == null and host != null \
+			and not host.has_method("_show_title") \
+			and ResourceLoader.exists("res://scripts/title_screen.gd"):
+		_show_title_overlay()
+		return
 	_done = true
 	finished.emit()
+
+
+func _show_title_overlay() -> void:
+	DisplayServer.virtual_keyboard_hide()
+	_set_typing(false)
+	var title_script: GDScript = load("res://scripts/title_screen.gd")
+	var title: Control = title_script.new()
+	_title_overlay = title
+	title.continue_pressed.connect(func() -> void:
+		title.queue_free()
+		_title_overlay = null
+		_done = true
+		finished.emit())
+	title.new_game_done.connect(func() -> void:
+		title.queue_free()
+		_title_overlay = null
+		_done = true
+		finished.emit())
+	title.account_pressed.connect(func() -> void:
+		# Back to this account menu to switch account; the next
+		# successful login shows the title again.
+		title.queue_free()
+		_title_overlay = null)
+	add_child(title)
+	var host := get_parent()
+	var ver := ""
+	if host != null and "_current_version" in host:
+		ver = str(host.get("_current_version"))
+	if ver != "":
+		title.set_version_text("Emberfall " + ver)
 
 
 func _on_primary() -> void:
