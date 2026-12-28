@@ -8,8 +8,8 @@ extends Control
 
 
 
-const BUNDLED_LABEL: = 17
-const BUNDLED_VERSION: = "v2.6"
+const BUNDLED_LABEL: = 18
+const BUNDLED_VERSION: = "v2.7"
 const MANIFEST_URL: = "https://adriann22451-code.github.io/Emberfall/apk-update.json"
 const MAIN_SCENE: = "res://scenes/main.tscn"
 const CACHE_PACK: = "user://emberfall_update.pck"
@@ -46,6 +46,13 @@ func _ready() -> void :
 	if "--shot-apk37" in args:
 		_shot_apk37()
 		return
+	if "--qa-title" in args:
+		_qa_title()
+		return
+	for a in args:
+		if a.begins_with("--shot-title="):
+			_shot_title(a.trim_prefix("--shot-title="))
+			return
 	var force: = "--apk-force-update" in args
 	if not OS.has_feature("android") and not force:
 		_enter_game()
@@ -308,14 +315,92 @@ func _enter_game(delay: = 0.0) -> void :
 			_goto_main()
 			return
 	# Hide the update splash (status text + bar) so it does not
-	# show through behind the account menu.
+	# show through behind the account menu / title screen.
 	for child in get_children():
 		if child is CanvasItem:
 			(child as CanvasItem).visible = false
+	_show_account_menu()
+
+
+# Account first (PIN is never bypassed), then the title screen,
+# then the game. Title Account button returns here to switch.
+func _show_account_menu() -> void :
 	var menu_script: GDScript = load("res://scripts/account_menu.gd")
 	var menu: Control = menu_script.new()
-	menu.finished.connect(func() -> void : _goto_main())
+	menu.finished.connect(func() -> void :
+		menu.queue_free()
+		_show_title())
 	add_child(menu)
+
+
+func _show_title() -> void :
+	var title_script: GDScript = load("res://scripts/title_screen.gd")
+	var title: Control = title_script.new()
+	title.continue_pressed.connect(func() -> void :
+		title.queue_free()
+		_goto_main())
+	title.new_game_done.connect(func() -> void :
+		title.queue_free()
+		_goto_main())
+	title.account_pressed.connect(func() -> void :
+		title.queue_free()
+		_show_account_menu())
+	add_child(title)
+	title.set_version_text("Emberfall " + _current_version)
+
+
+# Fixture save in a scratch folder for title screenshot/QA so the
+# real save is never touched: guest ZYX, Lv.42 Swordmaster.
+func _title_fixture() -> void :
+	var acct: Node = get_tree().root.get_node_or_null("AccountSystem")
+	if acct == null:
+		return
+	acct.base_dir = "user://title_fixture/"
+	DirAccess.make_dir_recursive_absolute("user://title_fixture")
+	acct.play_as_guest()
+	var cfg: = ConfigFile.new()
+	cfg.set_value("player", "lv", 42)
+	cfg.set_value("player", "class_key", "hunter")
+	cfg.set_value("player", "region_idx", 2)
+	cfg.set_value("player", "adv_active", {})
+	cfg.set_value("settings", "language", "en")
+	cfg.set_value("settings", "cam_near170", false)
+	cfg.save(acct.current_save_path())
+
+
+func _qa_title() -> void :
+	_title_fixture()
+	for child in get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).visible = false
+	var title_script: GDScript = load("res://scripts/title_screen.gd")
+	var title: Control = title_script.new()
+	add_child(title)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ok: bool = title.qa_run()
+	var acct: Node = get_tree().root.get_node_or_null("AccountSystem")
+	var save_kept: bool = acct != null and FileAccess.file_exists(
+		str(acct.current_save_path()))
+	print("TITLE_QA save_kept=", save_kept)
+	get_tree().quit(0 if ok and save_kept else 1)
+
+
+func _shot_title(path: String) -> void :
+	_title_fixture()
+	for child in get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).visible = false
+	var title_script: GDScript = load("res://scripts/title_screen.gd")
+	var title: Control = title_script.new()
+	add_child(title)
+	title.set_version_text("Emberfall " + _current_version)
+	await get_tree().create_timer(1.2).timeout
+	await RenderingServer.frame_post_draw
+	var img: = get_viewport().get_texture().get_image()
+	img.save_png(path)
+	print("TITLE_SHOT saved=", path, " size=", img.get_size())
+	get_tree().quit(0)
 
 
 # Transition guard (v1.6): v1.4/v1.5 shipped a main.gd parse error

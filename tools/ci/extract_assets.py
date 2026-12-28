@@ -141,7 +141,38 @@ def apply_cinema_overrides(root, extract):
               f"{os.path.getsize(src)} bytes")
 
 
+# Title Screen override: key art rev4 2400x1350, logo PNG
+# transparan 1600x512, font Nunito Bold. Binary ini tidak ada di
+# pack asal, jadi CI akan membangun title screen tanpa art/logo/
+# font. Saat rilis taruh ketiga file di assets_override/title/ di
+# repo (upload manual GitHub web; konektor tidak bisa push
+# binary). Langkah ini menyalinnya ke aset hasil ekstrak dan
+# menulis .import yang sama persis dengan project lokal. Override
+# hilang = peringatan, title screen fallback navy/font bawaan.
+TITLE_IMPORTS = {
+    'title_keyart.jpg': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://c713v7254ivpf"\npath="res://.godot/imported/title_keyart.jpg-c6ccaf43a6046c5db0860413e4cb8644.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/title/title_keyart.jpg"\ndest_files=["res://.godot/imported/title_keyart.jpg-c6ccaf43a6046c5db0860413e4cb8644.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.85\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n',
+    'title_logo.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://cjgoluk375736"\npath="res://.godot/imported/title_logo.png-ed20c80e275f937a7851392f15c78e06.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/title/title_logo.png"\ndest_files=["res://.godot/imported/title_logo.png-ed20c80e275f937a7851392f15c78e06.ctex"]\n\n[params]\n\ncompress/mode=0\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n',
+    'Nunito-Bold.ttf': '[remap]\n\nimporter="font_data_dynamic"\ntype="FontFile"\nuid="uid://b58phu4ihqtg5"\npath="res://.godot/imported/Nunito-Bold.ttf-d74ddd1f7cb4729fc4973b8a9ecfaded.fontdata"\n\n[deps]\n\nsource_file="res://assets/title/Nunito-Bold.ttf"\ndest_files=["res://.godot/imported/Nunito-Bold.ttf-d74ddd1f7cb4729fc4973b8a9ecfaded.fontdata"]\n\n[params]\n\nRendering=null\nantialiasing=1\ngenerate_mipmaps=false\ndisable_embedded_bitmaps=true\nmultichannel_signed_distance_field=false\nmsdf_pixel_range=8\nmsdf_size=48\nallow_system_fallback=true\nforce_autohinter=false\nmodulate_color_glyphs=false\nhinting=3\nsubpixel_positioning=4\nkeep_rounding_remainders=true\noversampling=0.0\nFallbacks=null\nfallbacks=[]\nCompress=null\ncompress=true\npreload=[]\nlanguage_support={}\nscript_support={}\nopentype_features={}\n',
+}
+
+
+def apply_title_override(root, extract):
+    dst_dir = os.path.join(extract, "assets", "title")
+    for name, import_text in TITLE_IMPORTS.items():
+        src = os.path.join(root, "assets_override", "title", name)
+        if not os.path.exists(src):
+            print(f"WARN title override missing: {name}")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        with open(os.path.join(dst_dir, name + ".import"), "w") as f:
+            f.write(import_text)
+        print(f"title override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+
+
 if __name__ == "__main__":
     extract_pack(PACK, EXTRACT)
     recover_images(EXTRACT)
     apply_cinema_overrides(ROOT, EXTRACT)
+    apply_title_override(ROOT, EXTRACT)
