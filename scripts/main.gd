@@ -63541,7 +63541,7 @@ func _use_skill(idx: int) -> void :
 	if not m.is_empty():
 		facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage"] and not _is_adv()):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63558,11 +63558,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color, 
 			0.55 if kind == "signature" else 0.35)
 		_bfx_barbarian_skill_fx(idx, m, color)
+	if class_key == "mage" and not _is_adv():
+		_bfx_cast_balloon(_skill_name() if idx == 0
+			else _skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_bfx_mage_skill_fx(idx, m, color)
 	if _is_adv():
 		_adv_skill_fx114(idx, m, color)
-	# Swordmaster/Archer/Barbarian: efek garis lama dihapus,
-	# cukup spritesheet VFX + lingkaran sihir saat casting.
-	if not (class_key in ["hunter", "huntress", "barbarian"] and not _is_adv()):
+	# Swordmaster/Archer/Barbarian/Mage: efek garis lama
+	# dihapus, cukup spritesheet VFX + lingkaran casting.
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage"] and not _is_adv()):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63609,25 +63614,26 @@ func _use_skill(idx: int) -> void :
 			_sfx("boom", -4.0, 0.8 if kind == "leap" else 1.0)
 			if _eff_class() == "necromancer":
 				_vfx_anim("shadowportal", center + Vector2(0, -30), 1.25, 0.85)
-			elif class_key == "mage" and idx == 1:
+			elif class_key == "mage" and idx == 1 and _is_adv():
 				_vfx_anim("ice", center + Vector2(0, 8), 1.55, 0.85, false, 0.0, true)
-			elif class_key == "mage" and idx == 2:
+			elif class_key == "mage" and idx == 2 and _is_adv():
 				_vfx_anim("fire", center + Vector2(0, -30), 1.35, 0.9)
 				shake_t = maxf(shake_t, 0.3)
 			elif class_key == "hunter":
 				_slash_fx(Color(color, 0.85))
 			if _eff_class() in ["healer", "paladin"] and idx == 2:
 				_heal_player(minf(0.16, 0.1 * power))
-			if not _is_adv() and class_key not in ["huntress", "barbarian"]:
+			if not _is_adv() and class_key not in ["huntress", "barbarian", "mage"]:
 				_real_boom119(center, color, radius_eff * 1.05, 
 					1.2, _style119(_eff_class()))
 				_aura119(player_pos, color, 1.05, 0.8)
-			_skill_impact110(center + Vector2(0, -16), color, 1.2)
-			# Archer/Barbarian: ring garis lama dihapus.
-			if not (class_key in ["huntress", "barbarian"] and not _is_adv()):
+			if not (class_key == "mage" and not _is_adv()):
+				_skill_impact110(center + Vector2(0, -16), color, 1.2)
+				_burst(center + Vector2(0, -34), color, 42, 260.0, 0.75, 60.0)
+			# Archer/Barbarian/Mage: ring garis lama dihapus.
+			if not (class_key in ["huntress", "barbarian", "mage"] and not _is_adv()):
 				_ring_fx(center + Vector2(0, 6), Color(color, 0.95), 
 					radius_eff, 0.55)
-			_burst(center + Vector2(0, -34), color, 42, 260.0, 0.75, 60.0)
 			var slow_dur: float = float(def.get("slow_dur", def.dur if kind == "slow_target" else 0.0))\
 			* (1.0 + 0.08 * float(_job_skill_level(idx) - 1))
 			for other in monsters:
@@ -63743,8 +63749,7 @@ func _start_signature_cast(m: Dictionary, def: Dictionary, idx: = 0, arrow_mult:
 	cast_orb = null
 	cast_orb_core = null
 	cast_reticle = null
-	if class_key == "mage" and not _is_adv():
-		_float_text(player_pos + Vector2(0, -118), "" + _skill_name() + "", cast_color, 24)
+	# Mage base: nama skill elemen tampil di balon cast.
 	_refresh_ui()
 
 func _magic_circle(radius: float, color: Color) -> Node2D:
@@ -63894,15 +63899,10 @@ func _release_skill() -> void :
 		"mage":
 
 			mage_element = (mage_element + 1) % MAGE_ELEMENTS.size()
-			_burst(player_pos + facing * 44.0 + Vector2(0, -52), cast_color, 24, 120.0, 0.5, -50.0)
 			match cast_element:
 				"ice":
 
 					_sfx("cast", -4.0, 1.45)
-					_vfx_anim("ice", m.pos + Vector2(0, 8), 1.05, 0.72, false, 0.0, true)
-					_real_boom119(m.pos, cast_color, 155.0, 1.0, "element")
-					_ring_fx(m.pos + Vector2(0, 6), Color(cast_color, 0.95), 96.0, 0.5)
-					_burst(m.pos + Vector2(0, -30), Color(1, 0.88, 0.62), 34, 170.0, 0.7, 60.0)
 					shake_t = maxf(shake_t, 0.14)
 					var itw: = create_tween()
 					itw.tween_interval(0.22)
@@ -63913,10 +63913,6 @@ func _release_skill() -> void :
 				"tornado":
 
 					_sfx("cast", -4.0, 0.75)
-					_vfx_anim("arcane", m.pos + Vector2(0, 10), 1.1, 0.85, false, 0.0, true, 26.0)
-					_real_boom119(m.pos, cast_color, 155.0, 1.0, "element")
-					_ring_fx(m.pos + Vector2(0, 6), Color(cast_color, 0.9), 88.0, 0.55)
-					_burst(m.pos + Vector2(0, -40), Color(0.7, 0.98, 0.92), 30, 190.0, 0.7, -90.0)
 					var ttw: = create_tween()
 					ttw.tween_interval(0.3)
 					ttw.tween_callback( func() -> void :
@@ -63926,7 +63922,6 @@ func _release_skill() -> void :
 				_:
 
 					_sfx({"fire": "skill_fire", "ice": "skill_ice", "tornado": "skill_lightning", "arcane": "skill_shadow"}.get(cast_element, "magic"), -6.0)
-					_real_boom119(m.pos, cast_color, 160.0, 1.05, "fire")
 					_shoot(m, dmg, cast_color, 620.0, false, bool(roll[0]), 
 						"skill", cast_element)
 		_:
@@ -64687,7 +64682,7 @@ func _bfx_sheet_tex(name: String) -> Texture2D:
 	if bfx_sheet_cache.has(name):
 		return bfx_sheet_cache[name]
 	var tex: Texture2D = null
-	for dir_name in ["swordmaster", "archer", "barbarian"]:
+	for dir_name in ["swordmaster", "archer", "barbarian", "mage"]:
 		var path: = "res://assets/vfx/%s/%s" % [dir_name, name]
 		if ResourceLoader.exists(path):
 			tex = load(path)
@@ -64845,6 +64840,51 @@ func _bfx_barbarian_skill_fx(idx: int, m: Dictionary,
 			center2 = m.pos
 		_bfx_play_sheet("seismic-leap-8f-512.png",
 			center2 + Vector2(0, -110.0), 512.0,
+			[50, 50, 110, 110, 70, 60, 30, 25],
+			48, 1.0, false)
+
+
+func _bfx_mage_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	# Spritesheet VFX Mage base (bukan Necromancer).
+	# Damage/radius/cooldown tidak diubah. Elemental Burst
+	# memilih sheet dari _mage_element_key() (tornado=wind),
+	# dimainkan saat cast selesai (0,5 dtk) di target.
+	# Frost Nova: cincin sheet radius maks 188 diskalakan ke
+	# radius damage 165 (disp 449), tengah kosong, pusat cincin
+	# sheet y=330 (offset 74 px sheet dari pusat frame).
+	# Meteor: cincin sheet radius maks 198 diskalakan ke radius
+	# damage 175 (disp 452), tanah sheet y=352 (offset 96 px).
+	if idx == 0:
+		var elem: String = {"ice": "ice", "fire": "fire",
+			"tornado": "wind", "arcane": "arcane"}.get(
+			_mage_element_key(), "arcane")
+		var center: = player_pos + facing * 200.0
+		if not m.is_empty():
+			center = m.pos
+		var sheet_name: = "burst-%s-8f-512.png" % elem
+		var pos: = center + Vector2(0, -100.0)
+		var tw: = create_tween()
+		tw.tween_interval(0.5)
+		tw.tween_callback(func() -> void :
+			_bfx_play_sheet(sheet_name, pos, 440.0,
+				[50, 50, 110, 110, 70, 60, 30, 25],
+				48, 1.0, false))
+	elif idx == 1:
+		var disp_nova: = 512.0 * 165.0 / 188.0
+		_bfx_play_sheet("frost-nova-8f-512.png",
+			player_pos + Vector2(0, -74.0 * disp_nova / 512.0),
+			disp_nova,
+			[60, 60, 130, 130, 80, 60, 35, 25],
+			48, 1.0, false)
+	else:
+		var center2: = player_pos + facing * 200.0
+		if not m.is_empty():
+			center2 = m.pos
+		var disp_met: = 512.0 * 175.0 / 198.0
+		_bfx_play_sheet("meteor-inferno-8f-512.png",
+			center2 + Vector2(0, -96.0 * disp_met / 512.0),
+			disp_met,
 			[50, 50, 110, 110, 70, 60, 30, 25],
 			48, 1.0, false)
 
