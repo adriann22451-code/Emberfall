@@ -63541,7 +63541,7 @@ func _use_skill(idx: int) -> void :
 	if not m.is_empty():
 		facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian"] and not _is_adv()):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63554,11 +63554,15 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color, 
 			0.55 if kind == "signature" else 0.35)
 		_bfx_archer_skill_fx(idx, m, color)
+	if class_key == "barbarian" and not _is_adv():
+		_bfx_cast_balloon(_skill_display_name(def), color, 
+			0.55 if kind == "signature" else 0.35)
+		_bfx_barbarian_skill_fx(idx, m, color)
 	if _is_adv():
 		_adv_skill_fx114(idx, m, color)
-	# Swordmaster/Archer: efek garis/lengkung lama dihapus,
+	# Swordmaster/Archer/Barbarian: efek garis lama dihapus,
 	# cukup spritesheet VFX + lingkaran sihir saat casting.
-	if not (class_key in ["hunter", "huntress"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian"] and not _is_adv()):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63582,13 +63586,14 @@ func _use_skill(idx: int) -> void :
 			buff_mult = float(def.mult) * power
 			buff_symbol = str(def.symbol)
 			_sfx("levelup", -6.0, 1.15)
-			_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 84.0, 0.55)
-			if not _is_adv():
-				_real_boom119(player_pos, color, 165.0, 0.95, 
-					_style119(_eff_class()))
-			_aura119(player_pos, color, 1.2, 0.95)
-			_skill_impact110(player_pos + Vector2(0, -30), color, 0.85)
-			_burst(player_pos + Vector2(0, -40), color, 34, 120.0, 0.7, -90.0)
+			if not (class_key == "barbarian" and not _is_adv()):
+				_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 84.0, 0.55)
+				if not _is_adv():
+					_real_boom119(player_pos, color, 165.0, 0.95, 
+						_style119(_eff_class()))
+				_aura119(player_pos, color, 1.2, 0.95)
+				_skill_impact110(player_pos + Vector2(0, -30), color, 0.85)
+				_burst(player_pos + Vector2(0, -40), color, 34, 120.0, 0.7, -90.0)
 			_float_text(player_pos + Vector2(0, -92), 
 				"+%d%% ATK - %.0fs" % [int(buff_mult * 100.0), buff_t], 
 				color.lightened(0.3), 18)
@@ -63613,13 +63618,13 @@ func _use_skill(idx: int) -> void :
 				_slash_fx(Color(color, 0.85))
 			if _eff_class() in ["healer", "paladin"] and idx == 2:
 				_heal_player(minf(0.16, 0.1 * power))
-			if not _is_adv() and class_key != "huntress":
+			if not _is_adv() and class_key not in ["huntress", "barbarian"]:
 				_real_boom119(center, color, radius_eff * 1.05, 
 					1.2, _style119(_eff_class()))
 				_aura119(player_pos, color, 1.05, 0.8)
 			_skill_impact110(center + Vector2(0, -16), color, 1.2)
-			# Archer: ring garis lama dihapus (sheet VFX saja).
-			if not (class_key == "huntress" and not _is_adv()):
+			# Archer/Barbarian: ring garis lama dihapus.
+			if not (class_key in ["huntress", "barbarian"] and not _is_adv()):
 				_ring_fx(center + Vector2(0, 6), Color(color, 0.95), 
 					radius_eff, 0.55)
 			_burst(center + Vector2(0, -34), color, 42, 260.0, 0.75, 60.0)
@@ -63838,10 +63843,7 @@ func _release_skill() -> void :
 		"barbarian":
 			_sfx("boom", -3.0, 0.68)
 			shake_t = 0.34
-			_real_boom119(m.pos, cast_color, 185.0, 1.3, "fire")
-			_aura119(player_pos, cast_color, 1.1, 0.8)
 			_skill_impact110(m.pos + Vector2(0, -20), cast_color, 1.6)
-			_ring_fx(m.pos + Vector2(0, 6), Color(cast_color, 0.95), 150.0, 0.5)
 			_burst(m.pos + Vector2(0, -8), Color(0.85, 0.68, 0.48), 36, 190.0, 0.7, 220.0)
 			for other in monsters:
 				if other.alive and m.pos.distance_to(other.pos) < 150.0:
@@ -64685,7 +64687,7 @@ func _bfx_sheet_tex(name: String) -> Texture2D:
 	if bfx_sheet_cache.has(name):
 		return bfx_sheet_cache[name]
 	var tex: Texture2D = null
-	for dir_name in ["swordmaster", "archer"]:
+	for dir_name in ["swordmaster", "archer", "barbarian"]:
 		var path: = "res://assets/vfx/%s/%s" % [dir_name, name]
 		if ResourceLoader.exists(path):
 			tex = load(path)
@@ -64810,6 +64812,41 @@ func _bfx_archer_skill_fx(idx: int, m: Dictionary,
 			center2 + Vector2(0, -123.0), 512.0,
 			[85, 85, 170, 170, 115, 90, 45, 40],
 			49, 1.0, false)
+
+func _bfx_barbarian_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	# Spritesheet VFX Barbarian base (bukan Berserker).
+	# Radius/damage/cooldown tidak diubah. Tanah sheet:
+	# Earthshatter tanah y=372 (radius 150), Seismic
+	# tanah y=366 (radius 160), War Cry pusat sheet =
+	# badan hero (player_pos-44).
+	if idx == 0:
+		# Earthshatter Slam blend Mix skala 1.0 di target:
+		# retakan sheet radius ~150 = radius damage.
+		var center: = player_pos + facing * 150.0
+		if not m.is_empty():
+			center = m.pos
+		_bfx_play_sheet("earthshatter-slam-8f-512.png",
+			center + Vector2(0, -116.0), 512.0,
+			[50, 50, 110, 110, 70, 60, 30, 25],
+			48, 1.0, false)
+	elif idx == 1:
+		# War Cry blend Mix: gelombang teriakan + aura
+		# dipusatkan di badan hero, tengah sheet kosong.
+		_bfx_play_sheet("war-cry-8f-512.png",
+			player_pos + Vector2(0, -44.0), 460.0,
+			[60, 60, 130, 130, 80, 60, 35, 25],
+			48, 1.0, false)
+	else:
+		# Seismic Leap blend Mix skala 1.0 di target:
+		# gelombang kejut sheet radius 160 = radius damage.
+		var center2: = player_pos + facing * 180.0
+		if not m.is_empty():
+			center2 = m.pos
+		_bfx_play_sheet("seismic-leap-8f-512.png",
+			center2 + Vector2(0, -110.0), 512.0,
+			[50, 50, 110, 110, 70, 60, 30, 25],
+			48, 1.0, false)
 
 var bfx_bush_tick: = 0
 func _bfx_sort_bushes() -> void :
