@@ -63541,7 +63541,7 @@ func _use_skill(idx: int) -> void :
 	if not m.is_empty():
 		facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin"] and not _is_adv()):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63563,11 +63563,15 @@ func _use_skill(idx: int) -> void :
 			else _skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_bfx_mage_skill_fx(idx, m, color)
+	if class_key == "assassin" and not _is_adv():
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_bfx_assassin_skill_fx(idx, m, color)
 	if _is_adv():
 		_adv_skill_fx114(idx, m, color)
-	# Swordmaster/Archer/Barbarian/Mage: efek garis lama
+	# Swordmaster/Archer/Barbarian/Mage/Assassin: efek lama
 	# dihapus, cukup spritesheet VFX + lingkaran casting.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin"] and not _is_adv()):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63591,7 +63595,7 @@ func _use_skill(idx: int) -> void :
 			buff_mult = float(def.mult) * power
 			buff_symbol = str(def.symbol)
 			_sfx("levelup", -6.0, 1.15)
-			if not (class_key == "barbarian" and not _is_adv()):
+			if not (class_key in ["barbarian", "assassin"] and not _is_adv()):
 				_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 84.0, 0.55)
 				if not _is_adv():
 					_real_boom119(player_pos, color, 165.0, 0.95, 
@@ -63701,22 +63705,16 @@ func _use_skill(idx: int) -> void :
 			else:
 
 				_sfx("cast", -6.0, 1.4)
-				_vfx_anim("shadowportal", player_pos + Vector2(0, -46), 0.95, 0.5)
+				# Assassin base: efek lama mati, sheet Phantom
+				# Barrage saja; teleport/damage tidak diubah.
 				player_pos = _collide(m.pos - facing * 62.0, 18)
 				facing = (m.pos - player_pos).normalized()
-				_vfx_anim("shadowportal", player_pos + Vector2(0, -46), 0.95, 0.5)
-				_real_boom119(m.pos, color, 155.0, 1.0, "shadow")
-				_skill_impact110(m.pos + Vector2(0, -30), color, 1.0)
 				for k in range(3):
 					var tw2: = create_tween()
 					tw2.tween_interval(k * 0.14)
 					var kk: = k
 					tw2.tween_callback( func() -> void :
 						_sfx("slash", -5.0, 1.45 + kk * 0.12)
-						_vfx_anim("shadowslash", m.pos + Vector2(0, -46), 
-							0.95 + kk * 0.12, 0.38, kk % 2 == 1, 
-							-0.5 + kk * 0.5)
-						_burst(m.pos + Vector2(0, -44), color, 18, 160.0, 0.45, 30.0)
 						if m.alive:
 							var roll2: = _roll_crit(0.2)
 							_damage_monster(m, int(dmg / 3.0 * float(roll2[1])), 
@@ -63855,45 +63853,16 @@ func _release_skill() -> void :
 					_damage_monster(other, dmg if other == m else int(dmg * 0.7), 
 						cast_color, "skill", bool(roll[0]) and other == m)
 		"assassin":
-
-
-
-
+			# Assassin base: efek lama mati, sheet Shadow Cross
+			# saja; teleport/damage/cooldown tidak diubah.
 			_sfx("cast", -6.0, 1.35)
-
-
-			var ghost: = Sprite2D.new()
-			ghost.visible = not _skill_clean163()
-			ghost.texture = player_sprite.texture
-			ghost.position = player_pos + Vector2(0, -44)
-			ghost.scale = Vector2.ONE * 0.58
-			ghost.flip_h = player_sprite.flip_h
-			ghost.modulate = Color(0.72, 0.45, 1, 0.75)
-			ghost.z_index = 39
-			add_child(ghost)
-			var gtw: = create_tween()
-			gtw.set_parallel(true)
-			gtw.tween_property(ghost, "modulate:a", 0.0, 0.42)
-			gtw.tween_property(ghost, "position:y", ghost.position.y - 16.0, 0.42)
-			gtw.chain().tween_callback(ghost.queue_free)
-			_vfx_anim("shadowportal", player_pos + Vector2(0, -46), 0.95, 0.5)
-			_burst(player_pos + Vector2(0, -42), cast_color, 26, 110.0, 0.45, -40.0)
 			player_pos = _collide(m.pos - facing * 62.0, 18)
 			facing = (m.pos - player_pos).normalized()
-			_vfx_anim("shadowportal", player_pos + Vector2(0, -46), 0.95, 0.5)
-			_burst(player_pos + Vector2(0, -42), cast_color, 26, 110.0, 0.45, -40.0)
-			_real_boom119(m.pos, cast_color, 150.0, 0.95, "shadow")
-			_ring_fx(player_pos + Vector2(0, 4), Color(cast_color, 0.9), 66.0, 0.4)
 			_sfx("slash", -4.0, 1.45)
-			_vfx_anim("shadowslash", m.pos + Vector2(0, -46), 0.95, 0.38, 
-				facing.x < 0, -0.5 if facing.x >= 0 else 0.5)
 			var tw2: = create_tween()
 			tw2.tween_interval(0.16)
 			tw2.tween_callback( func() -> void :
 				_sfx("slash", -5.0, 1.62)
-				_vfx_anim("shadowslash", m.pos + Vector2(0, -46), 1.05, 0.38, 
-					facing.x >= 0, 0.55 if facing.x >= 0 else -0.55)
-				_burst(m.pos + Vector2(0, -44), cast_color, 20, 160.0, 0.45, 30.0)
 				if m.alive:
 					_damage_monster(m, dmg, cast_color, "skill", bool(roll[0])))
 		"mage":
@@ -64682,7 +64651,7 @@ func _bfx_sheet_tex(name: String) -> Texture2D:
 	if bfx_sheet_cache.has(name):
 		return bfx_sheet_cache[name]
 	var tex: Texture2D = null
-	for dir_name in ["swordmaster", "archer", "barbarian", "mage"]:
+	for dir_name in ["swordmaster", "archer", "barbarian", "mage", "assassin"]:
 		var path: = "res://assets/vfx/%s/%s" % [dir_name, name]
 		if ResourceLoader.exists(path):
 			tex = load(path)
@@ -64887,6 +64856,43 @@ func _bfx_mage_skill_fx(idx: int, m: Dictionary,
 			disp_met,
 			[50, 50, 110, 110, 70, 60, 30, 25],
 			48, 1.0, false)
+
+
+func _bfx_assassin_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	# Spritesheet VFX Assassin base (bukan Shadowblade).
+	# Damage/cooldown/teleport tidak diubah. Blend Mix,
+	# tebasan ungu-hitam tipis cepat, asap noise di sheet.
+	if idx == 0:
+		# Shadow Cross di badan target; cast 0,55 dtk, sheet
+		# dimainkan saat teleport/tebasan terjadi.
+		var pos: = player_pos + facing * 150.0 + Vector2(0, -44)
+		if not m.is_empty():
+			pos = m.pos + Vector2(0, -44)
+		var tw: = create_tween()
+		tw.tween_interval(0.55)
+		tw.tween_callback(func() -> void :
+			_bfx_play_sheet("shadow-cross-8f-512.png",
+				pos, 400.0, [45, 55, 95, 105, 80, 65, 50, 45],
+				49, 1.0, false))
+	elif idx == 1:
+		# Venom Blade buff mengelilingi badan hero, tengah
+		# sheet transparan. Cincin racun sheet berpusat
+		# y=408 (152 px di bawah pusat frame); disp 340
+		# + offset -101 menaruh cincin persis di kaki hero
+		# (player_pos) dan pita bisa di kiri/kanan badan.
+		_bfx_play_sheet("venom-blade-8f-512.png",
+			player_pos + Vector2(0, -101.0), 340.0,
+			[60, 70, 110, 110, 85, 70, 55, 50], 48, 1.0, false)
+	else:
+		# Phantom Barrage di target, rentetan bertambah lalu
+		# tebasan silang besar di frame 7.
+		var pos2: = player_pos + facing * 150.0 + Vector2(0, -44)
+		if not m.is_empty():
+			pos2 = m.pos + Vector2(0, -44)
+		_bfx_play_sheet("phantom-barrage-8f-512.png",
+			pos2, 440.0, [45, 50, 60, 70, 85, 95, 110, 70],
+			49, 1.0, false)
 
 var bfx_bush_tick: = 0
 func _bfx_sort_bushes() -> void :
