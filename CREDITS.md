@@ -1,4 +1,4 @@
-# CREDITS — VFX Saint, War Cry, Frost Nova, Dragoon, Ranger
+# CREDITS — VFX Saint, War Cry, Frost Nova, Dragoon, Ranger, Berserker
 
 Sheet Saint, War Cry, dan Frost Nova dibuat sendiri untuk
 Emberfall dengan skrip Python (PIL + noise Perlin/fbm +
@@ -55,3 +55,9 @@ Sheet Ranger frame 256 dan sprite crossbow/wolf tambahan
 DIHAPUS dari jalur skill. VFX kini bow di tangan hero,
 trap kecil gambar kode, dan anjing pendamping asli game.
 Tidak ada aset AI Ranger yang dipakai di revisi ini.
+
+## Berserker (revisi lokal v3.12, tanpa sheet)
+VFX Bloodrage, Cross Axe Rend, dan Twin Axe Maelstrom
+digambar kode (tebasan melengkung, aura api, debu) di
+atas sprite hero Berserker aset Emberfall sendiri.
+Tidak ada aset luar/AI/CC0 baru dan tidak perlu upload PNG.

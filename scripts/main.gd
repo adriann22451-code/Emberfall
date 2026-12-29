@@ -5926,6 +5926,8 @@ var ranger_companion_aura: Color = Color.WHITE
 var ranger_companion_face_x: = 1.0
 var ranger_aim_t: = 0.0
 var ranger_flash_t: = 0.0
+var berserk_roar_t: = 0.0
+var berserk_spin_t: = 0.0
 # Ember Barrage: ledakan api saja, tanpa hit/bintang lama.
 var ranger_ember_hit: = false
 var adv_spirits: Array = []
@@ -12324,6 +12326,9 @@ func _ready() -> void :
 		if arg == "--shot-ranger-vfx":
 			qa_mode = true
 			call_deferred("_qa_ranger_vfx")
+		if arg == "--shot-berserker-vfx":
+			qa_mode = true
+			call_deferred("_qa_berserker_vfx")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--shot-regen":
@@ -12710,7 +12715,8 @@ func _ready() -> void :
 		and "--qa-assassin-pose" not in OS.get_cmdline_user_args() \
 		and "--qa-death" not in OS.get_cmdline_user_args() \
 		and "--qa-hp-regen" not in OS.get_cmdline_user_args() \
-	and "--shot-ranger-vfx" not in OS.get_cmdline_user_args():
+	and "--shot-ranger-vfx" not in OS.get_cmdline_user_args() \
+	and "--shot-berserker-vfx" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
 	_chat("Sistem", "Silver adalah mata uang game. Dapatkan dari berburu dan menjual loot. Gold untuk fitur premium.", "System", "Silver is the game currency. Earn it by hunting and selling loot. Gold is for premium features.")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
@@ -61113,7 +61119,7 @@ func _burst(pos: Vector2, color: Color, count: = 18, speed: = 130.0, life: = 0.4
 	tw.tween_interval(life + 0.25)
 	tw.tween_callback(par.queue_free)
 
-func _ring_fx(pos: Vector2, color: Color, max_r: = 74.0, dur: = 0.38) -> void :
+func _ring_fx(pos: Vector2, color: Color, max_r: = 74.0, dur: = 0.38, width: = 6.0) -> void :
 	if _suppress_old_fx163():
 		return
 	var ring: = Line2D.new()
@@ -61122,7 +61128,7 @@ func _ring_fx(pos: Vector2, color: Color, max_r: = 74.0, dur: = 0.38) -> void :
 		var a: = TAU * float(i) / 32.0
 		pts.append(Vector2(cos(a) * max_r, sin(a) * max_r * 0.42))
 	ring.points = pts
-	ring.width = 6.0
+	ring.width = width
 	ring.material = _fx110_add_mat()
 	var wc110: = Curve.new()
 	wc110.add_point(Vector2(0, 1))
@@ -61187,7 +61193,7 @@ func _fx110_add_mat() -> CanvasItemMaterial:
 	return fx110_mat
 
 func _glow_disc110(pos: Vector2, color: Color, radius: float, 
-		dur: float, flat: = 0.55) -> void :
+		dur: float, flat: = 0.55, z: = 45) -> void :
 	if _suppress_old_fx163():
 		return
 	var disc: = Polygon2D.new()
@@ -61198,7 +61204,7 @@ func _glow_disc110(pos: Vector2, color: Color, radius: float,
 	disc.polygon = pts
 	disc.color = Color(color.r, color.g, color.b, 0.38)
 	disc.position = pos
-	disc.z_index = 45
+	disc.z_index = z
 	disc.material = _fx110_add_mat()
 	disc.scale = Vector2.ONE * 0.35
 	add_child(disc)
@@ -61937,7 +61943,6 @@ func _update_spirits114(delta: float) -> void :
 
 func _update_rage114(delta: float) -> void :
 
-
 	if _eff_class() != "berserker" or buff_t <= 0.0\
 	or zone != "forest":
 		return
@@ -61946,39 +61951,19 @@ func _update_rage114(delta: float) -> void :
 		return
 	rage114_t = 0.55
 
-	_aura119(player_pos, Color(1, 0.36, 0.24), 1.12, 0.55)
-	_pillar114(player_pos + Vector2(0, 10), 
-		Color(1, 0.3, 0.22), 350.0, 158.0, 0.58)
-	_glow_disc110(player_pos + Vector2(0, -40), 
-		Color(1, 0.34, 0.26), 118.0, 0.52)
-	_burst(player_pos + Vector2(0, -46), 
-		Color(1, 0.42, 0.3), 24, 190.0, 0.62, -120.0)
-	_glyph114(player_pos + Vector2(0, 10), 
-		Color(1, 0.4, 0.3, 0.98), 142.0, 0.56, 10)
-	_ghost114(player_pos, Color(1, 0.4, 0.3), 0.7, 
-		Vector2(rng.randf_range(-36, 36), -22), 0.46)
-	_shards114(player_pos + Vector2(0, -46), 
-		Color(1, 0.5, 0.34), 7, 132.0, true)
-	_arc114(player_pos + Vector2(0, -46), 142.0, 
-		rng.randf_range(-3.0, 0.0), rng.randf_range(0.6, 3.6), 
-		Color(1, 0.46, 0.32, 0.98), 13.0, 0.4)
-	_sfx("slash", -8.0, rng.randf_range(0.8, 1.05))
-
-	var boom119_n: = 0
+	# Bloodrage aktif: aura merah tipis + mata dan mata
+	# kapak menyala. Tanpa pilar cahaya, pentagram,
+	# ledakan jamur, atau ghost karakter tambahan.
+	_berserk_aura_tick()
 	for m in monsters:
 		if m.alive and m.hp > 0 and \
 		player_pos.distance_to(m.pos) < 185.0:
 			rage114_hits += 1
-			_arc114(m.pos + Vector2(0, -46), 84.0, 
-				-2.6, 0.9, Color(1, 0.48, 0.34, 0.95), 10.0, 0.38)
-			_arc114(m.pos + Vector2(0, -46), 84.0, 
-				0.9, 4.4, Color(1, 0.7, 0.42, 0.92), 10.0, 0.38)
-			if boom119_n < 3:
-				boom119_n += 1
-				_real_boom119(m.pos, Color(1, 0.42, 0.28), 
-					118.0, 0.62, "fire")
+			_berserk_slash(m.pos + Vector2(-52, -86),
+				m.pos + Vector2(52, -14),
+				Color(1, 0.42, 0.3, 0.85), 7.0, 0.3)
 			m.vel += (m.pos - player_pos).normalized() * 170.0
-			_damage_monster(m, maxi(1, int(_total_atk() * 0.22)), 
+			_damage_monster(m, maxi(1, int(_total_atk() * 0.22)),
 				Color(1, 0.52, 0.36), "skill")
 
 func _adv_skill_fx114(idx: int, m: Dictionary, color: Color) -> void :
@@ -62079,57 +62064,9 @@ func _adv_skill_fx114(idx: int, m: Dictionary, color: Color) -> void :
 			# tanpa salinan anjing/serigala, tanpa pentagram.
 			_adv_motif114(eff, idx, "ranger_revtotal")
 		"berserker":
-			if idx == 0:
-				_adv_motif114(eff, idx, "cross_axe_charge")
-				_aura119(player_pos, Color(1, 0.4, 0.28), 1.0, 0.7)
-				_arc114(hp114 + facing * 44.0, 112.0, 
-					-2.5, 0.7, Color(1, 0.42, 0.3, 0.95), 12.0, 0.55)
-				_arc114(hp114 + facing * 44.0, 112.0, 
-					0.7, 3.9, Color(1, 0.62, 0.36, 0.95), 12.0, 0.55)
-				_pillar114(player_pos + Vector2(0, 8), 
-					Color(1, 0.34, 0.26), 210.0, 76.0, 0.62)
-			elif idx == 1:
-				_adv_motif114(eff, idx, "bloodrage")
-
-				_real_boom119(player_pos, Color(1, 0.38, 0.26), 
-					150.0, 0.95, "fire")
-				_aura119(player_pos, Color(1, 0.36, 0.24), 1.05, 0.85)
-				_pillar114(player_pos + Vector2(0, 10), 
-					Color(1, 0.26, 0.2), 220.0, 76.0, 0.7)
-				_glyph114(player_pos + Vector2(0, 10), 
-					Color(1, 0.36, 0.28, 0.98), 132.0, 0.9, 10)
-				_shards114(hp114, Color(1, 0.44, 0.32), 16, 150.0, true)
-				_ghost114(player_pos, Color(1, 0.36, 0.28), 
-					0.74, Vector2(0, -30), 0.62)
-				shake_t = maxf(shake_t, 0.3)
-			else:
-				_adv_motif114(eff, idx, "axe_maelstrom")
-
-				_real_boom119(player_pos, Color(1, 0.44, 0.28), 
-					165.0, 1.0, "fire")
-				_aura119(player_pos, Color(1, 0.42, 0.28), 1.05, 0.85)
-				for other119 in monsters:
-					if other119.alive and other119.hp > 0 and \
-					player_pos.distance_to(other119.pos) <= 210.0:
-						other119.vel += (other119.pos - player_pos)\
-						.normalized() * 230.0
-
-				for k in range(6):
-					var atw2: = create_tween()
-					atw2.tween_interval(k * 0.11)
-					var kk2: = k
-					atw2.tween_callback( func() -> void :
-						_arc114(hp114, 92.0 + kk2 * 15.0, 
-							kk2 * 1.05, kk2 * 1.05 + 3.9, 
-							Color(1, 0.4, 0.28, 0.95), 13.0, 0.5)
-						_arc114(hp114, 80.0 + kk2 * 15.0, 
-							kk2 * 1.05 + PI, kk2 * 1.05 + PI + 3.9, 
-							Color(1, 0.66, 0.38, 0.9), 11.0, 0.5)
-						_shards114(hp114, Color(1, 0.52, 0.34), 
-							5, 180.0))
-				_pillar114(player_pos + Vector2(0, 10), 
-					Color(1, 0.38, 0.28), 185.0, 68.0, 0.65)
-				shake_t = maxf(shake_t, 0.2)
+			# Jalur lama dimatikan total: tanpa pentagram,
+			# ledakan jamur, pilar cahaya, kapak raksasa.
+			_adv_motif114(eff, idx, "berserk_revtotal")
 		"necromancer":
 			if idx == 0:
 				_adv_motif114(eff, idx, "soul_charge")
@@ -62330,26 +62267,7 @@ func _adv_release_fx114(m: Dictionary, dmg: int, crit: bool) -> void :
 							crit and kk == 4, "skill", "",
 							2.1 if kk == 4 else 1.25, muzzle, true))
 		"berserker":
-			_sfx("boom", -2.0, 0.62)
-			shake_t = maxf(shake_t, 0.4)
-
-			_arc114(tc, 140.0, -2.6, 0.9, 
-				Color(1, 0.42, 0.3, 0.98), 16.0, 0.52)
-			_arc114(tc, 140.0, 0.9, 4.4, 
-				Color(1, 0.72, 0.42, 0.98), 16.0, 0.52)
-			_beam114(tc + Vector2(-96, -84), tc + Vector2(96, 60), 
-				Color(1, 0.85, 0.5, 0.95), 9.0, 0.42)
-			_beam114(tc + Vector2(96, -84), tc + Vector2(-96, 60), 
-				Color(1, 0.85, 0.5, 0.95), 9.0, 0.42)
-			_real_boom119(m.pos, Color(1, 0.44, 0.28), 
-				215.0, 1.5, "fire")
-			_aura119(player_pos, Color(1, 0.4, 0.28), 1.15, 0.8)
-			_skill_impact110(tc, cast_color, 1.7)
-			for other in monsters:
-				if other.alive and m.pos.distance_to(other.pos) < 165.0:
-					_damage_monster(other, 
-						dmg if other == m else int(dmg * 0.72), 
-						cast_color, "skill", crit and other == m)
+			_berserk_cross_rend(m, dmg, crit)
 		"necromancer":
 			_sfx("cast", -4.0, 0.82)
 			_vfx_anim("shadowportal", tc, 1.45, 0.85)
@@ -62891,6 +62809,12 @@ func _start_skill_anim162(idx: int, kind: String,
 	# kedua di samping hero (100-300 ms) dan menimpa pose
 	# bidik. Matikan; VFX baru + anjing pendamping asli.
 	if _is_adv() and _eff_class() == "ranger":
+		skill_anim162_t = 0.0
+		return
+	# Berserker adv: sheet skillanim menimpa hero dan
+	# pentagram lama dobel. Matikan; dua kapak di tangan
+	# hero yang dianimasikan, tanpa spawn kapak raksasa.
+	if _is_adv() and _eff_class() == "berserker":
 		skill_anim162_t = 0.0
 		return
 
@@ -63542,7 +63466,7 @@ func _use_skill(idx: int) -> void :
 		if not m.is_empty():
 			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker"]):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63580,12 +63504,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_bfx_ranger_skill_fx(idx, m, color)
+	elif _is_adv() and _eff_class() == "berserker":
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_berserk_skill_fx(idx, m, color)
 	elif _is_adv():
 		_adv_skill_fx114(idx, m, color)
 	# Swordmaster/Archer/Barbarian/Mage/Assassin/Saint:
 	# efek lama dihapus, cukup spritesheet VFX + lingkaran
 	# casting. Paladin (adv) tetap efek lamanya.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker"]):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63612,7 +63540,7 @@ func _use_skill(idx: int) -> void :
 			buff_mult = float(def.mult) * power
 			buff_symbol = str(def.symbol)
 			_sfx("levelup", -6.0, 1.15)
-			if not (class_key in ["barbarian", "assassin"] and not _is_adv()):
+			if not (class_key in ["barbarian", "assassin"] and not _is_adv()) and not (_is_adv() and _eff_class() == "berserker"):
 				_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 84.0, 0.55)
 				if not _is_adv():
 					_real_boom119(player_pos, color, 165.0, 0.95, 
@@ -63640,6 +63568,10 @@ func _use_skill(idx: int) -> void :
 				# Elemental Wolf: anjing pendamping asli
 				# menggigit 3x, total damage sama.
 				_ranger_wolf_bites(m, dmg, color)
+			elif _is_adv() and _eff_class() == "berserker" and idx == 2:
+				# Twin Axe Maelstrom: berputar ~1 dtk,
+				# damage sekali di akhir (asli 1 hit).
+				_berserk_maelstrom(m, def, dmg, color)
 			else:
 				_ranger_generic_aoe(idx, kind, m, def, dmg, color, power)
 		"barrage":
@@ -63999,6 +63931,223 @@ func _ranger_wolf_bites(m: Dictionary, dmg: int, color: Color) -> void:
 func _ranger_walk_step(t: float) -> float:
 	return 0.06
 
+
+# --- VFX Berserker (revisi lokal v3.12) ---
+# Dua kapak di tangan hero yang dianimasikan. Tanpa spawn
+# kapak raksasa/karakter tambahan, tanpa pentagram, ledakan
+# jamur, atau pilar cahaya. Damage/buff/cooldown tidak diubah.
+
+func _berserk_slash(a: Vector2, b: Vector2, color: Color,
+		width: = 13.0, dur: = 0.38, bow: = 26.0, hold: = 0.0) -> void:
+	# Tebasan melengkung meruncing di kedua ujung.
+	var mid: = (a + b) * 0.5
+	var perp: = Vector2(-(b - a).y, (b - a).x).normalized()
+	var ctrl: = mid + perp * bow
+	for layer in range(2):
+		var line: = Line2D.new()
+		var pts: = PackedVector2Array()
+		for i in range(17):
+			var t: = float(i) / 16.0
+			pts.append(a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t))
+		line.points = pts
+		line.width = width * (1.9 if layer == 0 else 1.0)
+		line.default_color = Color(color.r, color.g, color.b,
+			0.32 if layer == 0 else 0.98)
+		if layer == 1:
+			# Inti merah pekat blend normal: additive di atas
+			# monster hijau tercuci jadi putih/kuning pucat.
+			line.default_color = Color(0.88, 0.1, 0.06, 0.98)
+		else:
+			line.material = _fx110_add_mat()
+		line.z_index = 47 + layer
+		var wc: = Curve.new()
+		wc.add_point(Vector2(0, 0.05))
+		wc.add_point(Vector2(0.45, 1.0))
+		wc.add_point(Vector2(1, 0.05))
+		line.width_curve = wc
+		add_child(line)
+		var tw: = create_tween()
+		if hold > 0.0:
+			tw.tween_interval(hold)
+		tw.tween_property(line, "width", line.width * 0.3, dur)
+		tw.parallel().tween_property(line, "modulate:a", 0.0, dur) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.chain().tween_callback(line.queue_free)
+
+func _berserk_aura_tick() -> void:
+	# Aura oval lembut berlapis mengelilingi badan, hanya
+	# berdenyut sedikit. Tanpa lidah/segitiga solid di bawah
+	# karakter saat raungan maupun serangan biasa.
+	var ground: = player_pos
+	for layer in range(3):
+		var halo: = Polygon2D.new()
+		var halo_pts: = PackedVector2Array()
+		var rx: = 54.0 - layer * 9.0
+		var ry: = 68.0 - layer * 10.0
+		for i in range(36):
+			var ha: = TAU * float(i) / 36.0
+			halo_pts.append(Vector2(cos(ha) * rx, sin(ha) * ry))
+		halo.polygon = halo_pts
+		halo.color = Color(0.9, 0.12, 0.07, 0.13 + layer * 0.07)
+		halo.position = ground + Vector2(0, -38)
+		halo.z_index = 43
+		halo.material = _fx110_add_mat()
+		halo.scale = Vector2.ONE * 0.97
+		add_child(halo)
+		var htw: = create_tween()
+		htw.tween_property(halo, "scale", Vector2.ONE * 1.03, 0.27) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		htw.tween_property(halo, "scale", Vector2.ONE * 0.99, 0.28) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		htw.parallel().tween_property(halo, "modulate:a", 0.0, 0.28)
+		htw.chain().tween_callback(halo.queue_free)
+	var fx: = 1.0 if facing.x >= 0 else -1.0
+	_glow_disc110(player_pos + Vector2(fx * 9.0, -59.0),
+		Color(1, 0.22, 0.14), 9.0, 0.55, 0.8, 48)
+	_glow_disc110(player_pos + Vector2(fx * 22.0, -25.0),
+		Color(1, 0.3, 0.16), 16.0, 0.55, 0.82, 48)
+	_glow_disc110(player_pos + Vector2(fx * 22.0, -25.0),
+		Color(1, 0.62, 0.3), 8.0, 0.55, 0.82, 49)
+	_glow_disc110(player_pos + Vector2(-fx * 18.0, -25.0),
+		Color(1, 0.3, 0.16), 15.0, 0.55, 0.82, 48)
+	_glow_disc110(player_pos + Vector2(-fx * 18.0, -25.0),
+		Color(1, 0.62, 0.3), 7.0, 0.55, 0.82, 49)
+
+func _berserk_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void:
+	_adv_motif114("berserker", idx, "berserk_revtotal")
+	if idx == 1:
+		# Bloodrage: meraung, gelombang merah pendek dari
+		# badan, tanpa ledakan. Buff +30% ATK 7 dtk tetap.
+		berserk_roar_t = 0.55
+		atk_anim_max = 0.55
+		atk_anim_t = 0.55
+		_sfx("boom", -7.0, 0.55)
+		# Satu gelombang merah tebal terasa dari raungan.
+		_ring_fx(player_pos + Vector2(0, -6),
+			Color(1, 0.26, 0.16, 0.96), 132.0, 0.5, 20.0)
+		_berserk_aura_tick()
+		_dust119(player_pos + Vector2(0, 4), 3, 0.8,
+			Color(0.85, 0.6, 0.45))
+		shake_t = maxf(shake_t, 0.24)
+	elif idx == 2:
+		# Maelstrom: ancang putar di _berserk_maelstrom.
+		pass
+	# idx 0 Cross Axe Rend: tebasan X di release setelah cast.
+
+func _berserk_cross_rend(m: Dictionary, dmg: int,
+		crit: bool) -> void:
+	# Maju sedikit, dua tebasan menyilang membentuk X merah
+	# di musuh; damage keluar tepat saat X terbentuk.
+	var tc: Vector2 = m.pos + Vector2(0, -46)
+	facing = (m.pos - player_pos).normalized()
+	var step: = player_pos + facing * 34.0
+	if player_pos.distance_to(m.pos) > 96.0:
+		player_pos = _collide(step, 18)
+	atk_anim_max = 0.42
+	atk_anim_t = 0.42
+	lunge_t = 0.2
+	lunge_max = 0.2
+	_sfx("slash", -4.0, 0.82)
+	# Tebasan kiri dulu, lalu kanan; X 1,3x ukuran lama dan
+	# ditahan penuh 0,35 dtk sebelum memudar bersama.
+	_berserk_slash(tc + Vector2(-101, -94), tc + Vector2(94, 75),
+		Color(1, 0.3, 0.22), 25.0, 0.28, 39.0, 0.53)
+	var tw: = create_tween()
+	tw.tween_interval(0.18)
+	tw.tween_callback(func() -> void:
+		_sfx("slash", -4.0, 0.95)
+		_berserk_slash(tc + Vector2(101, -94),
+			tc + Vector2(-94, 75),
+			Color(1, 0.42, 0.26), 25.0, 0.28, -39.0, 0.35)
+		# X terbentuk: kilatan titik silang, percikan,
+		# guncangan layar kecil, damage sekarang.
+		_glow_disc110(tc + Vector2(0, -6),
+			Color(1, 0.55, 0.35), 34.0, 0.26)
+		_spark_streaks110(tc + Vector2(0, -6),
+			Color(1, 0.5, 0.3), 10, 130.0)
+		_burst(tc + Vector2(0, -6), Color(1, 0.42, 0.28),
+			16, 170.0, 0.5, 60.0)
+		shake_t = maxf(shake_t, 0.22)
+		for other in monsters:
+			if other.alive and m.pos.distance_to(other.pos) < 165.0:
+				_damage_monster(other,
+					dmg if other == m else int(dmg * 0.72),
+					cast_color, "skill", crit and other == m))
+
+func _berserk_maelstrom(m: Dictionary, def: Dictionary,
+		dmg: int, color: Color) -> void:
+	# Berputar dengan kedua kapak ~1 dtk; jejak tebasan
+	# melingkar merah-oranye, debu dan serpihan di tanah.
+	# Skill asli 1 hit: damage sekali di akhir putaran,
+	# radius dan angka sama seperti AoE generik lama.
+	var radius_eff: = float(def.radius) \
+		* (1.0 + 0.03 * float(_job_skill_level(2) - 1))
+	berserk_spin_t = 1.0
+	atk_anim_max = 1.0
+	atk_anim_t = 1.0
+	_sfx("slash", -5.0, 0.7)
+	var center: = player_pos
+	for k in range(9):
+		var tw: = create_tween()
+		tw.tween_interval(k * 0.11)
+		var kk: = k
+		tw.tween_callback(func() -> void:
+			var a0: = kk * 1.35
+			# Dua jejak kapak berlawanan arah, elips tanah.
+			for side in range(2):
+				var arc: = Line2D.new()
+				var pts: = PackedVector2Array()
+				for i in range(21):
+					var a: = a0 + side * PI \
+						+ 2.4 * float(i) / 20.0
+					pts.append(Vector2(cos(a) * 108.0,
+						sin(a) * 46.0 - 30.0))
+				arc.points = pts
+				arc.width = 17.0
+				arc.default_color = Color(0.92,
+					0.2 + 0.14 * side, 0.08, 0.95)
+				arc.position = center
+				arc.z_index = 47
+				var wc: = Curve.new()
+				wc.add_point(Vector2(0, 0.08))
+				wc.add_point(Vector2(0.5, 1.0))
+				wc.add_point(Vector2(1, 0.08))
+				arc.width_curve = wc
+				add_child(arc)
+				var atw: = create_tween()
+				atw.set_parallel(true)
+				atw.tween_property(arc, "width", 4.0, 0.3)
+				atw.tween_property(arc, "modulate:a", 0.0, 0.3)
+				atw.chain().tween_callback(arc.queue_free)
+			_dust119(center + Vector2(rng.randf_range(-70, 70),
+				rng.randf_range(-8, 14)), 2, 0.9,
+				Color(0.85, 0.62, 0.45))
+			_debris119(center + Vector2(rng.randf_range(-80, 80),
+				rng.randf_range(-4, 12)), 3, 0.8,
+				Color(1, 0.5, 0.3))
+			_sfx("slash", -9.0, 0.85 + kk * 0.05))
+	var tw2: = create_tween()
+	tw2.tween_interval(0.95)
+	tw2.tween_callback(func() -> void:
+		berserk_spin_t = 0.0
+		shake_t = maxf(shake_t, 0.2)
+		_ring_fx(center + Vector2(0, 6),
+			Color(1, 0.48, 0.3, 0.9), radius_eff, 0.45)
+		for other in monsters:
+			if other.alive and center.distance_to(other.pos) \
+					< radius_eff:
+				var roll: = _roll_crit()
+				_damage_monster(other,
+					int(dmg * float(roll[1])
+						* (1.0 if other == m else 0.78)),
+					color, "skill",
+					bool(roll[0]) and other == m)
+			# Knockback lama _adv_skill_fx114 dipertahankan.
+			if other.alive and other.hp > 0 and \
+			center.distance_to(other.pos) <= 210.0:
+				other.vel += (other.pos - center) \
+					.normalized() * 230.0)
 
 func _ranger_generic_aoe(idx: int, kind: String, m: Dictionary, def: Dictionary, dmg: int, color: Color, power: float) -> void :
 	var center: Vector2 = player_pos if kind == "aoe_self" else m.pos
@@ -66056,6 +66205,8 @@ func _process(delta: float) -> void :
 	atk_anim_t = maxf(0, atk_anim_t - delta)
 	skill_anim162_t = maxf(0.0, skill_anim162_t - delta)
 	ranger_aim_t = maxf(0.0, ranger_aim_t - delta)
+	berserk_roar_t = maxf(0.0, berserk_roar_t - delta)
+	berserk_spin_t = maxf(0.0, berserk_spin_t - delta)
 	ranger_flash_t = maxf(0.0, ranger_flash_t - delta)
 	venom_idle_t = maxf(0.0, venom_idle_t - delta)
 	warcry_pose_t = maxf(0.0, warcry_pose_t - delta)
@@ -66355,6 +66506,13 @@ func _process(delta: float) -> void :
 		tex_key = "char_assassin_%s_idle" % dir_name
 	if ranger_aim_t > 0.0 and _eff_class() == "ranger":
 		tex_key = "char_ranger_%s_atk%d" % [dir_name, 2 if ranger_flash_t > 0.0 else 1]
+	if berserk_roar_t > 0.0 and _eff_class() == "berserker":
+		tex_key = "char_berserker_%s_atk1" % dir_name
+	if berserk_spin_t > 0.0 and _eff_class() == "berserker":
+		var spin_fr: = int((1.0 - berserk_spin_t) / 0.11) % 3
+		tex_key = "char_berserker_side_atk%d" % spin_fr
+		dir_name = "side"
+		player_flip146 = int((1.0 - berserk_spin_t) / 0.22) % 2 == 1
 	if boss21_celebrate_t > 0.0 and not moving and atk_anim_t <= 0.0 \
 		and venom_idle_t <= 0.0:
 		dir_name = "down"
@@ -68513,6 +68671,94 @@ func _qa_ranger_vfx() -> void:
 		for fi in range(frames.size()):
 			frames[fi].save_png(ProjectSettings.globalize_path("res://shots_ranger_vfx/skill%d_%03d.png" % [idx, fi]))
 	print("QA_RANGER_VFX done")
+	get_tree().quit()
+
+func _qa_berserker_vfx() -> void:
+	# Capture GIF dari game asli: map Verdant + UI asli,
+	# Berserker adv lawan slime, 3 skill berurutan.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(0)
+	_apply_zone()
+	class_key = "barbarian"
+	job_levels["barbarian"] = maxi(_job_level("barbarian"), ADV_REQ_JLV)
+	adv_unlocked["barbarian"] = true
+	adv_active["barbarian"] = true
+	invuln_t = 999.0
+	elite_timer = 9999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var m: Dictionary = {}
+	for cand in monsters:
+		if cand.alive and str(cand.kind.tex) == "slime":
+			m = cand
+			break
+	if m.is_empty() and not monsters.is_empty():
+		m = monsters[0]
+	for other in monsters:
+		if other != m:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	m.pos += Vector2(700, 300)
+	player_pos = m.pos + Vector2(-330, -6)
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	m.kind = m.kind.duplicate()
+	m.kind.hp = 99999.0
+	m.hp = 99999.0
+	m.pos = player_pos + Vector2(140, 6)
+	m.home = m.pos
+	m.node.position = m.pos
+	m.node.visible = true
+	m.label.visible = true
+	m.vel = Vector2.ZERO
+	m.face = Vector2.LEFT
+	m.atk_t = 999.0
+	m.speed_mult = 0.0
+	_snap_camera()
+	Engine.max_fps = 20
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots_berserker_vfx"))
+	await get_tree().create_timer(0.9).timeout
+	print("QA_BERSERKER_VFX slime_visible=", m.node.visible, " tex=", str(m.kind.tex), " eff=", _eff_class(), " companion=", adv_companion != null)
+	var idxs: Array = [0, 1, 2]
+	for idx in idxs:
+		mp = _mp_max_total()
+		skill_cds = [0.0, 0.0, 0.0]
+		cast_t = 0.0
+		buff_t = 0.0
+		m.hp = 99999.0
+		m.pos = player_pos + Vector2(140, 6)
+		m.node.position = m.pos
+		print("QA_BERSERKER_VFX skill=", idx)
+		_use_skill(idx)
+		print("QA_BERSERKER_VFX skillanim_t=", skill_anim162_t, " name=", _skill_display_name(_job_skill(idx)))
+		var nframes: int = [50, 90, 60][idx]
+		# Simpan frame di memori dulu: save_png tiap frame
+		# memperlambat capture sehingga waktu game maju
+		# lebih cepat dari timestamp GIF (terlihat dipercepat).
+		var frames: Array = []
+		var t0: = Time.get_ticks_msec()
+		# Capture berbasis waktu GAME absolut: xvfb lambat
+		# membuat delta nyata besar; time_scale kecil +
+		# batas 0,05 dtk game/frame menjaga GIF realtime
+		# (frame 52 = 2,60 dtk, ledakan trap di 2,62 dtk).
+		Engine.time_scale = 0.15
+		var elapsed: = 0.0
+		while frames.size() < nframes:
+			await get_tree().process_frame
+			elapsed += get_process_delta_time()
+			while frames.size() < nframes and elapsed >= float(frames.size() + 1) * 0.05:
+				var img: = get_viewport().get_texture().get_image()
+				img.resize(640, 296)
+				frames.append(img)
+		Engine.time_scale = 1.0
+		print("QA_BERSERKER_CAPTURE skill=", idx, " frames=", frames.size(), " game_s=", snappedf(elapsed, 0.01), " real_ms=", Time.get_ticks_msec() - t0)
+		for fi in range(frames.size()):
+			frames[fi].save_png(ProjectSettings.globalize_path("res://shots_berserker_vfx/skill%d_%03d.png" % [idx, fi]))
+	print("QA_BERSERKER_VFX done")
 	get_tree().quit()
 
 func _qa_archer_vfx() -> void :
