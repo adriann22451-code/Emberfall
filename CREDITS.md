@@ -1,4 +1,4 @@
-# CREDITS — VFX Saint, War Cry, Frost Nova, Dragoon
+# CREDITS — VFX Saint, War Cry, Frost Nova, Dragoon, Ranger
 
 Sheet Saint, War Cry, dan Frost Nova dibuat sendiri untuk
 Emberfall dengan skrip Python (PIL + noise Perlin/fbm +
@@ -49,3 +49,9 @@ oleh Zico, jadi tidak dicatat/dikarang di sini. Sprite
 tidak digambar ulang; hanya latar putih dibuang jadi
 transparan, lalu diskala/diputar/dicerminkan. Izin
 komersial generator tersebut belum terkonfirmasi.
+
+## Ranger (revisi total lokal, tanpa sheet)
+Sheet Ranger frame 256 dan sprite crossbow/wolf tambahan
+DIHAPUS dari jalur skill. VFX kini bow di tangan hero,
+trap kecil gambar kode, dan anjing pendamping asli game.
+Tidak ada aset AI Ranger yang dipakai di revisi ini.

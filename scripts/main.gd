@@ -4605,7 +4605,7 @@ const ADV_SKILLS: = {
 		{"name": "Dragon Dive", "name_id": "Terjunan Naga", "symbol": "^", "sp": 20, "cd": 8.0, "dur": 0.0, "kind": "leap", "mult": 3.2, "radius": 170.0, "color": Color(1, 0.45, 0.2), "desc": "Leap high, slam down AoE", "desc_id": "Lompat tinggi, hantam tanah area"}, 
 		{"name": "Flame Spear Cyclone", "name_id": "Pusaran Tombak Api", "symbol": "@", "sp": 24, "cd": 9.0, "dur": 0.0, "kind": "aoe_self", "mult": 2.6, "radius": 240.0, "color": Color(1, 0.65, 0.3), "desc": "Full spinning spear slashes ALL monsters around", "desc_id": "Putaran tombak membabat semua monster sekitar"}], 
 	"ranger": [
-		{"name": "Ember Crossbow Barrage", "name_id": "Rentetan Crossbow Bara", "symbol": ">", "sp": 14, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.6, "radius": 0.0, "color": Color(1, 0.7, 0.35), "desc": "Three ember bolts from crossbow pistol", "desc_id": "Tiga baut bara crossbow pistol"}, 
+		{"name": "Ember Barrage", "name_id": "Rentetan Bara", "symbol": ">", "sp": 14, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.6, "radius": 0.0, "color": Color(1, 0.7, 0.35), "desc": "Five ember arrows in a row, last one biggest", "desc_id": "Lima panah bara beruntun, terakhir paling besar"}, 
 		{"name": "Venom Bolt Trap", "name_id": "Perangkap Baut Racun", "symbol": "*", "sp": 16, "cd": 9.0, "dur": 4.0, "kind": "slow_target", "mult": 1.8, "radius": 155.0, "color": Color(0.55, 0.95, 0.45), "desc": "Venom burst, slows monsters 4s", "desc_id": "Ledakan racun, monster melambat 4 dtk"}, 
 		{"name": "Elemental Wolf Barrage", "name_id": "Rentetan Elemen Serigala", "symbol": "v", "sp": 26, "cd": 9.0, "dur": 0.0, "kind": "aoe_target", "mult": 3.1, "radius": 185.0, "color": Color(0.85, 0.95, 0.55), "desc": "Rapid elemental bolt explosions + wolves lunge", "desc_id": "Ledakan panah elemen cepat beruntun + serigala menerkam"}], 
 	"berserker": [
@@ -5918,6 +5918,16 @@ var adv_companion_walk_t: = 0.0
 var adv_companion_dir: = "down"
 var adv_companion_sector8: = 2
 var adv_companion_t: = 0.0
+# Ranger revisi total: anjing pendamping asli yang menyerang
+# (bukan spawn salinan); busy>0 menahan logika follow.
+var ranger_companion_busy_t: = 0.0
+var ranger_companion_bite_t: = 0.0
+var ranger_companion_aura: Color = Color.WHITE
+var ranger_companion_face_x: = 1.0
+var ranger_aim_t: = 0.0
+var ranger_flash_t: = 0.0
+# Ember Barrage: ledakan api saja, tanpa hit/bintang lama.
+var ranger_ember_hit: = false
 var adv_spirits: Array = []
 const PET_PRICE_SILVER: = 100000
 
@@ -12311,6 +12321,9 @@ func _ready() -> void :
 		if arg == "--qa-assassin-pose":
 			qa_mode = true
 			call_deferred("_qa_assassin_pose")
+		if arg == "--shot-ranger-vfx":
+			qa_mode = true
+			call_deferred("_qa_ranger_vfx")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--shot-regen":
@@ -12696,7 +12709,8 @@ func _ready() -> void :
 		and "--qa-archer-vfx" not in OS.get_cmdline_user_args() \
 		and "--qa-assassin-pose" not in OS.get_cmdline_user_args() \
 		and "--qa-death" not in OS.get_cmdline_user_args() \
-		and "--qa-hp-regen" not in OS.get_cmdline_user_args():
+		and "--qa-hp-regen" not in OS.get_cmdline_user_args() \
+	and "--shot-ranger-vfx" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
 	_chat("Sistem", "Silver adalah mata uang game. Dapatkan dari berburu dan menjual loot. Gold untuk fitur premium.", "System", "Silver is the game currency. Earn it by hunting and selling loot. Gold is for premium features.")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
@@ -62061,80 +62075,9 @@ func _adv_skill_fx114(idx: int, m: Dictionary, color: Color) -> void :
 						_vfx_anim("fire", other.pos + Vector2(0, -40), 
 							1.05, 0.66)
 		"ranger":
-			if idx == 0:
-				_adv_motif114(eff, idx, "crossbow_charge")
-				for k in range(5):
-					var off: = Vector2( - facing.y, facing.x)\
-					* float(k - 2) * 22.0
-					_beam114(hp114 + off, tc + off * 0.4, 
-						Color(1, 0.78, 0.4, 0.75), 3.6, 0.55)
-				_glyph114(player_pos + Vector2(0, 8), 
-					Color(0.62, 0.95, 0.52, 0.9), 84.0, 0.62, 5)
-			elif idx == 1:
-				_adv_motif114(eff, idx, "venom_trap")
-				_real_boom119(tp, Color(0.55, 0.98, 0.42), 
-					160.0, 1.0, "element")
-				_glyph114(tp + Vector2(0, 10), 
-					Color(0.52, 0.98, 0.42, 0.95), 150.0, 0.85, 7)
-				for k in range(6):
-					var a: = TAU * float(k) / 6.0
-					var from_v: = tp + Vector2(cos(a), sin(a) * 0.5) * 128.0
-					_beam114(from_v + Vector2(0, -8), tc, 
-						Color(0.6, 1, 0.45, 0.9), 5.0, 0.5)
-				_shards114(tc, Color(0.62, 1, 0.48), 12, 150.0, true)
-				_pillar114(tp + Vector2(0, 8), 
-					Color(0.5, 0.95, 0.42), 190.0, 70.0, 0.66)
-			else:
-				_adv_motif114(eff, idx, "elemental_wolf_barrage")
-
-
-				_creature114("pet_ranger_wolf_side_atk1", 
-					adv_companion_pos + Vector2(0, -20)
-						if adv_companion_node else hp114, 
-					tp + Vector2(0, -26), 
-					Color(0.95, 0.97, 1, 0.96), 0.72, 0.52, 88.0)
-				for k in range(9):
-					var off2: = Vector2(rng.randf_range(-130, 130), 
-						rng.randf_range(-46, 30))
-					_beam114(tp + off2 + Vector2(-70, -230), 
-						tp + off2, Color(1, 0.82, 0.45, 0.95), 
-						4.2, 0.48)
-				_glyph114(tp + Vector2(0, 10), 
-					Color(0.85, 0.95, 0.55, 0.9), 162.0, 0.8, 6)
-				_real_boom119(tp, Color(1, 0.72, 0.36), 
-					190.0, 1.15, "element")
-
-
-				ranger114_boom += 14
-				var elem114: = [Color(1, 0.55, 0.22), 
-					Color(0.52, 0.86, 1), Color(0.78, 0.62, 1), 
-					Color(0.55, 0.98, 0.45)]
-				var elem_vfx114: = ["fire", "ice", "arcane", "arcane"]
-				for k in range(14):
-					var etw: = create_tween()
-					etw.tween_interval(k * 0.055)
-					var kk: = k
-					var epos: = tp + Vector2(
-						rng.randf_range(-150, 150), 
-						rng.randf_range(-62, 52))
-					etw.tween_callback( func() -> void :
-						var ecol: Color = elem114[kk % 4]
-						_beam114(epos + Vector2(-64, -250), epos, 
-							Color(ecol.r, ecol.g, ecol.b, 0.98), 
-							5.0, 0.3)
-						_vfx_anim(elem_vfx114[kk % 4], 
-							epos + Vector2(0, -30), 0.92, 0.52)
-						_skill_impact110(epos + Vector2(0, -24), 
-							ecol, 0.92)
-						_shards114(epos + Vector2(0, -30), ecol, 
-							6, 118.0)
-						_sfx("boom", -9.0, 1.25 + kk * 0.03)
-						for other in monsters:
-							if other.alive and other.hp > 0 and \
-							epos.distance_to(other.pos) < 82.0:
-								_damage_monster(other, 
-									maxi(1, int(_total_atk() * 0.2)), 
-									ecol, "skill"))
+			# Jalur lama dimatikan total: tanpa bow raksasa,
+			# tanpa salinan anjing/serigala, tanpa pentagram.
+			_adv_motif114(eff, idx, "ranger_revtotal")
 		"berserker":
 			if idx == 0:
 				_adv_motif114(eff, idx, "cross_axe_charge")
@@ -62272,7 +62215,7 @@ func _adv_skill_fx114(idx: int, m: Dictionary, color: Color) -> void :
 					var from_c: = tp + Vector2(cos(a) * 178.0, 
 						sin(a) * 72.0)
 					var ctw: = create_tween()
-					ctw.tween_interval(k * 0.13)
+					ctw.tween_interval(k * 0.16)
 					var fc: = from_c
 					ctw.tween_callback( func() -> void :
 						_ghost114(fc, Color(0.72, 0.48, 1), 
@@ -62365,23 +62308,27 @@ func _adv_release_fx114(m: Dictionary, dmg: int, crit: bool) -> void :
 			_skill_impact110(tc, cast_color, 1.55)
 			_damage_monster(m, dmg, cast_color, "skill", crit)
 		"ranger":
-			_sfx("bow", -4.0, 1.15)
+			# Ember Barrage: 5 panah api dari bow di tangan,
+			# trail bara, ledakan kecil tiap kena, terakhir
+			# paling besar. Total damage sama (jumlah share=1).
+			var shares: = [0.16, 0.16, 0.18, 0.2, 0.3]
+			ranger_aim_t = 1.15
 			for k in range(5):
 				var tw: = create_tween()
-				tw.tween_interval(k * 0.09)
+				tw.tween_interval(k * 0.13)
 				var kk: = k
 				tw.tween_callback( func() -> void :
 					if m.alive:
-						_shoot(m, maxi(1, dmg / 5), 
-							Color(1, 0.76, 0.38) if kk % 2 == 0
-								else Color(0.62, 1, 0.48), 
-							880.0, true, crit and kk == 0, "skill"))
-			_creature114("pet_ranger_wolf_side_atk1", 
-				player_pos + Vector2(0, -18), m.pos + Vector2(0, -24), 
-				Color(0.95, 0.97, 1, 0.97), 0.74, 0.44, 82.0)
-			_skill_impact110(hp114 + facing * 46.0, cast_color, 0.85)
-			_real_boom119(m.pos, Color(1, 0.7, 0.36), 
-				150.0, 0.95, "element")
+						ranger_aim_t = maxf(ranger_aim_t, 0.45)
+						ranger_flash_t = 0.09
+						facing = (m.pos - player_pos).normalized()
+						var muzzle: Vector2 = player_pos + facing * 38.0 + Vector2(0, -41)
+						_glow_disc110(muzzle, Color(1.0, 0.72, 0.3), 20.0, 0.16)
+						_sfx("bow", -5.0, 1.05 + kk * 0.07)
+						_shoot(m, maxi(1, int(dmg * shares[kk])),
+							Color(1, 0.55, 0.15), 760.0, true,
+							crit and kk == 4, "skill", "",
+							2.1 if kk == 4 else 1.25, muzzle, true))
 		"berserker":
 			_sfx("boom", -2.0, 0.62)
 			shake_t = maxf(shake_t, 0.4)
@@ -62771,7 +62718,7 @@ func _attack() -> void :
 				_damage_monster(m2, int((_total_atk() * 0.7 + rng.randi_range(-2, 4)) * float(roll4[1])), 
 					Color(0.82, 0.62, 1), "normal", bool(roll4[0])))
 
-func _shoot(m: Dictionary, dmg: int, color: Color, speed: float, arrow: bool, crit: = false, kind: = "", vfx_kind: = "") -> void :
+func _shoot(m: Dictionary, dmg: int, color: Color, speed: float, arrow: bool, crit: = false, kind: = "", vfx_kind: = "", boom_scale: = 1.0, from_pos: Vector2 = Vector2.ZERO, ember: = false) -> void :
 	if vfx_kind != "":
 
 
@@ -62803,30 +62750,37 @@ func _shoot(m: Dictionary, dmg: int, color: Color, speed: float, arrow: bool, cr
 	var p: = Polygon2D.new()
 	if arrow:
 		p.polygon = PackedVector2Array([Vector2(16, 0), Vector2(6, -3), Vector2(-10, -2), Vector2(-14, -6), Vector2(-11, 0), Vector2(-14, 6), Vector2(-10, 2), Vector2(6, 3)])
-		p.color = Color(0.92, 0.8, 0.58)
+		p.color = Color(1.0, 0.42, 0.08) if ember else Color(0.92, 0.8, 0.58)
 	else:
 		p.polygon = PackedVector2Array([Vector2(16, 0), Vector2(6, -7), Vector2(-8, -11), Vector2(-17, 0), Vector2(-8, 11), Vector2(6, 7)])
 		p.color = color
-	p.position = player_pos + Vector2(0, -42)
+	p.position = from_pos if from_pos != Vector2.ZERO else player_pos + Vector2(0, -42)
 	p.z_index = 40
-	if not arrow:
+	if ember:
+		# Panah api 2x, inti kuning di dalam badan oranye.
+		p.scale = Vector2.ONE * 2.0
+		var core: = Polygon2D.new()
+		core.polygon = PackedVector2Array([Vector2(15, 0), Vector2(4, -2.2), Vector2(-9, -1.2), Vector2(-9, 1.2), Vector2(4, 2.2)])
+		core.color = Color(1.0, 0.92, 0.35)
+		p.add_child(core)
+	elif not arrow:
 		p.scale = Vector2.ONE * 1.7
 	add_child(p)
 	var trail: = CPUParticles2D.new()
-	trail.amount = 22
-	trail.lifetime = 0.34
+	trail.amount = 40 if ember else 22
+	trail.lifetime = 0.42 if ember else 0.34
 	trail.local_coords = false
 	trail.direction = Vector2.LEFT
 	trail.spread = 26.0
 	trail.initial_velocity_min = 18.0
 	trail.initial_velocity_max = 46.0
 	trail.gravity = Vector2(0, -36)
-	trail.scale_amount_min = 2.2
-	trail.scale_amount_max = 4.6
-	trail.color = Color(color.r, color.g, color.b, 0.85) if not arrow else _weapon_fx_color(0.7)
+	trail.scale_amount_min = 4.5 if ember else 2.2
+	trail.scale_amount_max = 9.0 if ember else 4.6
+	trail.color = Color(1.0, 0.48, 0.1, 0.95) if ember else (Color(color.r, color.g, color.b, 0.9) if (not arrow or kind == "skill") else _weapon_fx_color(0.7))
 	p.add_child(trail)
 	trail.emitting = true
-	projectiles.append({"node": p, "target": m, "speed": speed, "dmg": dmg, "color": color, "crit": crit, "kind": kind})
+	projectiles.append({"node": p, "target": m, "speed": speed, "dmg": dmg, "color": color, "crit": crit, "kind": kind, "boom_scale": boom_scale, "ember": ember})
 
 const MAGE_ELEMENTS: = ["ice", "fire", "tornado", "arcane"]
 
@@ -62933,6 +62887,12 @@ func _start_skill_anim162(idx: int, kind: String,
 	if class_key == "assassin" and not _is_adv():
 		skill_anim162_t = 0.0
 		return
+	# Ranger adv: sheet skillanim_ranger* berisi anjing
+	# kedua di samping hero (100-300 ms) dan menimpa pose
+	# bidik. Matikan; VFX baru + anjing pendamping asli.
+	if _is_adv() and _eff_class() == "ranger":
+		skill_anim162_t = 0.0
+		return
 
 
 
@@ -62956,7 +62916,7 @@ func _start_skill_anim162(idx: int, kind: String,
 	# pentagram lama dihapus, gelombang/cincin sheet baru
 	# sudah cukup. Skill Barbarian/Mage lain + Berserker/
 	# Necromancer tidak berubah.
-	var no_pentagram163: = (_is_adv() and _eff_class() == "dragoon") or (not _is_adv() and (
+	var no_pentagram163: = (_is_adv() and _eff_class() in ["dragoon", "ranger"]) or (not _is_adv() and (
 		class_key == "healer"
 		or (class_key == "barbarian" and idx == 1)
 		or (class_key == "mage" and idx == 1)))
@@ -63582,7 +63542,7 @@ func _use_skill(idx: int) -> void :
 		if not m.is_empty():
 			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() == "dragoon"):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger"]):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63616,12 +63576,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_bfx_dragoon_skill_fx(idx, m, color)
+	elif _is_adv() and _eff_class() == "ranger":
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_bfx_ranger_skill_fx(idx, m, color)
 	elif _is_adv():
 		_adv_skill_fx114(idx, m, color)
 	# Swordmaster/Archer/Barbarian/Mage/Assassin/Saint:
 	# efek lama dihapus, cukup spritesheet VFX + lingkaran
 	# casting. Paladin (adv) tetap efek lamanya.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() == "dragoon"):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger"]):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63668,53 +63632,16 @@ func _use_skill(idx: int) -> void :
 				"+%d%% ATK - %.0fs" % [int(buff_mult * 100.0), buff_t], 
 				color.lightened(0.3), 18)
 		"aoe_self", "aoe_target", "slow_target", "leap":
-			var center: Vector2 = player_pos if kind == "aoe_self" else m.pos
-			if kind == "leap":
-				_burst(player_pos + Vector2(0, -30), color, 24, 130.0, 0.5, 40.0)
-				if _eff_class() != "dragoon":
-					player_pos = _collide(m.pos - facing * 66.0, 18)
-				center = m.pos
-				shake_t = 0.32
-			var radius_eff: = float(def.radius) * (1.0 + 0.03 * float(_job_skill_level(idx) - 1))
-			_sfx("boom", -4.0, 0.8 if kind == "leap" else 1.0)
-			if _eff_class() == "necromancer":
-				_vfx_anim("shadowportal", center + Vector2(0, -30), 1.25, 0.85)
-			elif class_key == "mage" and idx == 1 and _is_adv():
-				_vfx_anim("ice", center + Vector2(0, 8), 1.55, 0.85, false, 0.0, true)
-			elif class_key == "mage" and idx == 2 and _is_adv():
-				_vfx_anim("fire", center + Vector2(0, -30), 1.35, 0.9)
-				shake_t = maxf(shake_t, 0.3)
-			elif class_key == "hunter":
-				_slash_fx(Color(color, 0.85))
-			if _eff_class() in ["healer", "paladin"] and idx == 2:
-				_heal_player(minf(0.16, 0.1 * power))
-			if not _is_adv() and class_key not in ["huntress", "barbarian", "mage", "healer"]:
-				_real_boom119(center, color, radius_eff * 1.05, 
-					1.2, _style119(_eff_class()))
-				_aura119(player_pos, color, 1.05, 0.8)
-			if not (class_key in ["mage", "healer"] and not _is_adv()):
-				_skill_impact110(center + Vector2(0, -16), color, 1.2)
-				_burst(center + Vector2(0, -34), color, 42, 260.0, 0.75, 60.0)
-			# Archer/Barbarian/Mage/Saint: ring garis lama dihapus.
-			if not (class_key in ["huntress", "barbarian", "mage", "healer"] and not _is_adv()):
-				_ring_fx(center + Vector2(0, 6), Color(color, 0.95), 
-					radius_eff, 0.55)
-			var slow_dur: float = float(def.get("slow_dur", def.dur if kind == "slow_target" else 0.0))\
-			* (1.0 + 0.08 * float(_job_skill_level(idx) - 1))
-			for other in monsters:
-				if other.alive and center.distance_to(other.pos) < radius_eff:
-					if slow_dur > 0:
-						other["slow_t"] = slow_dur
-						_float_text(other.pos + Vector2(0, -96), 
-							"%.0fs" % slow_dur, Color(0.65, 0.9, 1), 16)
-					var roll: = _roll_crit()
-					if _eff_class() in ["huntress", "ranger"] and idx == 2:
-						_shoot(other, int(dmg * float(roll[1])), color, 
-							820.0, true, bool(roll[0]), "skill")
-					else:
-						_damage_monster(other, 
-							int(dmg * float(roll[1]) * (1.0 if other == m else 0.78)), 
-							color, "skill", bool(roll[0]) and other == m)
+			if _is_adv() and _eff_class() == "ranger" and idx == 1:
+				# Venom Trap: pasang 3 trap kecil, damage+slow
+				# HANYA saat ledakan 2 dtk kemudian.
+				_ranger_venom_trap(m, dmg, color)
+			elif _is_adv() and _eff_class() == "ranger" and idx == 2:
+				# Elemental Wolf: anjing pendamping asli
+				# menggigit 3x, total damage sama.
+				_ranger_wolf_bites(m, dmg, color)
+			else:
+				_ranger_generic_aoe(idx, kind, m, def, dmg, color, power)
 		"barrage":
 			if _eff_class() == "shadowblade":
 
@@ -63782,6 +63709,346 @@ func _use_skill(idx: int) -> void :
 								color, "skill", bool(roll2[0])))
 	_refresh_ui()
 	_update_skill_hotbar()
+
+
+func _ranger_flame_tongues(pos: Vector2, bs: float) -> void:
+	# Lidah api meruncing + percikan garis, bukan titik bulat.
+	for i in range(9):
+		var a: = -PI * 0.85 + PI * 0.7 * float(i) / 8.0 + rng.randf_range(-0.12, 0.12)
+		var dir: = Vector2(cos(a), sin(a))
+		var len: = rng.randf_range(38.0, 66.0) * bs
+		var wid: = rng.randf_range(7.0, 12.0) * bs
+		var perp: = Vector2(-dir.y, dir.x)
+		var tongue: = Polygon2D.new()
+		tongue.polygon = PackedVector2Array([perp * wid, dir * len * 0.45 + perp * wid * 0.55, dir * len, dir * len * 0.45 - perp * wid * 0.55, -perp * wid])
+		# Ledakan terakhir (bs besar) oranye api pekat, bukan kuning.
+		tongue.color = Color(0.98, 0.34 + 0.04 * float(i % 3), 0.06, 0.95) if bs >= 2.0 else Color(1.0, 0.45 + 0.05 * float(i % 3), 0.12, 0.92)
+		tongue.material = _fx110_add_mat()
+		tongue.position = pos
+		tongue.z_index = 48
+		tongue.scale = Vector2.ONE * 0.35
+		add_child(tongue)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(tongue, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(tongue, "position", pos + dir * 14.0 * bs + Vector2(0, -10), 0.34)
+		tw.tween_property(tongue, "modulate:a", 0.0, 0.34).set_delay(0.08)
+		tw.chain().tween_callback(tongue.queue_free)
+	_glow_disc110(pos, Color(1.0, 0.42, 0.08) if bs >= 2.0 else Color(1.0, 0.8, 0.4), 30.0 * bs, 0.22)
+	_spark_streaks110(pos, Color(1.0, 0.45, 0.1) if bs >= 2.0 else Color(1.0, 0.72, 0.3), 8, 90.0 * bs)
+
+func _ranger_gas_cloud(center: Vector2, radius_eff: float) -> void:
+	# Kilatan singkat saat trap meledak.
+	_glow_disc110(center + Vector2(0, -18), Color(0.72, 1.0, 0.42), radius_eff * 0.58, 0.22, 0.72)
+	# Awan gas racun mengepul: dua lapis gumpalan lunak
+	# (luar samar tepi halus; inti 0,34, tumpang tindih
+	# gumpalan hasilnya ~0,6 dan monster tetap terlihat)
+	# naik+melebar ~1 dtk; monster tetap terlihat.
+	# JANGAN vertex_colors alpha 0 di semua titik:
+	# Polygon2D tanpa vertex tengah jadi tak terlihat.
+	for i in range(26):
+		var off: = Vector2(rng.randf_range(-0.75, 0.75), rng.randf_range(-0.18, 0.22)) * radius_eff
+		var r: = rng.randf_range(26.0, 52.0)
+		var delay: = rng.randf_range(0.0, 0.12)
+		var rise: = rng.randf_range(46.0, 84.0)
+		var grow: = rng.randf_range(1.35, 1.85)
+		for layer in [[1.0, 0.14, 46], [0.62, 0.34, 47]]:
+			var puff: = Polygon2D.new()
+			var pts: = PackedVector2Array()
+			for j in range(18):
+				var a: = TAU * float(j) / 18.0
+				var rr: = r * float(layer[0]) * (0.82 + 0.18 * sin(a * 3.0 + float(i)))
+				pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.72))
+			puff.polygon = pts
+			puff.color = Color(0.25, 0.95, 0.22, float(layer[1]))
+			puff.position = center + off + Vector2(0, -14)
+			puff.z_index = int(layer[2])
+			puff.scale = Vector2.ONE * 0.45
+			add_child(puff)
+			var tw: = create_tween()
+			tw.tween_interval(delay)
+			tw.set_parallel(true)
+			tw.tween_property(puff, "scale", Vector2.ONE * grow, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_property(puff, "position", puff.position + Vector2(off.x * 0.25, -rise), 1.0)
+			tw.tween_property(puff, "modulate:a", 0.0, 0.55).set_delay(0.45)
+			tw.chain().tween_callback(puff.queue_free)
+	_burst(center + Vector2(0, -20), Color(0.55, 1.0, 0.35), 18, 170.0, 0.8, -120.0)
+
+func _ranger_elem_bite(pos: Vector2, k: int) -> void:
+	# Elemen gigitan jelas: api lidah, es serpihan, petir kilat.
+	if k == 0:
+		_ranger_flame_tongues(pos, 0.95)
+	elif k == 1:
+		for i in range(18):
+			var shard: = Polygon2D.new()
+			var h: = rng.randf_range(16.0, 34.0)
+			shard.polygon = PackedVector2Array([Vector2(-4, 0), Vector2(0, -h), Vector2(4, 0), Vector2(0, 6)])
+			shard.color = Color(0.15, 0.9, 1.0, 1.0)
+			shard.position = pos + Vector2(rng.randf_range(-36, 36), rng.randf_range(-16, 18))
+			shard.rotation = rng.randf_range(-0.9, 0.9)
+			shard.z_index = 48
+			add_child(shard)
+			var tw: = create_tween()
+			tw.set_parallel(true)
+			tw.tween_property(shard, "position", shard.position + Vector2(rng.randf_range(-46, 46), rng.randf_range(34, 74)), 0.5)
+			tw.tween_property(shard, "rotation", shard.rotation + rng.randf_range(-2.4, 2.4), 0.5)
+			tw.tween_property(shard, "modulate:a", 0.0, 0.5)
+			tw.chain().tween_callback(shard.queue_free)
+		_glow_disc110(pos, Color(0.55, 0.88, 1.0), 40.0, 0.3)
+	else:
+		for i in range(6):
+			var bolt: = Line2D.new()
+			var x0: = rng.randf_range(-42, 42)
+			bolt.points = PackedVector2Array([Vector2(x0, -96), Vector2(x0 - 14, -52), Vector2(x0 + 8, -48), Vector2(x0 - 8, 2)])
+			bolt.width = 13.0
+			bolt.default_color = Color(1.0, 0.82, 0.05, 1.0)
+			bolt.material = _fx110_add_mat()
+			bolt.position = pos
+			bolt.z_index = 49
+			add_child(bolt)
+			var core: = Line2D.new()
+			core.points = bolt.points
+			core.width = 5.0
+			core.default_color = Color(1.0, 1.0, 0.92, 1.0)
+			core.material = _fx110_add_mat()
+			core.position = pos
+			core.z_index = 50
+			add_child(core)
+			var twc: = create_tween()
+			twc.tween_property(core, "modulate:a", 0.0, 0.3)
+			twc.tween_callback(core.queue_free)
+			var tw2: = create_tween()
+			tw2.tween_property(bolt, "modulate:a", 0.0, 0.3)
+			tw2.tween_callback(bolt.queue_free)
+		_glow_disc110(pos, Color(1.0, 0.88, 0.2), 76.0, 0.4)
+		_spark_streaks110(pos, Color(1.0, 0.94, 0.55), 9, 110.0)
+
+func _ranger_trap_node(pos: Vector2) -> Node2D:
+	# Trap kecil di tanah: alas gelap kontras, gigi besi,
+	# botol racun hijau. Bukan sprite raksasa.
+	var root: = Node2D.new()
+	root.position = pos
+	root.z_index = -2
+	var base: = Polygon2D.new()
+	var pts: = PackedVector2Array()
+	for i in range(24):
+		var a: = TAU * float(i) / 24.0
+		pts.append(Vector2(cos(a) * 34.0, sin(a) * 13.0))
+	base.polygon = pts
+	base.color = Color(0.08, 0.1, 0.07, 0.88)
+	root.add_child(base)
+	var ring: = Line2D.new()
+	var rpts: = PackedVector2Array()
+	for i in range(25):
+		var a2: = TAU * float(i) / 24.0
+		rpts.append(Vector2(cos(a2) * 36.0, sin(a2) * 14.0))
+	ring.points = rpts
+	ring.width = 3.0
+	ring.default_color = Color(0.45, 1.0, 0.3, 0.95)
+	root.add_child(ring)
+	for k in range(7):
+		var tooth: = Polygon2D.new()
+		var tx: = -24.0 + float(k) * 8.0
+		tooth.polygon = PackedVector2Array([Vector2(tx - 3, 2), Vector2(tx, -13 - (k % 2) * 4), Vector2(tx + 3, 2)])
+		tooth.color = Color(0.32, 0.34, 0.38, 1)
+		root.add_child(tooth)
+	var vial: = Polygon2D.new()
+	var vpts: = PackedVector2Array()
+	for i in range(16):
+		var a3: = TAU * float(i) / 16.0
+		vpts.append(Vector2(cos(a3) * 8.0, sin(a3) * 8.0))
+	vial.polygon = vpts
+	vial.position = Vector2(0, -8)
+	vial.color = Color(0.35, 1.0, 0.25, 1)
+	vial.name = "vial"
+	root.add_child(vial)
+	add_child(root)
+	return root
+
+func _ranger_venom_trap(m: Dictionary, dmg: int, color: Color) -> void:
+	# 3 trap kecil dilempar/dipasang di sekitar area musuh.
+	# TIMER: trap terakhir mendarat 0,62 dtk setelah cast,
+	# lalu fuse 2,00 dtk -> ledak 2,62 dtk setelah cast.
+	const TRAP_LAND_T: = 0.62
+	const TRAP_FUSE_T: = 2.00
+	# Damage + racun/slow HANYA saat ledakan, total sama.
+	var center: Vector2 = m.pos
+	var radius_eff: = 155.0 * (1.0 + 0.03 * float(_job_skill_level(1) - 1))
+	var slow_dur: = 4.0 * (1.0 + 0.08 * float(_job_skill_level(1) - 1))
+	var offsets: = [Vector2(-92, 36), Vector2(92, 36), Vector2(0, -78)]
+	var traps: Array = []
+	for k in range(3):
+		# Trap mendarat di darat dekat monster: titik air
+		# (sungai/danau) digeser ke tepi darat terdekat.
+		var dest: Vector2 = _stream_block(center + offsets[k], 42.0)
+		var node: = _ranger_trap_node(player_pos + Vector2(0, -46))
+		node.scale = Vector2.ONE * 0.55
+		traps.append(node)
+		var from: Vector2 = node.position
+		var tw: = create_tween()
+		tw.tween_interval(float(k) * 0.12)
+		tw.tween_method(func(t: float) -> void:
+			if is_instance_valid(node):
+				node.position = from.lerp(dest, t) + Vector2(0, -sin(t * PI) * 54.0)
+				node.rotation = t * 2.2
+				node.scale = Vector2.ONE * lerpf(0.55, 1.0, t),
+			0.0, 1.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func() -> void:
+			if is_instance_valid(node):
+				node.rotation = 0.0
+				_burst(dest + Vector2(0, -4), Color(0.55, 0.48, 0.36), 8, 70.0, 0.4, 90.0)
+				_sfx("hit", -10.0, 0.8))
+	# Kedip makin cepat menjelang ledakan.
+	var blink_times: = [0.75, 1.15, 1.48, 1.75, 1.97, 2.14, 2.28, 2.39, 2.47, 2.53, 2.58, 2.61]
+	for bi in range(blink_times.size()):
+		var btw: = create_tween()
+		btw.tween_interval(blink_times[bi])
+		var bright: = bi % 2 == 0
+		btw.tween_callback(func() -> void:
+			for node in traps:
+				if is_instance_valid(node):
+					node.modulate = Color(2.0, 2.4, 1.6) if bright else Color(1.15, 1.25, 1.1)
+					var vial: Node2D = node.get_node_or_null("vial")
+					if vial:
+						vial.scale = Vector2.ONE * (1.5 if bright else 1.05))
+	var boom_tw: = create_tween()
+	boom_tw.tween_interval(TRAP_LAND_T + TRAP_FUSE_T)
+	boom_tw.tween_callback(func() -> void:
+		for node in traps:
+			if is_instance_valid(node):
+				node.visible = false
+				node.queue_free()
+		_ranger_gas_cloud(center, radius_eff)
+		_ring_fx(center + Vector2(0, 6), Color(0.5, 1.0, 0.35, 0.8), radius_eff, 0.6)
+		_sfx("boom", -5.0, 0.9)
+		shake_t = maxf(shake_t, 0.18)
+		for other in monsters:
+			if other.alive and other.hp > 0 and center.distance_to(other.pos) < radius_eff:
+				other["slow_t"] = slow_dur
+				_float_text(other.pos + Vector2(0, -96), "SLOW %.0fs" % slow_dur, Color(0.65, 1.0, 0.55), 18)
+				var roll: = _roll_crit()
+				_damage_monster(other, int(dmg * float(roll[1]) * (1.0 if other == m else 0.78)), color, "skill", bool(roll[0]) and other == m))
+
+func _ranger_wolf_bites(m: Dictionary, dmg: int, color: Color) -> void:
+	# Anjing/serigala pendamping ASLI menyerang: aura,
+	# lari ke musuh, gigit 3x (api/es/petir), kembali.
+	# Tidak ada salinan; total damage sama (dmg/3 per gigitan,
+	# radius 185 seperti sebelumnya).
+	if not adv_companion_node:
+		adv_companion_pos = player_pos + Vector2(-72, 14)
+		adv_companion_vel = Vector2.ZERO
+		adv_companion_node = Node2D.new()
+		adv_companion_node.position = adv_companion_pos
+		world_node.add_child(adv_companion_node)
+		_shadow(adv_companion_node, 20)
+		adv_companion = _sprite("pet_ranger_wolf_down_walk0", Vector2(0, -41), 0.672, adv_companion_node)
+	var center: Vector2 = m.pos
+	var radius_eff: = 185.0 * (1.0 + 0.03 * float(_job_skill_level(2) - 1))
+	var side: = -1.0 if center.x >= adv_companion_pos.x else 1.0
+	var bite_pos: Vector2 = center + Vector2(side * 58.0, 16)
+	ranger_companion_busy_t = 3.4
+	ranger_companion_face_x = -side
+	var elems: = [Color(1.0, 0.5, 0.18), Color(0.45, 0.85, 1.0), Color(1.0, 0.9, 0.35)]
+	var from: Vector2 = adv_companion_pos
+	var tw: = create_tween()
+	ranger_companion_aura = elems[0]
+	_burst(from + Vector2(0, -34), elems[0], 18, 130.0, 0.6, -90.0)
+	tw.tween_method(func(t: float) -> void:
+		adv_companion_pos = from.lerp(bite_pos, t) + Vector2(0, -sin(t * PI) * 26.0)
+		adv_companion_walk_t += _ranger_walk_step(t),
+		0.0, 1.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for k in range(3):
+		var kk: = k
+		tw.tween_callback(func() -> void:
+			ranger_companion_aura = elems[kk]
+			ranger_companion_bite_t = 0.3
+			adv_companion_pos = bite_pos + Vector2(-side * 10.0, 0)
+			_ranger_elem_bite(center + Vector2(0, -36), kk)
+			_burst(adv_companion_pos + Vector2(0, -36), elems[kk], 14, 120.0, 0.5, -60.0)
+			_sfx("slash", -6.0, 1.1 + kk * 0.18)
+			if kk == 2:
+				shake_t = maxf(shake_t, 0.22)
+			for other in monsters:
+				if other.alive and other.hp > 0 and center.distance_to(other.pos) < radius_eff:
+					var roll: = _roll_crit()
+					_damage_monster(other, maxi(1, int(dmg / 3.0 * float(roll[1]))), elems[kk], "skill", bool(roll[0]) and other == m and kk == 0))
+		tw.tween_interval(0.35)
+		if k < 2:
+			var hop_from: Vector2 = bite_pos
+			var hop_to: Vector2 = center + Vector2(side * (46.0 - k * 8.0), 22.0 - k * 10.0)
+			tw.tween_method(func(t: float) -> void:
+				adv_companion_pos = hop_from.lerp(hop_to, t) + Vector2(0, -sin(t * PI) * 18.0)
+				adv_companion_walk_t += _ranger_walk_step(t),
+				0.0, 1.0, 0.25)
+			bite_pos = hop_to
+	tw.tween_callback(func() -> void:
+		ranger_companion_aura = Color(0.6, 0.95, 0.9)
+		ranger_companion_face_x = -1.0 if player_pos.x < adv_companion_pos.x else 1.0)
+	var back_from: Vector2 = bite_pos
+	tw.tween_method(func(t: float) -> void:
+		var home: Vector2 = player_pos - facing * 58.0 + Vector2(-facing.y, facing.x) * -52.0
+		adv_companion_pos = back_from.lerp(home, t)
+		adv_companion_walk_t += _ranger_walk_step(t),
+		0.0, 1.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		ranger_companion_busy_t = 0.0
+		ranger_companion_aura = Color.WHITE
+		if adv_companion:
+			adv_companion.modulate = Color.WHITE)
+
+func _ranger_walk_step(t: float) -> float:
+	return 0.06
+
+
+func _ranger_generic_aoe(idx: int, kind: String, m: Dictionary, def: Dictionary, dmg: int, color: Color, power: float) -> void :
+	var center: Vector2 = player_pos if kind == "aoe_self" else m.pos
+	if kind == "leap":
+		_burst(player_pos + Vector2(0, -30), color, 24, 130.0, 0.5, 40.0)
+		if _eff_class() != "dragoon":
+			player_pos = _collide(m.pos - facing * 66.0, 18)
+		center = m.pos
+		shake_t = 0.32
+	var radius_eff: = float(def.radius) * (1.0 + 0.03 * float(_job_skill_level(idx) - 1))
+	_sfx("boom", -4.0, 0.8 if kind == "leap" else 1.0)
+	if _eff_class() == "necromancer":
+		_vfx_anim("shadowportal", center + Vector2(0, -30), 1.25, 0.85)
+	elif class_key == "mage" and idx == 1 and _is_adv():
+		_vfx_anim("ice", center + Vector2(0, 8), 1.55, 0.85, false, 0.0, true)
+	elif class_key == "mage" and idx == 2 and _is_adv():
+		_vfx_anim("fire", center + Vector2(0, -30), 1.35, 0.9)
+		shake_t = maxf(shake_t, 0.3)
+	elif class_key == "hunter":
+		_slash_fx(Color(color, 0.85))
+	if _eff_class() in ["healer", "paladin"] and idx == 2:
+		_heal_player(minf(0.16, 0.1 * power))
+	if not _is_adv() and class_key not in ["huntress", "barbarian", "mage", "healer"]:
+		_real_boom119(center, color, radius_eff * 1.05, 
+			1.2, _style119(_eff_class()))
+		_aura119(player_pos, color, 1.05, 0.8)
+	if not (class_key in ["mage", "healer"] and not _is_adv()):
+		_skill_impact110(center + Vector2(0, -16), color, 1.2)
+		_burst(center + Vector2(0, -34), color, 42, 260.0, 0.75, 60.0)
+	# Archer/Barbarian/Mage/Saint: ring garis lama dihapus.
+	if not (class_key in ["huntress", "barbarian", "mage", "healer"] and not _is_adv()):
+		_ring_fx(center + Vector2(0, 6), Color(color, 0.95), 
+			radius_eff, 0.55)
+	var slow_dur: float = float(def.get("slow_dur", def.dur if kind == "slow_target" else 0.0))\
+	* (1.0 + 0.08 * float(_job_skill_level(idx) - 1))
+	for other in monsters:
+		if other.alive and center.distance_to(other.pos) < radius_eff:
+			if slow_dur > 0:
+				other["slow_t"] = slow_dur
+				_float_text(other.pos + Vector2(0, -96), 
+					"%.0fs" % slow_dur, Color(0.65, 0.9, 1), 16)
+			var roll: = _roll_crit()
+			if _eff_class() in ["huntress", "ranger"] and idx == 2:
+				_shoot(other, int(dmg * float(roll[1])), color, 
+					820.0, true, bool(roll[0]), "skill")
+			else:
+				_damage_monster(other, 
+					int(dmg * float(roll[1]) * (1.0 if other == m else 0.78)), 
+					color, "skill", bool(roll[0]) and other == m)
+
 
 func _start_signature_cast(m: Dictionary, def: Dictionary, idx: = 0, arrow_mult: = 1.0) -> void :
 	cast_t = 0.55
@@ -64229,7 +64496,7 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 			_eff_class(), "physical")))
 	_damage_number(m.pos + Vector2(rng.randf_range(-18, 18), -92), 
 		absi(dmg), kind, crit, dmg_color162)
-	if kind == "skill" or crit:
+	if (kind == "skill" or crit) and not ranger_ember_hit:
 
 
 
@@ -64242,7 +64509,8 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 		_ring_fx(m.pos + Vector2(0, 6), 
 			Color(dmg_color162, 0.9), 62.0, 0.4)
 		skill_old_fx_bypass163 = false
-	_bfx_hit_spark(m.pos + Vector2(0, -44), dmg_color162, crit)
+	if not ranger_ember_hit:
+		_bfx_hit_spark(m.pos + Vector2(0, -44), dmg_color162, crit)
 	if crit:
 		shake_t = maxf(shake_t, 0.1)
 
@@ -64741,7 +65009,7 @@ func _bfx_sheet_tex(name: String) -> Texture2D:
 	if bfx_sheet_cache.has(name):
 		return bfx_sheet_cache[name]
 	var tex: Texture2D = null
-	for dir_name in ["swordmaster", "archer", "barbarian", "mage", "assassin", "saint", "dragoon"]:
+	for dir_name in ["swordmaster", "archer", "barbarian", "mage", "assassin", "saint", "dragoon", "ranger"]:
 		var path: = "res://assets/vfx/%s/%s" % [dir_name, name]
 		if ResourceLoader.exists(path):
 			tex = load(path)
@@ -64752,7 +65020,7 @@ func _bfx_sheet_tex(name: String) -> Texture2D:
 func _bfx_play_sheet(name: String, pos: Vector2, disp: float,
 		durs: Array, z: int, alpha: float,
 		blend_add: = true, tint: = Color.WHITE,
-		rot: = 0.0) -> bool:
+		rot: = 0.0, elem_color: = Color(0, 0, 0, 0)) -> bool:
 	var tex: = _bfx_sheet_tex(name)
 	if tex == null:
 		return false
@@ -64762,18 +65030,27 @@ func _bfx_play_sheet(name: String, pos: Vector2, disp: float,
 	frames.add_animation("vfx")
 	frames.set_animation_loop("vfx", false)
 	frames.set_animation_speed("vfx", 1000.0)
+	var frame_px: = float(tex.get_width()) / 8.0
 	for i in range(8):
 		var at: = AtlasTexture.new()
 		at.atlas = tex
-		at.region = Rect2(i * 512, 0, 512, 512)
+		at.region = Rect2(i * frame_px, 0, frame_px, frame_px)
 		frames.add_frame("vfx", at, float(durs[i]))
 	spr.sprite_frames = frames
 	# blend_add=false -> blend Mix (material bawaan).
 	if blend_add:
 		spr.material = _fx110_add_mat()
+	elif elem_color.a > 0.0:
+		# Warna api elemen diganti shader; badan sprite tetap.
+		var sh: = Shader.new()
+		sh.code = "shader_type canvas_item; uniform vec4 elem : source_color; void fragment(){ vec4 c=texture(TEXTURE,UV); float m=smoothstep(0.12,0.38,c.b-c.r)*step(c.r,c.g); float lum=max(c.r,max(c.g,c.b)); c.rgb=mix(c.rgb,elem.rgb*lum,m); COLOR=c*COLOR; }"
+		var sm: = ShaderMaterial.new()
+		sm.shader = sh
+		sm.set_shader_parameter("elem", elem_color)
+		spr.material = sm
 	spr.position = pos
 	spr.rotation = rot
-	spr.scale = Vector2.ONE * (disp / 512.0)
+	spr.scale = Vector2.ONE * (disp / frame_px)
 	spr.z_index = z
 	spr.modulate = Color(tint.r, tint.g, tint.b, alpha)
 	add_child(spr)
@@ -65081,6 +65358,27 @@ func _bfx_dragoon_skill_fx(idx: int, m: Dictionary,
 					player_pos.distance_to(other.pos) <= 240.0:
 				dragoon114_cuts += 1
 
+func _bfx_ranger_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	# Revisi total Ranger: TIDAK ada bow/crossbow raksasa,
+	# TIDAK ada anjing/serigala tambahan (sheet lama dihapus
+	# dari jalur ini). Bow di tangan hero menyala bara saat
+	# membidik; trap dan anjing pendamping asli ditangani
+	# _ranger_venom_trap/_ranger_wolf_bites. Tanah kontras,
+	# damage tepat saat kena. UI/damage di depan efek.
+	if idx != 0:
+		return
+	ranger_aim_t = 1.7
+	var hand: Vector2 = player_pos + facing * 38.0 + Vector2(0, -41)
+	_glow_disc110(hand, Color(1.0, 0.55, 0.2), 30.0, 0.55)
+	_burst(hand, Color(1.0, 0.62, 0.25), 16, 90.0, 0.55, -70.0)
+	var tw: = create_tween()
+	tw.tween_interval(0.28)
+	tw.tween_callback(func() -> void:
+		var hand2: Vector2 = player_pos + facing * 38.0 + Vector2(0, -41)
+		_glow_disc110(hand2, Color(1.0, 0.7, 0.3), 38.0, 0.4)
+		_burst(hand2, Color(1.0, 0.75, 0.35), 14, 110.0, 0.45, -60.0))
+
 func _bfx_saint_skill_fx(idx: int, m: Dictionary,
 		color: Color) -> void :
 	# Spritesheet VFX Saint base (bukan Paladin).
@@ -65239,12 +65537,13 @@ func _damage_number(pos: Vector2, dmg: int, kind: String, crit: bool, color: Col
 	l.rotation = rng.randf_range(-0.07, 0.07)
 	var drift: = rng.randf_range(-20.0, 20.0)
 	var now_ms: = Time.get_ticks_msec()
-	if now_ms - bfx_num_ms > 60:
+	if now_ms - bfx_num_ms > 650:
 		bfx_num_seq = 0
 	bfx_num_ms = now_ms
-	var stagger: = float(bfx_num_seq % 6) * 0.1
+	var stagger: = float(bfx_num_seq % 6) * 0.04
+	l.position += Vector2(float(bfx_num_seq % 3 - 1) * 44.0, -float(bfx_num_seq % 3) * 26.0)
 	bfx_num_seq += 1
-	if crit:
+	if crit and not ranger_ember_hit:
 		_bfx_crit_star(pos, stagger)
 	l.modulate.a = 0.0
 	var tw: = create_tween()
@@ -65756,6 +66055,8 @@ func _process(delta: float) -> void :
 	lunge_t = maxf(0, lunge_t - delta)
 	atk_anim_t = maxf(0, atk_anim_t - delta)
 	skill_anim162_t = maxf(0.0, skill_anim162_t - delta)
+	ranger_aim_t = maxf(0.0, ranger_aim_t - delta)
+	ranger_flash_t = maxf(0.0, ranger_flash_t - delta)
 	venom_idle_t = maxf(0.0, venom_idle_t - delta)
 	warcry_pose_t = maxf(0.0, warcry_pose_t - delta)
 	frost_pose_t = maxf(0.0, frost_pose_t - delta)
@@ -66052,6 +66353,8 @@ func _process(delta: float) -> void :
 		dir_name = _hero_dir8_name(player_sector8)
 		player_dir_name = dir_name
 		tex_key = "char_assassin_%s_idle" % dir_name
+	if ranger_aim_t > 0.0 and _eff_class() == "ranger":
+		tex_key = "char_ranger_%s_atk%d" % [dir_name, 2 if ranger_flash_t > 0.0 else 1]
 	if boss21_celebrate_t > 0.0 and not moving and atk_anim_t <= 0.0 \
 		and venom_idle_t <= 0.0:
 		dir_name = "down"
@@ -66638,7 +66941,7 @@ func _process(delta: float) -> void :
 			_shadow(adv_companion_node, 20)
 			adv_companion = _sprite("pet_ranger_wolf_down_walk0", 
 				Vector2(0, -41), 0.672, adv_companion_node)
-		var comp_target: Vector2 = player_pos - facing * 58.0\
+		var comp_target: Vector2 = adv_companion_pos if ranger_companion_busy_t > 0.0 else player_pos - facing * 58.0\
 		+ Vector2( - facing.y, facing.x) * -52.0
 		if pet_node and comp_target.distance_to(pet_pos) < 64.0:
 			comp_target += Vector2( - facing.y, facing.x) * -56.0
@@ -66688,8 +66991,17 @@ func _process(delta: float) -> void :
 			-41 - (absf(sin(adv_companion_walk_t * PI * 0.5))\
 			* (SIDE_BOB142 if adv_companion_dir in ["side", "downright", "upright"] else 0.55)
 				if comp_moving else 0.0))
+		if ranger_companion_busy_t > 0.0:
+			ranger_companion_busy_t -= delta
+			ranger_companion_bite_t = maxf(0.0, ranger_companion_bite_t - delta)
+			adv_companion.flip_h = ranger_companion_face_x < 0.0
+			adv_companion.texture = _tex103_get(
+				"pet_ranger_wolf_side_atk%d" % (int(adv_companion_walk_t) % 3)
+				if ranger_companion_bite_t > 0.0 else
+				"pet_ranger_wolf_side_walk%d" % (int(adv_companion_walk_t) % 4))
+			adv_companion.modulate = ranger_companion_aura.lightened(0.25)
 		adv_companion_t -= delta
-		if adv_companion_t <= 0.0 and zone == "forest":
+		if adv_companion_t <= 0.0 and zone == "forest" and ranger_companion_busy_t <= 0.0:
 			adv_companion_t = 2.6
 			var cm: = _nearest_monster(320.0)
 			if not cm.is_empty():
@@ -67616,7 +67928,12 @@ func _process(delta: float) -> void :
 			continue
 		var dest: Vector2 = target.pos + Vector2(0, -34)
 		var to3: Vector2 = dest - pr.node.position
-		if to3.length() < 28:
+		# Panah Ember hilang tepat saat ujungnya kena badan:
+		# radius kena lebih besar + node disembunyikan sebelum
+		# ledakan/damage, tidak menumpuk/tembus di target.
+		if to3.length() < (46.0 if bool(pr.get("ember", false)) else 28.0):
+			if bool(pr.get("ember", false)):
+				pr.node.visible = false
 			if str(pr.get("vfx", "")) != "":
 
 				var vk: = str(pr.vfx)
@@ -67631,9 +67948,13 @@ func _process(delta: float) -> void :
 				_sfx("boom", -5.0 if str(pr.kind) == "skill" else -8.0, 
 					1.15 if vk == "arcane" else 0.85)
 			elif str(pr.get("kind", "")) == "skill":
-				_boom_fx(dest, pr.color)
-				_ring_fx(target.pos + Vector2(0, 6), Color(pr.color, 0.95), 104.0, 0.45)
-				_burst(dest, pr.color, 20, 210.0, 0.65, 80.0)
+				var bs: = float(pr.get("boom_scale", 1.0))
+				if bool(pr.get("ember", false)):
+					_ranger_flame_tongues(dest, bs)
+				else:
+					_skill_impact110(dest, pr.color, bs)
+					_ring_fx(target.pos + Vector2(0, 6), Color(pr.color, 0.95), 104.0 * bs, 0.45)
+					_burst(dest, pr.color, int(20 * bs), 210.0 * bs, 0.65, 80.0)
 				_sfx("boom", -5.0)
 			elif str(pr.get("kind", "")) == "magic":
 				_boom_fx(dest, pr.color)
@@ -67641,13 +67962,15 @@ func _process(delta: float) -> void :
 			else:
 				_burst(dest, pr.color, 12, 110.0, 0.35, 40.0)
 				_sfx("hit", -9.0, 1.2)
+			ranger_ember_hit = bool(pr.get("ember", false))
 			_damage_monster(target, pr.dmg, pr.color, 
 				"skill" if str(pr.get("kind", "")) == "skill" else "normal", 
 				bool(pr.get("crit", false)))
+			ranger_ember_hit = false
 			pr.node.queue_free()
 			projectiles.remove_at(i)
 		else:
-			pr.node.position += to3.normalized() * pr.speed * delta
+			pr.node.position += to3.normalized() * minf(pr.speed * delta, to3.length())
 			if str(pr.get("vfx", "")) != "":
 
 
@@ -68101,6 +68424,96 @@ func _qa_assassin_pose() -> void :
 	await get_tree().create_timer(1.0).timeout
 	get_tree().quit(0 if venom_ok and shadow_ok and phantom_ok else 1)
 
+
+func _qa_ranger_vfx() -> void:
+	# Capture GIF dari game asli: map Verdant + UI asli,
+	# Ranger adv lawan slime, 3 skill berurutan.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(0)
+	_apply_zone()
+	class_key = "huntress"
+	job_levels["huntress"] = maxi(_job_level("huntress"), ADV_REQ_JLV)
+	adv_unlocked["huntress"] = true
+	adv_active["huntress"] = true
+	invuln_t = 999.0
+	elite_timer = 9999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var m: Dictionary = {}
+	for cand in monsters:
+		if cand.alive and str(cand.kind.tex) == "slime":
+			m = cand
+			break
+	if m.is_empty() and not monsters.is_empty():
+		m = monsters[0]
+	for other in monsters:
+		if other != m:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	m.pos += Vector2(700, 300)
+	player_pos = m.pos + Vector2(-250, -6)
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	m.kind = m.kind.duplicate()
+	m.kind.hp = 99999.0
+	m.hp = 99999.0
+	m.pos = player_pos + Vector2(250, 6)
+	m.home = m.pos
+	m.node.position = m.pos
+	m.node.visible = true
+	m.label.visible = true
+	m.vel = Vector2.ZERO
+	m.face = Vector2.LEFT
+	m.atk_t = 999.0
+	m.speed_mult = 0.0
+	_snap_camera()
+	Engine.max_fps = 20
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots_ranger_vfx"))
+	await get_tree().create_timer(0.9).timeout
+	print("QA_RANGER_VFX slime_visible=", m.node.visible, " tex=", str(m.kind.tex), " eff=", _eff_class(), " companion=", adv_companion != null)
+	# Trap di titik sungai harus digeser ke darat.
+	var river_pt: = Vector2(2024, 400)
+	print("QA_RANGER_TRAP river=", river_pt, " dest=", _stream_block(river_pt, 42.0), " land=", _stream_block(_stream_block(river_pt, 42.0), 42.0) == _stream_block(river_pt, 42.0))
+	var idxs: Array = [1] if "--shot-ranger-trap-only" in OS.get_cmdline_user_args() else [0, 1, 2]
+	for idx in idxs:
+		mp = _mp_max_total()
+		skill_cds = [0.0, 0.0, 0.0]
+		cast_t = 0.0
+		m.hp = 99999.0
+		m.pos = player_pos + Vector2(250, 6)
+		m.node.position = m.pos
+		print("QA_RANGER_VFX skill=", idx)
+		_use_skill(idx)
+		print("QA_RANGER_VFX skillanim_t=", skill_anim162_t, " name=", _skill_display_name(_job_skill(idx)))
+		var nframes: int = [46, 84, 78][idx]
+		# Simpan frame di memori dulu: save_png tiap frame
+		# memperlambat capture sehingga waktu game maju
+		# lebih cepat dari timestamp GIF (terlihat dipercepat).
+		var frames: Array = []
+		var t0: = Time.get_ticks_msec()
+		# Capture berbasis waktu GAME absolut: xvfb lambat
+		# membuat delta nyata besar; time_scale kecil +
+		# batas 0,05 dtk game/frame menjaga GIF realtime
+		# (frame 52 = 2,60 dtk, ledakan trap di 2,62 dtk).
+		Engine.time_scale = 0.15
+		var elapsed: = 0.0
+		while frames.size() < nframes:
+			await get_tree().process_frame
+			elapsed += get_process_delta_time()
+			while frames.size() < nframes and elapsed >= float(frames.size() + 1) * 0.05:
+				var img: = get_viewport().get_texture().get_image()
+				img.resize(640, 296)
+				frames.append(img)
+		Engine.time_scale = 1.0
+		print("QA_RANGER_CAPTURE skill=", idx, " frames=", frames.size(), " game_s=", snappedf(elapsed, 0.01), " real_ms=", Time.get_ticks_msec() - t0)
+		for fi in range(frames.size()):
+			frames[fi].save_png(ProjectSettings.globalize_path("res://shots_ranger_vfx/skill%d_%03d.png" % [idx, fi]))
+	print("QA_RANGER_VFX done")
+	get_tree().quit()
 
 func _qa_archer_vfx() -> void :
 	# QA VFX Archer: Piercing Arrow berputar ke target
