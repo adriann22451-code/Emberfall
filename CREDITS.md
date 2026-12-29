@@ -61,3 +61,9 @@ VFX Bloodrage, Cross Axe Rend, dan Twin Axe Maelstrom
 digambar kode (tebasan melengkung, aura api, debu) di
 atas sprite hero Berserker aset Emberfall sendiri.
 Tidak ada aset luar/AI/CC0 baru dan tidak perlu upload PNG.
+
+## Necromancer (revisi lokal v3.13, tanpa sheet)
+VFX Soul Bolt, Dark Legion, dan Soul Nova digambar kode
+(orb tengkorak jiwa, retakan tanah, gelombang cincin)
+di atas sprite tentara/hero aset Emberfall sendiri.
+Tidak ada aset luar/AI/CC0 baru dan tidak perlu upload PNG.

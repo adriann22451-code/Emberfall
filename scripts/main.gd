@@ -5930,6 +5930,7 @@ var berserk_roar_t: = 0.0
 var berserk_spin_t: = 0.0
 # Ember Barrage: ledakan api saja, tanpa hit/bintang lama.
 var ranger_ember_hit: = false
+var necro_soul_hit: = false
 var adv_spirits: Array = []
 const PET_PRICE_SILVER: = 100000
 
@@ -12329,6 +12330,9 @@ func _ready() -> void :
 		if arg == "--shot-berserker-vfx":
 			qa_mode = true
 			call_deferred("_qa_berserker_vfx")
+		if arg == "--shot-necromancer-vfx":
+			qa_mode = true
+			call_deferred("_qa_necromancer_vfx")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--shot-regen":
@@ -12716,7 +12720,8 @@ func _ready() -> void :
 		and "--qa-death" not in OS.get_cmdline_user_args() \
 		and "--qa-hp-regen" not in OS.get_cmdline_user_args() \
 	and "--shot-ranger-vfx" not in OS.get_cmdline_user_args() \
-	and "--shot-berserker-vfx" not in OS.get_cmdline_user_args():
+	and "--shot-berserker-vfx" not in OS.get_cmdline_user_args() \
+	and "--shot-necromancer-vfx" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
 	_chat("Sistem", "Silver adalah mata uang game. Dapatkan dari berburu dan menjual loot. Gold untuk fitur premium.", "System", "Silver is the game currency. Earn it by hunting and selling loot. Gold is for premium features.")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
@@ -61794,53 +61799,99 @@ func _darklegion115_tex(soldier: int, dirn: String,
 		textures[key] = load(AssetPaths.p(key))
 	return textures[key]
 
-func _clear_spirits114() -> void :
+func _clear_spirits114(dissolve: = false) -> void :
 	for sp114 in spirit114:
 		if is_instance_valid(sp114.node):
-			sp114.node.queue_free()
+			if dissolve:
+				# Habis durasi: larut jadi asap ungu/hijau.
+				_necro_smoke(sp114.pos + Vector2(0, -36), 7, 26.0, 66.0)
+				var node: Sprite2D = sp114.node
+				var tw: = create_tween()
+				tw.set_parallel(true)
+				tw.tween_property(node, "modulate:a", 0.0, 0.65)
+				tw.tween_property(node, "position:y",
+					node.position.y - 34.0, 0.65)
+				tw.tween_property(node, "scale",
+					node.scale * 0.82, 0.65)
+				tw.chain().tween_callback(node.queue_free)
+			else:
+				sp114.node.queue_free()
 	spirit114.clear()
 	spirit114_t = 0.0
 
-func _summon_spirits114() -> void :
-
-
-
-
-
-
+func _summon_spirits114(center: Vector2 = Vector2.INF) -> void :
 	if _eff_class() != "necromancer" or zone != "forest":
 		return
 	_clear_spirits114()
 	spirit114_t = 14.0
+	if center == Vector2.INF:
+		center = player_pos
+	# Mengelilingi musuh: kiri, kanan, bawah. Tidak menumpuk.
+	var slots: = [Vector2(-108, 12), Vector2(108, 12),
+		Vector2(0, 80)]
 	for k in range(3):
-		var a: = TAU * float(k) / 3.0 - PI / 2.0
-		var start: = player_pos + Vector2(cos(a) * 104.0, 
-			sin(a) * 48.0)
+		# Jangan muncul/berdiri di sungai: geser ke darat.
+		var start: Vector2 = _stream_block(center + slots[k], 30.0)
 		var node: = Sprite2D.new()
 		node.texture = _darklegion115_tex(k + 1, "down", "walk0")
 		node.position = start + Vector2(0, -49)
 		node.scale = Vector2.ONE * 0.638
-		node.modulate = Color(0.92, 1.05, 0.95, 0.97)
+		node.modulate = Color(1, 1, 1, 0.0)
 		node.z_index = 42
 		add_child(node)
+		# Outline tipis 1-2 px mengikuti bentuk sprite:
+		# shader tepi saja (piksel luar siluet yang dekat
+		# piksel sprite), ungu pekat bukan pink/magenta.
+		# Tanpa salinan siluet solid.
+		var osh: = Shader.new()
+		osh.code = "shader_type canvas_item; void fragment(){ vec4 mod = COLOR; vec4 c = texture(TEXTURE, UV); vec3 lifted = pow(max(c.rgb, vec3(0.0)), vec3(0.26)) * 1.45 + vec3(0.07, 0.02, 0.12); vec3 tinted = mix(lifted, lifted * vec3(1.18, 0.72, 1.50) + vec3(0.10, 0.03, 0.20), 0.68); vec2 px = TEXTURE_PIXEL_SIZE * 4.0; float a = 0.0; a = max(a, texture(TEXTURE, UV + vec2(px.x, 0.0)).a); a = max(a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a); a = max(a, texture(TEXTURE, UV + vec2(0.0, px.y)).a); a = max(a, texture(TEXTURE, UV - vec2(0.0, px.y)).a); a = max(a, texture(TEXTURE, UV + px).a); a = max(a, texture(TEXTURE, UV - px).a); a = max(a, texture(TEXTURE, UV + vec2(px.x, -px.y)).a); a = max(a, texture(TEXTURE, UV + vec2(-px.x, px.y)).a); float edge = (1.0 - smoothstep(0.05, 0.35, c.a)) * smoothstep(0.20, 0.65, a); vec4 col = mix(vec4(tinted, c.a), vec4(0.82, 0.44, 1.0, 1.0), edge); COLOR = vec4(col.rgb * mod.rgb, max(c.a, edge) * mod.a); }"
+		var omat: = ShaderMaterial.new()
+		omat.shader = osh
+		node.material = omat
+		# Aura ungu tipis di kaki.
+		var aura: = Polygon2D.new()
+		var apts: = PackedVector2Array()
+		for j in range(24):
+			var aa: = TAU * float(j) / 24.0
+			apts.append(Vector2(cos(aa) * 36.0, sin(aa) * 11.0))
+		aura.polygon = apts
+		aura.color = Color(0.45, 0.18, 0.85, 0.28)
+		aura.position = Vector2(0, 45)
+		aura.z_index = -3
+		aura.name = "aura"
+		node.add_child(aura)
 		var shadow: = Polygon2D.new()
 		shadow.polygon = PackedVector2Array([Vector2(-34, 0), 
 			Vector2(-18, -7), Vector2(18, -7), Vector2(34, 0), 
 			Vector2(18, 7), Vector2(-18, 7)])
 		shadow.color = Color(0.02, 0.1, 0.05, 0.42)
 		shadow.position = Vector2(0, 44.5)
-		shadow.z_index = -1
+		shadow.z_index = -2
 		node.add_child(shadow)
-		_pillar114(start + Vector2(0, 8), Color(0.45, 1, 0.58), 
-			230.0, 64.0, 0.8)
-		_glyph114(start + Vector2(0, 8), 
-			Color(0.45, 1, 0.58, 0.98), 66.0, 0.9, 6)
-		_burst(start + Vector2(0, -30), Color(0.5, 1, 0.62), 
-			18, 150.0, 0.55, -60.0)
+		# Mata tambahan dihapus: posisi wajah beda tiap
+		# arah/frame, mata melayang di atas kepala.
+		# Muncul dari tanah lewat retakan hijau, satu per satu.
+		var delay: = float(k) * 0.38
+		var ctw: = create_tween()
+		ctw.tween_interval(delay)
+		var crack_pos: = start
+		ctw.tween_callback(func() -> void:
+			_necro_crack(crack_pos))
+		var rtw: = create_tween()
+		rtw.tween_interval(delay + 0.12)
+		rtw.set_parallel(true)
+		rtw.tween_property(node, "modulate:a", 0.97, 0.55)
+		rtw.tween_method(func(t: float) -> void:
+			if is_instance_valid(node):
+				node.position.y = start.y - 49.0 \
+					+ (1.0 - t) * 58.0,
+			0.0, 1.0, 0.55).set_trans(Tween.TRANS_QUAD) \
+			.set_ease(Tween.EASE_OUT)
 		spirit114.append({"node": node, "pos": start, 
-			"soldier": k + 1, "atk_t": 0.35 + k * 0.38, 
-			"atk_anim": 0.0, "phase": a, "dir": "down", 
-			"sector8": 2})
+			"soldier": k + 1, "atk_t": 0.85 + k * 0.38, 
+			"atk_anim": 0.0, "phase": float(k) * TAU / 3.0,
+			"dir": "down", "sector8": 2,
+			"rise_t": delay + 0.67, "slot": k})
 	_float_text(player_pos + Vector2(0, -124), 
 		_tr("3 tentara kegelapan melindungi! 14 dtk", 
 			"3 dark soldiers protect you! 14s"), 
@@ -61854,10 +61905,7 @@ func _update_spirits114(delta: float) -> void :
 		return
 	spirit114_t -= delta
 	if spirit114_t <= 0.0:
-		for sp114 in spirit114:
-			_burst(sp114.pos + Vector2(0, -40), 
-				Color(0.55, 1, 0.65), 14, 110.0, 0.5, -70.0)
-		_clear_spirits114()
+		_clear_spirits114(true)
 		return
 	var now114: = Time.get_ticks_msec() / 1000.0
 	for i in range(spirit114.size()):
@@ -61877,9 +61925,14 @@ func _update_spirits114(delta: float) -> void :
 		var want: Vector2 = player_pos + Vector2(
 			cos(guard_a) * 96.0, sin(guard_a) * 44.0)
 		if not target.is_empty():
-			var off: = Vector2(cos(float(sp114.phase)), 
-				sin(float(sp114.phase)) * 0.5) * 62.0
-			want = target.pos + off
+			# Kiri, kanan, bawah musuh; tidak menumpuk.
+			var slots: = [Vector2(-108, 12), Vector2(108, 12),
+				Vector2(0, 80)]
+			want = _stream_block(target.pos
+				+ slots[int(sp114.get("slot", 0)) % 3], 30.0)
+		if float(sp114.get("rise_t", 0.0)) > 0.0:
+			sp114["rise_t"] = float(sp114.rise_t) - delta
+			want = sp114.pos
 		var before115: Vector2 = sp114.pos
 		sp114.pos = sp114.pos.move_toward(want, 225.0 * delta)
 		var vel115: Vector2 = (sp114.pos - before115) / maxf(delta, 0.001)
@@ -61901,9 +61954,15 @@ func _update_spirits114(delta: float) -> void :
 			sp_move146 = target.pos - sp114.pos
 		sp114.node.flip_h = _flip146(sp114, dir115, sp_move146, 
 			vel115.length() > 8.0 or float(sp114.atk_anim) > 0.0)
+		for ochild in sp114.node.get_children():
+			if ochild.name == "outline":
+				ochild.flip_h = sp114.node.flip_h
 		if float(sp114.atk_anim) > 0.0:
 			sp114.node.texture = _darklegion115_tex(
 				int(sp114.soldier), "side", "atk1")
+			for ochild2 in sp114.node.get_children():
+				if ochild2.name == "outline":
+					ochild2.texture = sp114.node.texture
 		else:
 
 
@@ -61926,6 +61985,9 @@ func _update_spirits114(delta: float) -> void :
 			else "walk%d" % wf115
 			sp114.node.texture = _darklegion115_tex(
 				int(sp114.soldier), dir115, fr115)
+			for ochild2 in sp114.node.get_children():
+				if ochild2.name == "outline":
+					ochild2.texture = sp114.node.texture
 		sp114.atk_t = float(sp114.atk_t) - delta
 		if not target.is_empty() and float(sp114.atk_t) <= 0.0\
 		and sp114.pos.distance_to(target.pos) < 150.0:
@@ -62068,57 +62130,9 @@ func _adv_skill_fx114(idx: int, m: Dictionary, color: Color) -> void :
 			# ledakan jamur, pilar cahaya, kapak raksasa.
 			_adv_motif114(eff, idx, "berserk_revtotal")
 		"necromancer":
-			if idx == 0:
-				_adv_motif114(eff, idx, "soul_charge")
-				_vfx_anim("shadowportal", hp114 + Vector2(0, -34), 
-					1.05, 0.68)
-				for k in range(3):
-					var a: = TAU * float(k) / 3.0
-					_creature114("darklegion%d_side_atk1" % (k + 1), 
-						player_pos + Vector2(cos(a) * 110.0, 
-							sin(a) * 40.0 - 44.0), 
-						hp114 + Vector2(0, -36), 
-						Color(0.75, 1, 0.8, 0.92), 0.52, 0.52, 30.0)
-				_glyph114(player_pos + Vector2(0, 8), 
-					Color(0.52, 1, 0.64, 0.95), 96.0, 0.66, 7)
-			elif idx == 1:
-				_adv_motif114(eff, idx, "dark_legion")
-				_real_boom119(tp, Color(0.5, 1, 0.62), 
-					180.0, 1.1, "soul")
-				_summon_spirits114()
-
-				_glyph114(tp + Vector2(0, 10), 
-					Color(0.5, 1, 0.62, 0.98), 172.0, 0.95, 9)
-				_vfx_anim("shadowportal", tc + Vector2(0, -26), 
-					1.7, 0.95)
-				for k in range(7):
-					var a: = TAU * float(k) / 7.0
-					var from_s: = tp + Vector2(cos(a) * 168.0, 
-						sin(a) * 62.0 + 6.0)
-					_pillar114(from_s, Color(0.52, 1, 0.64), 
-						150.0, 34.0, 0.72)
-					if k < 3:
-						_creature114("darklegion%d_side_atk1" % (k + 1), 
-							from_s + Vector2(0, -44), tc, 
-							Color(0.78, 1, 0.82, 0.95), 0.56, 
-							0.62 + k * 0.06, 42.0)
-				_shards114(tc, Color(0.62, 1, 0.72), 12, 165.0, true)
-			else:
-				_adv_motif114(eff, idx, "soul_nova")
-				_real_boom119(player_pos, Color(0.5, 1, 0.62), 
-					205.0, 1.2, "soul")
-				_aura119(player_pos, Color(0.48, 1, 0.6), 1.2, 0.9)
-				_vfx_anim("shadowportal", hp114, 1.85, 0.98)
-				_pillar114(player_pos + Vector2(0, 10), 
-					Color(0.52, 1, 0.64), 330.0, 118.0, 0.88)
-				_glyph114(player_pos + Vector2(0, 10), 
-					Color(0.58, 1, 0.68, 0.98), 176.0, 0.92, 9)
-				for k in range(3):
-					var a2: = TAU * float(k) / 3.0 + 0.5
-					_creature114("darklegion%d_side_atk1" % (k + 1), 
-						hp114, player_pos + Vector2(cos(a2) * 200.0, 
-							sin(a2) * 80.0 - 44.0), 
-						Color(0.78, 1, 0.82, 0.94), 0.54, 0.66, 40.0)
+			# Jalur lama dimatikan total: tanpa pentagram,
+			# tanpa bola pusaran, tanpa salinan tentara.
+			_adv_motif114(eff, idx, "necro_revtotal")
 		"shadowblade":
 			if idx == 0:
 				_adv_motif114(eff, idx, "kusarigama_charge")
@@ -62269,23 +62283,7 @@ func _adv_release_fx114(m: Dictionary, dmg: int, crit: bool) -> void :
 		"berserker":
 			_berserk_cross_rend(m, dmg, crit)
 		"necromancer":
-			_sfx("cast", -4.0, 0.82)
-			_vfx_anim("shadowportal", tc, 1.45, 0.85)
-			for k in range(3):
-				var a: = TAU * float(k) / 3.0
-				_creature114("darklegion%d_side_atk1" % (k + 1), 
-					hp114 + Vector2(cos(a) * 64.0, sin(a) * 26.0), 
-					tc, Color(0.78, 1, 0.82, 0.95), 0.52, 
-					0.46 + k * 0.06, 44.0)
-			_beam114(hp114, tc, Color(0.58, 1, 0.68, 0.9), 7.0, 0.46)
-			_real_boom119(m.pos, Color(0.52, 1, 0.64), 
-				165.0, 1.1, "soul")
-			_skill_impact110(tc, cast_color, 1.45)
-			var tw2: = create_tween()
-			tw2.tween_interval(0.34)
-			tw2.tween_callback( func() -> void :
-				if m.alive:
-					_damage_monster(m, dmg, cast_color, "skill", crit))
+			_necro_soul_bolt(m, dmg, crit)
 		"shadowblade":
 			_sfx("slash", -4.0, 1.55)
 			for k in range(3):
@@ -62815,6 +62813,11 @@ func _start_skill_anim162(idx: int, kind: String,
 	# pentagram lama dobel. Matikan; dua kapak di tangan
 	# hero yang dianimasikan, tanpa spawn kapak raksasa.
 	if _is_adv() and _eff_class() == "berserker":
+		skill_anim162_t = 0.0
+		return
+	# Necromancer adv: sheet skillanim + pentagram lama
+	# mati; orb tengkorak/tentara asli yang dianimasikan.
+	if _is_adv() and _eff_class() == "necromancer":
 		skill_anim162_t = 0.0
 		return
 
@@ -63466,7 +63469,7 @@ func _use_skill(idx: int) -> void :
 		if not m.is_empty():
 			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer"]):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63508,12 +63511,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_berserk_skill_fx(idx, m, color)
+	elif _is_adv() and _eff_class() == "necromancer":
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_necro_skill_fx(idx, m, color)
 	elif _is_adv():
 		_adv_skill_fx114(idx, m, color)
 	# Swordmaster/Archer/Barbarian/Mage/Assassin/Saint:
 	# efek lama dihapus, cukup spritesheet VFX + lingkaran
 	# casting. Paladin (adv) tetap efek lamanya.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer"]):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63568,6 +63575,10 @@ func _use_skill(idx: int) -> void :
 				# Elemental Wolf: anjing pendamping asli
 				# menggigit 3x, total damage sama.
 				_ranger_wolf_bites(m, dmg, color)
+			elif _is_adv() and _eff_class() == "necromancer" and idx == 1:
+				_necro_dark_legion(m, def, dmg, color)
+			elif _is_adv() and _eff_class() == "necromancer" and idx == 2:
+				_necro_soul_nova(m, def, dmg, color)
 			elif _is_adv() and _eff_class() == "berserker" and idx == 2:
 				# Twin Axe Maelstrom: berputar ~1 dtk,
 				# damage sekali di akhir (asli 1 hit).
@@ -64149,6 +64160,421 @@ func _berserk_maelstrom(m: Dictionary, def: Dictionary,
 				other.vel += (other.pos - center) \
 					.normalized() * 230.0)
 
+
+# --- VFX Necromancer (revisi lokal v3.13) ---
+# Ungu pekat + hijau jiwa, outline gelap. Tanpa pentagram,
+# tanpa bola pusaran (shadowportal) di semua skill, tanpa
+# pet/pasukan permanen tambahan. Damage/durasi/cooldown sama.
+
+const NECRO_PURPLE: = Color(0.42, 0.12, 0.72)
+const NECRO_PURPLE_BRIGHT: = Color(0.72, 0.32, 1.0)
+const NECRO_SOUL: = Color(0.35, 1.0, 0.55)
+const NECRO_DARK: = Color(0.08, 0.03, 0.16)
+
+func _necro_ellipse(parent: Node, rx: float, ry: float,
+		color: Color, pos: = Vector2.ZERO, z: = 0) -> Polygon2D:
+	var poly: = Polygon2D.new()
+	var pts: = PackedVector2Array()
+	for i in range(28):
+		var a: = TAU * float(i) / 28.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
+	poly.polygon = pts
+	poly.color = color
+	poly.position = pos
+	poly.z_index = z
+	parent.add_child(poly)
+	return poly
+
+func _necro_skull(scale_f: = 1.0) -> Node2D:
+	# Orb jiwa berbentuk tengkorak kecil: outline gelap,
+	# tengkorak hijau jiwa, mata ungu pekat menyala.
+	var root: = Node2D.new()
+	root.z_index = 49
+	_necro_ellipse(root, 21.0, 20.0, Color(NECRO_DARK, 0.95),
+		Vector2(0, -2), 0)
+	_necro_ellipse(root, 18.0, 17.0, Color(NECRO_SOUL, 0.96),
+		Vector2(0, -3), 1)
+	_necro_ellipse(root, 12.0, 8.0, Color(0.75, 1.0, 0.8, 0.9),
+		Vector2(-4, -9), 2)
+	# Rahang + gigi.
+	var jaw: = Polygon2D.new()
+	jaw.polygon = PackedVector2Array([Vector2(-11, 8),
+		Vector2(11, 8), Vector2(8, 19), Vector2(-8, 19)])
+	jaw.color = Color(0.55, 1.0, 0.68, 0.96)
+	jaw.z_index = 2
+	root.add_child(jaw)
+	for gx in [-6.0, -2.0, 2.0, 6.0]:
+		var tooth: = Line2D.new()
+		tooth.points = PackedVector2Array([Vector2(gx, 10),
+			Vector2(gx, 17)])
+		tooth.width = 2.0
+		tooth.default_color = Color(NECRO_DARK, 0.85)
+		tooth.z_index = 3
+		root.add_child(tooth)
+	# Mata + hidung ungu pekat.
+	_necro_ellipse(root, 5.0, 6.0, Color(NECRO_PURPLE, 1.0),
+		Vector2(-7, -2), 3)
+	_necro_ellipse(root, 5.0, 6.0, Color(NECRO_PURPLE, 1.0),
+		Vector2(7, -2), 3)
+	_necro_ellipse(root, 2.0, 2.4, Color(0.9, 0.7, 1.0, 1.0),
+		Vector2(-7, -2), 4)
+	_necro_ellipse(root, 2.0, 2.4, Color(0.9, 0.7, 1.0, 1.0),
+		Vector2(7, -2), 4)
+	var nose: = Polygon2D.new()
+	nose.polygon = PackedVector2Array([Vector2(0, 2),
+		Vector2(-3, 8), Vector2(3, 8)])
+	nose.color = Color(NECRO_DARK, 0.9)
+	nose.z_index = 3
+	root.add_child(nose)
+	# Ekor asap jiwa di belakang tengkorak.
+	for i in range(3):
+		var wisp: = Polygon2D.new()
+		var wy: = -8.0 + float(i) * 8.0
+		wisp.polygon = PackedVector2Array([
+			Vector2(-16, wy - 4), Vector2(-34 - i * 5, wy),
+			Vector2(-16, wy + 4)])
+		wisp.color = Color(NECRO_PURPLE_BRIGHT,
+			0.5 - float(i) * 0.1)
+		wisp.z_index = -1
+		root.add_child(wisp)
+	root.scale = Vector2.ONE * scale_f
+	return root
+
+func _necro_smoke(pos: Vector2, count: = 8,
+		spread: = 34.0, rise: = 52.0,
+		alpha_mul: = 1.0, z: = 46) -> void:
+	# Gumpalan asap ungu/hijau lunak naik dan larut.
+	for i in range(count):
+		var puff: = Polygon2D.new()
+		var r: = rng.randf_range(13.0, 26.0)
+		var pts: = PackedVector2Array()
+		for j in range(16):
+			var a: = TAU * float(j) / 16.0
+			var rr: = r * (0.82 + 0.18 * sin(a * 3.0 + float(i)))
+			pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.78))
+		puff.polygon = pts
+		puff.color = Color(0.45, 0.2, 0.75, 0.34 * alpha_mul) if i % 2 == 0 \
+			else Color(0.3, 0.95, 0.5, 0.26 * alpha_mul)
+		puff.position = pos + Vector2(
+			rng.randf_range(-spread, spread),
+			rng.randf_range(-10.0, 8.0))
+		puff.z_index = z
+		puff.scale = Vector2.ONE * 0.55
+		add_child(puff)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(puff, "scale",
+			Vector2.ONE * rng.randf_range(1.3, 1.8), 0.85) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(puff, "position",
+			puff.position + Vector2(
+				rng.randf_range(-16.0, 16.0), -rise), 0.85)
+		tw.tween_property(puff, "modulate:a", 0.0, 0.6) \
+			.set_delay(0.25)
+		tw.chain().tween_callback(puff.queue_free)
+
+func _necro_sparks(pos: Vector2) -> void:
+	# Percikan jiwa kecil: garis hijau/ungu meruncing.
+	for i in range(12):
+		var a: = TAU * float(i) / 12.0 + rng.randf_range(-0.2, 0.2)
+		var dir: = Vector2(cos(a), sin(a) * 0.75).normalized()
+		var streak: = Line2D.new()
+		streak.points = PackedVector2Array([Vector2.ZERO,
+			dir * rng.randf_range(20.0, 36.0)])
+		streak.width = 4.0
+		streak.default_color = Color(NECRO_SOUL, 0.95) \
+			if i % 2 == 0 else Color(NECRO_PURPLE_BRIGHT, 0.95)
+		streak.position = pos
+		streak.z_index = 49
+		var wc: = Curve.new()
+		wc.add_point(Vector2(0, 1))
+		wc.add_point(Vector2(1, 0.05))
+		streak.width_curve = wc
+		add_child(streak)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(streak, "position",
+			pos + dir * rng.randf_range(46.0, 76.0), 0.36) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(streak, "modulate:a", 0.0, 0.36)
+		tw.chain().tween_callback(streak.queue_free)
+	_necro_smoke(pos, 5, 20.0, 40.0)
+
+func _necro_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void:
+	_adv_motif114("necromancer", idx, "necro_revtotal")
+	if idx == 0:
+		# Soul Bolt ancang: orb tengkorak berkumpul di
+		# tangan/senjata selama cast 0,55 dtk.
+		var hand: = player_pos + facing * 40.0 + Vector2(0, -54)
+		var skull: = _necro_skull(0.25)
+		skull.position = hand
+		skull.rotation = facing.angle()
+		add_child(skull)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(skull, "scale", Vector2.ONE * 1.05,
+			0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(skull, "position",
+			hand + facing * 10.0 + Vector2(0, -6), 0.5)
+		tw.chain().tween_callback(skull.queue_free)
+		# Jiwa kecil tersedot ke orb.
+		for i in range(8):
+			var a: = TAU * float(i) / 8.0
+			var mote: = Polygon2D.new()
+			mote.polygon = PackedVector2Array([Vector2(0, -6),
+				Vector2(4, 2), Vector2(0, 7), Vector2(-4, 2)])
+			mote.color = Color(NECRO_SOUL, 0.9) if i % 2 == 0 \
+				else Color(NECRO_PURPLE_BRIGHT, 0.9)
+			mote.position = hand + Vector2(cos(a) * 58.0,
+				sin(a) * 38.0)
+			mote.z_index = 48
+			add_child(mote)
+			var mtw: = create_tween()
+			mtw.tween_interval(float(i % 3) * 0.07)
+			mtw.set_parallel(true)
+			mtw.tween_property(mote, "position", hand, 0.4) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			mtw.tween_property(mote, "modulate:a", 0.0, 0.4)
+			mtw.chain().tween_callback(mote.queue_free)
+	# idx 1 Dark Legion + idx 2 Soul Nova di jalur AoE.
+
+func _necro_soul_bolt(m: Dictionary, dmg: int,
+		crit: bool) -> void:
+	# Orb tengkorak melesat ke musuh dengan ekor asap;
+	# damage keluar tepat saat kena.
+	_sfx("cast", -4.0, 0.82)
+	var from: = player_pos + facing * 50.0 + Vector2(0, -60)
+	var skull: = _necro_skull(1.15)
+	skull.position = from
+	skull.rotation = (m.pos + Vector2(0, -46) - from).angle()
+	add_child(skull)
+	var tw: = create_tween()
+	tw.tween_method(func(t: float) -> void:
+		if is_instance_valid(skull) and m.alive:
+			var dest: Vector2 = m.pos + Vector2(0, -46)
+			skull.position = from.lerp(dest, t) \
+				+ Vector2(0, -sin(t * PI) * 26.0)
+			skull.rotation = (dest - skull.position).angle(),
+		0.0, 1.0, 0.34).set_trans(Tween.TRANS_QUAD) \
+		.set_ease(Tween.EASE_IN)
+	# Ekor asap sepanjang lintasan.
+	for k in range(5):
+		var stw: = create_tween()
+		stw.tween_interval(0.05 + float(k) * 0.06)
+		stw.tween_callback(func() -> void:
+			if is_instance_valid(skull):
+				_necro_smoke(skull.position, 2, 8.0, 26.0))
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(skull):
+			skull.queue_free()
+		if m.alive:
+			_necro_sparks(m.pos + Vector2(0, -46))
+			_sfx("hit", -6.0, 0.9)
+			necro_soul_hit = true
+			_damage_monster(m, dmg, cast_color, "skill", crit)
+			necro_soul_hit = false)
+
+func _necro_crack(pos: Vector2) -> void:
+	# Retakan tanah gelap bercahaya hijau jiwa.
+	var root: = Node2D.new()
+	root.position = pos + Vector2(0, 6)
+	root.z_index = -2
+	add_child(root)
+	_necro_ellipse(root, 46.0, 15.0, Color(0.05, 0.1, 0.06, 0.65))
+	for i in range(6):
+		var a: = TAU * float(i) / 6.0 + rng.randf_range(-0.25, 0.25)
+		var dir: = Vector2(cos(a), sin(a) * 0.42)
+		var crack: = Line2D.new()
+		crack.points = PackedVector2Array([Vector2.ZERO,
+			dir * 26.0 + Vector2(0, rng.randf_range(-4, 4)),
+			dir * rng.randf_range(44.0, 62.0)])
+		crack.width = 5.0
+		crack.default_color = Color(NECRO_DARK, 0.95)
+		root.add_child(crack)
+		var glow: = Line2D.new()
+		glow.points = crack.points
+		glow.width = 2.2
+		glow.default_color = Color(NECRO_SOUL, 0.95)
+		root.add_child(glow)
+	root.scale = Vector2.ONE * 0.3
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.3) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 0.0, 0.7).set_delay(0.55)
+	tw.chain().tween_callback(root.queue_free)
+	_necro_smoke(pos + Vector2(0, -8), 6, 30.0, 64.0, 0.45, 41)
+
+func _necro_dark_legion(m: Dictionary, def: Dictionary,
+		dmg: int, color: Color) -> void:
+	# Tetap 3 tentara 14 dtk. Damage+slow AoE sama seperti
+	# generik lama (radius 175 di sekitar target).
+	_sfx("boom", -5.0, 0.8)
+	var center: Vector2 = m.pos
+	var radius_eff: = float(def.radius) \
+		* (1.0 + 0.03 * float(_job_skill_level(1) - 1))
+	var slow_dur: = float(def.get("slow_dur", 3.0)) \
+		* (1.0 + 0.08 * float(_job_skill_level(1) - 1))
+	_summon_spirits114(center)
+	for other in monsters:
+		if other.alive and center.distance_to(other.pos) < radius_eff:
+			if slow_dur > 0:
+				other["slow_t"] = slow_dur
+				_float_text(other.pos + Vector2(0, -96),
+					"%.0fs" % slow_dur, Color(0.65, 1.0, 0.72), 16)
+			var roll: = _roll_crit()
+			necro_soul_hit = true
+			_damage_monster(other,
+				int(dmg * float(roll[1])
+					* (1.0 if other == m else 0.78)),
+				color, "skill", bool(roll[0]) and other == m)
+			necro_soul_hit = false
+
+func _necro_ghost(pos: Vector2, dir: Vector2,
+		travel: = 120.0) -> void:
+	# Arwah hijau kecil menyebar dari gelombang Nova.
+	var root: = Node2D.new()
+	root.position = pos
+	root.z_index = 48
+	root.scale = Vector2.ONE * 1.65
+	add_child(root)
+	_necro_ellipse(root, 13.0, 15.0, Color(NECRO_DARK, 0.9),
+		Vector2(0, -4))
+	_necro_ellipse(root, 11.0, 13.0, Color(NECRO_SOUL, 0.82),
+		Vector2(0, -5), 1)
+	var tail: = Polygon2D.new()
+	tail.polygon = PackedVector2Array([Vector2(-11, 4),
+		Vector2(-4, 20), Vector2(0, 10), Vector2(4, 20),
+		Vector2(11, 4)])
+	tail.color = Color(NECRO_SOUL, 0.7)
+	tail.z_index = 1
+	root.add_child(tail)
+	_necro_ellipse(root, 3.0, 4.0, Color(NECRO_PURPLE, 1.0),
+		Vector2(-4, -6), 2)
+	_necro_ellipse(root, 3.0, 4.0, Color(NECRO_PURPLE, 1.0),
+		Vector2(4, -6), 2)
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "position",
+		pos + dir * travel + Vector2(0, -34), 0.65) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 0.0, 0.65)
+	tw.chain().tween_callback(root.queue_free)
+
+func _necro_soul_nova(m: Dictionary, def: Dictionary,
+		dmg: int, color: Color) -> void:
+	# Jiwa tersedot ke pusat 0,3 dtk, lalu satu gelombang
+	# cincin ungu; damage saat gelombang menyentuh musuh.
+	# Pusat (player) + radius asli 180 dipertahankan.
+	var center: = player_pos
+	var radius_eff: = float(def.radius) \
+		* (1.0 + 0.03 * float(_job_skill_level(2) - 1))
+	var slow_dur: = float(def.get("slow_dur", 2.0)) \
+		* (1.0 + 0.08 * float(_job_skill_level(2) - 1))
+	_sfx("cast", -5.0, 0.7)
+	for i in range(16):
+		var a: = TAU * float(i) / 16.0
+		var mote: = Polygon2D.new()
+		mote.polygon = PackedVector2Array([Vector2(0, -8),
+			Vector2(5, 3), Vector2(0, 9), Vector2(-5, 3)])
+		mote.color = Color(NECRO_SOUL, 0.9) if i % 2 == 0 \
+			else Color(NECRO_PURPLE_BRIGHT, 0.9)
+		mote.position = center + Vector2(cos(a) * radius_eff,
+			sin(a) * radius_eff * 0.45 - 30.0)
+		mote.z_index = 48
+		add_child(mote)
+		var mtw: = create_tween()
+		mtw.set_parallel(true)
+		mtw.tween_property(mote, "position",
+			center + Vector2(0, -46), 0.3) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		mtw.tween_property(mote, "modulate:a", 0.0, 0.3)
+		mtw.chain().tween_callback(mote.queue_free)
+	var tw: = create_tween()
+	tw.tween_interval(0.3)
+	tw.tween_callback(func() -> void:
+		_sfx("boom", -4.0, 0.85)
+		shake_t = maxf(shake_t, 0.2)
+		# Satu gelombang cincin ungu pekat beroutline gelap,
+		# elips bidang tanah sampai radius asli.
+		# Kilatan hijau di pusat gelombang.
+		var flash: = Polygon2D.new()
+		var fpts: = PackedVector2Array()
+		for fi in range(24):
+			var fa: = TAU * float(fi) / 24.0
+			fpts.append(Vector2(cos(fa) * 52.0,
+				sin(fa) * 28.0))
+		flash.polygon = fpts
+		flash.color = Color(0.55, 1.0, 0.65, 0.45)
+		flash.position = center + Vector2(0, -18)
+		flash.z_index = 47
+		add_child(flash)
+		var ftw: = create_tween()
+		ftw.set_parallel(true)
+		ftw.tween_property(flash, "scale",
+			Vector2.ONE * 1.7, 0.32)
+		ftw.tween_property(flash, "modulate:a", 0.0, 0.32)
+		ftw.chain().tween_callback(flash.queue_free)
+		_necro_sparks(center + Vector2(0, -40))
+		for layer in [[38.0, Color(NECRO_DARK, 0.85)],
+				[28.0, Color(0.58, 0.2, 0.95, 0.95)],
+				[16.0, Color(NECRO_PURPLE_BRIGHT, 0.98)],
+				[6.0, Color(0.9, 0.75, 1.0, 0.98)]]:
+			var ring: = Line2D.new()
+			var pts: = PackedVector2Array()
+			for i in range(49):
+				var a2: = TAU * float(i) / 48.0
+				pts.append(Vector2(cos(a2) * radius_eff,
+					sin(a2) * radius_eff * 0.45))
+			ring.points = pts
+			ring.width = float(layer[0])
+			ring.default_color = layer[1]
+			ring.position = center + Vector2(0, 4)
+			ring.z_index = 44
+			ring.scale = Vector2.ONE * 0.12
+			add_child(ring)
+			var rtw: = create_tween()
+			rtw.set_parallel(true)
+			rtw.tween_property(ring, "scale", Vector2.ONE, 0.45) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			rtw.tween_property(ring, "modulate:a", 0.0, 0.5)
+			rtw.chain().tween_callback(ring.queue_free)
+		for i in range(6):
+			var a3: = TAU * float(i) / 6.0 + 0.3
+			_necro_ghost(center + Vector2(cos(a3) * 46.0,
+				sin(a3) * 20.0 - 44.0),
+				Vector2(cos(a3), sin(a3) * 0.5).normalized(),
+				radius_eff - 52.0)
+		_necro_smoke(center + Vector2(0, -30), 8, 60.0, 70.0)
+		# Damage per musuh saat gelombang menyentuhnya.
+		for other in monsters:
+			if other.alive and center.distance_to(other.pos) \
+					< radius_eff:
+				var dist: = center.distance_to(other.pos)
+				var hit_tw: = create_tween()
+				hit_tw.tween_interval(0.45 * dist / radius_eff)
+				var victim: Dictionary = other
+				hit_tw.tween_callback(func() -> void:
+					if victim.alive:
+						if slow_dur > 0:
+							victim["slow_t"] = slow_dur
+							_float_text(victim.pos
+								+ Vector2(0, -96),
+								"%.0fs" % slow_dur,
+								Color(0.65, 1.0, 0.72), 16)
+						_necro_sparks(victim.pos
+							+ Vector2(0, -46))
+						var roll: = _roll_crit()
+						necro_soul_hit = true
+						_damage_monster(victim,
+							int(dmg * float(roll[1])
+								* (1.0 if victim == m else 0.78)),
+							color, "skill",
+							bool(roll[0]) and victim == m)
+						necro_soul_hit = false))
+
+
 func _ranger_generic_aoe(idx: int, kind: String, m: Dictionary, def: Dictionary, dmg: int, color: Color, power: float) -> void :
 	var center: Vector2 = player_pos if kind == "aoe_self" else m.pos
 	if kind == "leap":
@@ -64160,7 +64586,7 @@ func _ranger_generic_aoe(idx: int, kind: String, m: Dictionary, def: Dictionary,
 	var radius_eff: = float(def.radius) * (1.0 + 0.03 * float(_job_skill_level(idx) - 1))
 	_sfx("boom", -4.0, 0.8 if kind == "leap" else 1.0)
 	if _eff_class() == "necromancer":
-		_vfx_anim("shadowportal", center + Vector2(0, -30), 1.25, 0.85)
+		pass # bola pusaran lama mati; jalur _necro_* saja
 	elif class_key == "mage" and idx == 1 and _is_adv():
 		_vfx_anim("ice", center + Vector2(0, 8), 1.55, 0.85, false, 0.0, true)
 	elif class_key == "mage" and idx == 2 and _is_adv():
@@ -64645,7 +65071,7 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 			_eff_class(), "physical")))
 	_damage_number(m.pos + Vector2(rng.randf_range(-18, 18), -92), 
 		absi(dmg), kind, crit, dmg_color162)
-	if (kind == "skill" or crit) and not ranger_ember_hit:
+	if (kind == "skill" or crit) and not ranger_ember_hit and not necro_soul_hit:
 
 
 
@@ -64658,7 +65084,7 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 		_ring_fx(m.pos + Vector2(0, 6), 
 			Color(dmg_color162, 0.9), 62.0, 0.4)
 		skill_old_fx_bypass163 = false
-	if not ranger_ember_hit:
+	if not ranger_ember_hit and not necro_soul_hit:
 		_bfx_hit_spark(m.pos + Vector2(0, -44), dmg_color162, crit)
 	if crit:
 		shake_t = maxf(shake_t, 0.1)
@@ -65692,7 +66118,7 @@ func _damage_number(pos: Vector2, dmg: int, kind: String, crit: bool, color: Col
 	var stagger: = float(bfx_num_seq % 6) * 0.04
 	l.position += Vector2(float(bfx_num_seq % 3 - 1) * 44.0, -float(bfx_num_seq % 3) * 26.0)
 	bfx_num_seq += 1
-	if crit and not ranger_ember_hit:
+	if crit and not ranger_ember_hit and not necro_soul_hit:
 		_bfx_crit_star(pos, stagger)
 	l.modulate.a = 0.0
 	var tw: = create_tween()
@@ -68702,8 +69128,8 @@ func _qa_berserker_vfx() -> void:
 			other["disabled151"] = true
 			other.node.visible = false
 			other.label.visible = false
-	m.pos += Vector2(700, 300)
-	player_pos = m.pos + Vector2(-330, -6)
+	player_pos = Vector2(1600, 760)
+	m.pos = player_pos + Vector2(200, 6)
 	facing = Vector2.RIGHT
 	player_dir_name = "side"
 	m.kind = m.kind.duplicate()
@@ -68759,6 +69185,105 @@ func _qa_berserker_vfx() -> void:
 		for fi in range(frames.size()):
 			frames[fi].save_png(ProjectSettings.globalize_path("res://shots_berserker_vfx/skill%d_%03d.png" % [idx, fi]))
 	print("QA_BERSERKER_VFX done")
+	get_tree().quit()
+
+func _qa_necromancer_vfx() -> void:
+	# Capture GIF dari game asli: map Verdant + UI asli,
+	# Necromancer adv lawan slime, 3 skill berurutan.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(0)
+	_apply_zone()
+	class_key = "mage"
+	job_levels["mage"] = maxi(_job_level("mage"), ADV_REQ_JLV)
+	adv_unlocked["mage"] = true
+	adv_active["mage"] = true
+	invuln_t = 999.0
+	elite_timer = 9999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var m: Dictionary = {}
+	for cand in monsters:
+		if cand.alive and str(cand.kind.tex) == "slime":
+			m = cand
+			break
+	if m.is_empty() and not monsters.is_empty():
+		m = monsters[0]
+	for other in monsters:
+		if other != m:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	m.pos += Vector2(700, 300)
+	player_pos = m.pos + Vector2(-330, -6)
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	m.kind = m.kind.duplicate()
+	m.kind.hp = 99999.0
+	m.hp = 99999.0
+	m.pos = player_pos + Vector2(200, 6)
+	m.home = m.pos
+	m.node.position = m.pos
+	m.node.visible = true
+	m.label.visible = true
+	m.vel = Vector2.ZERO
+	m.face = Vector2.LEFT
+	m.atk_t = 999.0
+	m.speed_mult = 0.0
+	player_pos.x += 70.0
+	m.pos.x += 70.0
+	m.home = m.pos
+	m.node.position = m.pos
+	_snap_camera()
+	Engine.max_fps = 20
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots_necromancer_vfx"))
+	await get_tree().create_timer(0.9).timeout
+	print("QA_NECROMANCER_VFX slime_visible=", m.node.visible, " tex=", str(m.kind.tex), " eff=", _eff_class(), " companion=", adv_companion != null)
+	var idxs: Array = [0, 1, 2]
+	for idx in idxs:
+		if idx == 2:
+			_clear_spirits114()
+			await get_tree().create_timer(0.3).timeout
+			print("QA_NECROMANCER_VFX nova_soldiers=", spirit114.size())
+		mp = _mp_max_total()
+		skill_cds = [0.0, 0.0, 0.0]
+		cast_t = 0.0
+		buff_t = 0.0
+		m.hp = 99999.0
+		player_pos = Vector2(1550, 760)
+		_snap_camera()
+		m.pos = player_pos + Vector2(140 if idx == 2 else 170, 6)
+		m.node.position = m.pos
+		print("QA_NECROMANCER_VFX skill=", idx)
+		_use_skill(idx)
+		print("QA_NECROMANCER_VFX soldiers=", spirit114.size(), " spirit_t=", snappedf(spirit114_t,0.1))
+		print("QA_NECROMANCER_VFX skillanim_t=", skill_anim162_t, " name=", _skill_display_name(_job_skill(idx)))
+		var nframes: int = [50, 90, 60][idx]
+		# Simpan frame di memori dulu: save_png tiap frame
+		# memperlambat capture sehingga waktu game maju
+		# lebih cepat dari timestamp GIF (terlihat dipercepat).
+		var frames: Array = []
+		var t0: = Time.get_ticks_msec()
+		# Capture berbasis waktu GAME absolut: xvfb lambat
+		# membuat delta nyata besar; time_scale kecil +
+		# batas 0,05 dtk game/frame menjaga GIF realtime
+		# (frame 52 = 2,60 dtk, ledakan trap di 2,62 dtk).
+		Engine.time_scale = 0.15
+		var elapsed: = 0.0
+		while frames.size() < nframes:
+			await get_tree().process_frame
+			elapsed += get_process_delta_time()
+			while frames.size() < nframes and elapsed >= float(frames.size() + 1) * 0.05:
+				var img: = get_viewport().get_texture().get_image()
+				img.resize(640, 296)
+				frames.append(img)
+		Engine.time_scale = 1.0
+		print("QA_NECROMANCER_CAPTURE skill=", idx, " frames=", frames.size(), " game_s=", snappedf(elapsed, 0.01), " real_ms=", Time.get_ticks_msec() - t0)
+		for fi in range(frames.size()):
+			frames[fi].save_png(ProjectSettings.globalize_path("res://shots_necromancer_vfx/skill%d_%03d.png" % [idx, fi]))
+	print("QA_NECROMANCER_VFX done")
 	get_tree().quit()
 
 func _qa_archer_vfx() -> void :
