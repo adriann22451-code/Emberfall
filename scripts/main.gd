@@ -62956,10 +62956,10 @@ func _start_skill_anim162(idx: int, kind: String,
 	# pentagram lama dihapus, gelombang/cincin sheet baru
 	# sudah cukup. Skill Barbarian/Mage lain + Berserker/
 	# Necromancer tidak berubah.
-	var no_pentagram163: = not _is_adv() and (
+	var no_pentagram163: = (_is_adv() and _eff_class() == "dragoon") or (not _is_adv() and (
 		class_key == "healer"
 		or (class_key == "barbarian" and idx == 1)
-		or (class_key == "mage" and idx == 1))
+		or (class_key == "mage" and idx == 1)))
 	if not no_pentagram163:
 		# Lingkaran sihir di tanah cukup saat casting.
 		var circle_dur163: = 0.95
@@ -63582,7 +63582,7 @@ func _use_skill(idx: int) -> void :
 		if not m.is_empty():
 			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() == "dragoon"):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63612,12 +63612,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_bfx_saint_skill_fx(idx, m, color)
-	if _is_adv():
+	if _is_adv() and _eff_class() == "dragoon":
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_bfx_dragoon_skill_fx(idx, m, color)
+	elif _is_adv():
 		_adv_skill_fx114(idx, m, color)
 	# Swordmaster/Archer/Barbarian/Mage/Assassin/Saint:
 	# efek lama dihapus, cukup spritesheet VFX + lingkaran
 	# casting. Paladin (adv) tetap efek lamanya.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() == "dragoon"):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -64737,7 +64741,7 @@ func _bfx_sheet_tex(name: String) -> Texture2D:
 	if bfx_sheet_cache.has(name):
 		return bfx_sheet_cache[name]
 	var tex: Texture2D = null
-	for dir_name in ["swordmaster", "archer", "barbarian", "mage", "assassin", "saint"]:
+	for dir_name in ["swordmaster", "archer", "barbarian", "mage", "assassin", "saint", "dragoon"]:
 		var path: = "res://assets/vfx/%s/%s" % [dir_name, name]
 		if ResourceLoader.exists(path):
 			tex = load(path)
@@ -65004,6 +65008,72 @@ func _bfx_assassin_skill_fx(idx: int, m: Dictionary,
 		_bfx_play_sheet("phantom-barrage-8f-512.png",
 			pos2, 440.0, [45, 50, 60, 70, 85, 95, 110, 70],
 			49, 1.0, false)
+
+func _bfx_dragoon_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	# Spritesheet VFX Dragoon (advancement Swordmaster).
+	# Damage/cooldown/radius/gameplay tidak diubah: lompatan
+	# Dragon Dive + hitung cuts Cyclone dipertahankan persis
+	# dari _adv_skill_fx114, hanya visual lama diganti sheet.
+	# Blend Mix, tanpa pentagram/lingkaran lama.
+	if idx == 0:
+		# Dragon Spear Thrust di target saat cast 0,55 dtk
+		# selesai; ancang api tersedot di sheet frame 1-2.
+		var center: = player_pos + facing * 180.0
+		if not m.is_empty():
+			center = m.pos
+		var tw: = create_tween()
+		tw.tween_interval(0.55)
+		tw.tween_callback(func() -> void :
+			shake_t = maxf(shake_t, 0.30)
+			_bfx_play_sheet("dragon-spear-thrust-8f-512.png",
+				center + Vector2(0, -70.0), 480.0,
+				[55, 60, 110, 110, 85, 70, 55, 50],
+				49, 1.0, false))
+	elif idx == 1:
+		# Dragon Dive: lompatan gameplay sama persis (0,48 dtk,
+		# hero_air 185, mendarat di target), sheet di titik
+		# darat tanah y=408 diskalakan radius sheet 206 ke
+		# radius damage 170.
+		var tp: Vector2 = m.pos if not m.is_empty() \
+			else player_pos + facing * 150.0
+		var from_pos: = player_pos
+		var land_pos: = _collide(tp - facing * 62.0, 18)
+		var disp_dive: = 512.0 * 170.0 / 206.0
+		_bfx_play_sheet("dragon-dive-8f-512.png",
+			tp + Vector2(0, -152.0 * disp_dive / 512.0),
+			disp_dive, [80, 80, 110, 110, 90, 75, 60, 55],
+			48, 1.0, false)
+		var tw2: = create_tween()
+		tw2.tween_method(func(t: float) -> void :
+			player_pos = from_pos.lerp(land_pos, t)
+			hero_air114 = sin(t * PI) * 185.0,
+			0.0, 1.0, 0.48).set_trans(Tween.TRANS_QUAD)\
+			.set_ease(Tween.EASE_IN_OUT)
+		tw2.tween_callback(func() -> void :
+			hero_air114 = 0.0
+			shake_t = maxf(shake_t, 0.38)
+			_sfx("boom", -3.0, 0.72))
+	else:
+		# Flame Spear Cyclone radius 240: dua layer back/front
+		# (front rendah, hero tidak tertutup), radius sheet
+		# maks 205 diskalakan ke 240, pusat tanah y=408.
+		# Hitung cuts monster dalam 240 sama seperti lama.
+		var disp_cyc: = 512.0 * 240.0 / 205.0
+		var pos_cyc: = player_pos \
+			+ Vector2(0, -152.0 * disp_cyc / 512.0)
+		_bfx_play_sheet("flame-spear-cyclone-back-8f-512.png",
+			pos_cyc, disp_cyc,
+			[80, 80, 110, 110, 95, 80, 65, 55],
+			-1, 1.0, false)
+		_bfx_play_sheet("flame-spear-cyclone-front-8f-512.png",
+			pos_cyc, disp_cyc,
+			[80, 80, 110, 110, 95, 80, 65, 55],
+			48, 1.0, false)
+		for other in monsters:
+			if other.alive and other.hp > 0 and \
+					player_pos.distance_to(other.pos) <= 240.0:
+				dragoon114_cuts += 1
 
 func _bfx_saint_skill_fx(idx: int, m: Dictionary,
 		color: Color) -> void :

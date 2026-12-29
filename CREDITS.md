@@ -1,10 +1,11 @@
-# CREDITS — VFX Saint, War Cry, Frost Nova (v3.8)
+# CREDITS — VFX Saint, War Cry, Frost Nova, Dragoon
 
-Semua sheet berikut dibuat sendiri untuk Emberfall dengan
-skrip Python (PIL + noise Perlin/fbm + domain warping).
-Bukan aset luar, bukan paket aset, bukan gambar AI, dan
-tidak memakai lisensi pihak ketiga/CC0. Hak pakai mengikuti
-proyek Emberfall milik Zico.
+Sheet Saint, War Cry, dan Frost Nova dibuat sendiri untuk
+Emberfall dengan skrip Python (PIL + noise Perlin/fbm +
+domain warping), bukan aset luar/paket aset/gambar AI dan
+tanpa lisensi pihak ketiga/CC0. Sheet Dragoon memakai
+sprite AI terlampir Zico seperti dicatat di bagian Dragoon
+di bawah. Hak pakai mengikuti proyek Emberfall milik Zico.
 
 ## Saint (4 PNG)
 - `holy-smite-8f-512.png`
@@ -30,3 +31,21 @@ es dilukis sendiri (noise/faset/urat/rim light), bukan
 aset luar/AI.
 
 Sprite hero pada GIF pratinjau adalah aset Emberfall sendiri.
+
+## Dragoon (4 PNG, v3.9)
+- `dragon-spear-thrust-8f-512.png`
+- `dragon-dive-8f-512.png`
+- `flame-spear-cyclone-back-8f-512.png`
+- `flame-spear-cyclone-front-8f-512.png`
+
+Api/asap/batu/retakan: generator lokal
+`make_vfx_dragoon_attached.py` (noise Perlin/fbm +
+domain warping).
+
+Sprite `dragoon_wing`, `dragoon_head`, dan
+`dragoon_lance` adalah gambar buatan AI yang dilampirkan
+Zico pada 29 Des 2026. Nama generator AI belum disebutkan
+oleh Zico, jadi tidak dicatat/dikarang di sini. Sprite
+tidak digambar ulang; hanya latar putih dibuang jadi
+transparan, lalu diskala/diputar/dicerminkan. Izin
+komersial generator tersebut belum terkonfirmasi.
