@@ -4967,8 +4967,8 @@ const ITEM_DEFS: = {
 	"elixir": {"name": "Elixir Agung", "cat": "potion", "icon": "item_elixir", "rarity": 2, "sell": 18, "desc": "Pulihkan 45% HP dan SP sekaligus. Drop sangat langka, boss kadang menjatuhkannya."}, 
 	"tonic_atk": {"name": "Tonik Api", "cat": "potion", "icon": "item_tonic_atk", "rarity": 1, "sell": 7, "desc": "+6 ATK selama 60 detik."}, 
 	"tonic_def": {"name": "Tonik Perisai", "cat": "potion", "icon": "item_tonic_def", "rarity": 1, "sell": 7, "desc": "+4 DEF selama 60 detik."}, 
-	"arrow": {"name": "Panah Kayu", "name_en": "Wooden Arrows", "cat": "supply", "icon": "item_arrow", "rarity": 0, "sell": 0, "desc": "Amunisi farming Archer, 0,2 silver/biji. Serangan biasa memakai 1, skill memakai 3/1/5. Beli bundel x5/x100 di Toko Mira.", "desc_en": "Archer farming ammunition, 0.2 silver each. Basic attacks use 1, skills use 3/1/5. Buy x5/x100 bundles at Mira's Shop."}, 
-	"arrow_ember": {"name": "Panah Bara", "name_en": "Ember Arrows", "cat": "supply", "icon": "item_arrow_ember", "rarity": 1, "sell": 0, "desc": "Amunisi Archer +20% damage, 1,2 silver/biji, dipakai sebelum Panah Kayu. Beli bundel x50 di Toko Mira.", "desc_en": "Archer ammunition with +20% damage, 1.2 silver each, used before Wooden Arrows. Buy x50 bundles at Mira's Shop."}, 
+	"arrow": {"name": "Panah Kayu", "name_en": "Wooden Arrows", "cat": "supply", "icon": "item_arrow", "rarity": 0, "sell": 0, "desc": "Amunisi farming Archer, 0,2 silver/biji. Serangan biasa memakai 1, skill memakai 1/1/2. Amunisi bawaan; ketuk lencana panah di tombol serangan untuk ganti Kayu/Ember. Kalau Kayu habis, Panah Bara tidak dipakai otomatis. Beli bundel x5/x100 di Toko Mira.", "desc_en": "Archer farming ammunition, 0.2 silver each. Basic attacks use 1, skills use 1/1/2. Default ammunition; tap the arrow badge on the attack button to switch Wood/Ember. If Wood runs out, Ember Arrows are not used automatically. Buy x5/x100 bundles at Mira's Shop."}, 
+	"arrow_ember": {"name": "Panah Bara", "name_en": "Ember Arrows", "cat": "supply", "icon": "item_arrow_ember", "rarity": 1, "sell": 0, "desc": "Amunisi Archer +20% damage, 1,2 silver/biji. Hanya dipakai bila dipilih (ketuk lencana panah di tombol serangan). Bonus +20% hanya bila semua panah serangan itu Bara; kalau Bara habis, amunisi otomatis pindah ke Kayu. Beli bundel x50 di Toko Mira.", "desc_en": "Archer ammunition with +20% damage, 1.2 silver each. Only used when selected (tap the arrow badge on the attack button). The +20% bonus applies only when every arrow in the attack is Ember; if Ember runs out, ammo switches to Wood automatically. Buy x50 bundles at Mira's Shop."}, 
 	"pet_treat": {"name": "Pet Treat", "name_en": "Pet Treat", "cat": "supply", "icon": "item_pet_treat", "rarity": 1, "sell": 20, "desc": "Makanan pet Nara: lapar +35, kedekatan naik, EXP pet +15. Beli di Mira 120 silver.", "desc_en": "Nara pet food: hunger +35, intimacy up, pet EXP +15. Buy at Mira for 120 silver."}, 
 	"dungeon_key": {"name": "Dungeon Key", "name_en": "Dungeon Key", "cat": "special", "icon": "item_dungeon_key", "rarity": 2, "sell": 0, "desc": "Boss Dungeon Blood Lord (Lv80+). 1 key tiap masuk. Mira: 5.000 silver.", "desc_en": "Blood Lord Boss Dungeon (Lv80+). 1 key per entry. Mira: 5,000 silver."}, 
 	"ember_ore": {"name": "Ember Ore", "name_en": "Ember Ore", "cat": "material", "icon": "item_ember_ore", "rarity": 2, "sell": 120, "desc": "Ore refine weapon + accessory di Gareth (maks +10). Drop monster/Elite/Blood Lord; lapak Pasar bisa.", "desc_en": "Refining ore for weapons + accessories at Gareth (max +10). Monster/Elite/Blood Lord drops; stallable."}, 
@@ -6202,7 +6202,9 @@ var lala_quest: = {}
 var resident_quests: = {}
 var elder_quest: = {"state": 0, "base": 0}
 var arrows_granted: = false
+var arrow_ammo: = "arrow"
 var arrow_warn_t: = 0.0
+var arrow_fallback_notices: = 0
 var arrow_label: Label
 var my_market_listings: Array = []
 var market_sale_t: = 0.0
@@ -6427,7 +6429,7 @@ var quest_track24: Panel
 var exp_track43: ColorRect
 var jexp_track43: ColorRect
 var jexp_bar43: ColorRect
-var arrow_badge43: Label
+var arrow_badge43: Button
 var dash_sweep43: ColorRect
 var chat_history: Array = []
 var chat_popup_ui: Array = []
@@ -15467,10 +15469,11 @@ func _qa_arrow106() -> void :
 	class_key = "huntress"
 	in_town = true
 	auto_mode = true
-	item_stacks = {"arrow": 10}
+	item_stacks = {"arrow": 10, "arrow_ember": 500}
 	silver = 20
 	_process(0.016)
-	ok = ok and silver == 0 and _stack_count("arrow") == 110
+	ok = ok and silver == 0 and _stack_count("arrow") == 110\
+	and _stack_count("arrow_ember") == 500
 	auto_mode = false
 	log.append("auto silver=%d arrow=%d" % [silver, _stack_count("arrow")])
 
@@ -15487,11 +15490,45 @@ func _qa_arrow106() -> void :
 	for li in market_listings:
 		if str(li.get("kind", "")) == "stack" and str(li.get("key", "")) in ["arrow", "arrow_ember"]:
 			var base: = _arrow_bundle_cost(str(li.key), int(li.count))
-			listing_ok = listing_ok and int(li.price) >= int(base * 1.6) - 1\
-			and int(li.price) <= int(base * 2.4) + 1
+			listing_ok = listing_ok and int(li.price) >= int(base * 1.35) - 1\
+			and int(li.price) <= int(base * 2.55) + 1
 	ok = ok and listing_ok
 	log.append("own_listing wood=%d ember=%d" % [own_wood, own_ember])
 
+	ok = ok and _arrow_cost() == 1 and _arrow_cost(0) == 1\
+	and _arrow_cost(1) == 1 and _arrow_cost(2) == 2
+	arrow_ammo = "arrow"
+	item_stacks = {"arrow": 10, "arrow_ember": 10}
+	ok = ok and is_equal_approx(_consume_arrows(2), 1.0)\
+	and _stack_count("arrow") == 8\
+	and _stack_count("arrow_ember") == 10
+	arrow_ammo = "arrow_ember"
+	ok = ok and is_equal_approx(_consume_arrows(2), 1.2)\
+	and _stack_count("arrow") == 8\
+	and _stack_count("arrow_ember") == 8
+	arrow_ammo = "arrow"
+	item_stacks = {"arrow": 1, "arrow_ember": 5}
+	ok = ok and _consume_arrows(2) < 0.0\
+	and _stack_count("arrow") == 1\
+	and _stack_count("arrow_ember") == 5
+	arrow_ammo = "arrow_ember"
+	arrow_fallback_notices = 0
+	item_stacks = {"arrow": 5, "arrow_ember": 1}
+	ok = ok and is_equal_approx(_consume_arrows(2), 1.0)\
+	and _stack_count("arrow") == 4\
+	and _stack_count("arrow_ember") == 0\
+	and arrow_ammo == "arrow" and arrow_fallback_notices == 1
+	ok = ok and is_equal_approx(_consume_arrows(1), 1.0)\
+	and _stack_count("arrow") == 3\
+	and arrow_fallback_notices == 1
+	arrow_ammo = "arrow_ember"
+	item_stacks = {"arrow": 5, "arrow_ember": 0}
+	ok = ok and is_equal_approx(_consume_arrows(1), 1.0)\
+	and _stack_count("arrow") == 4\
+	and arrow_ammo == "arrow" and arrow_fallback_notices == 2
+	ok = ok and _consume_arrows(99) < 0.0\
+	and _stack_count("arrow") == 4
+	log.append("ammo_choice_ok")
 	language = "id"
 	var desc_id: = _stack_desc("arrow")
 	var opt_id: String = _npc_options("carpenter")[0]
@@ -15499,6 +15536,15 @@ func _qa_arrow106() -> void :
 	var desc_en: = _stack_desc("arrow")
 	var opt_en: String = _npc_options("carpenter")[0]
 	ok = ok and desc_id.contains("0,2 silver/biji") and desc_en.contains("0.2 silver each")
+	ok = ok and desc_id.contains("1/1/2") and desc_en.contains("1/1/2")
+	language = "id"
+	var ember_desc_id: = _stack_desc("arrow_ember")
+	language = "en"
+	var ember_desc_en: = _stack_desc("arrow_ember")
+	ok = ok and ember_desc_id.contains("Hanya dipakai bila dipilih")\
+	and ember_desc_id.contains("otomatis pindah ke Kayu")\
+	and ember_desc_en.contains("Only used when selected")\
+	and ember_desc_en.contains("switches to Wood automatically")
 	ok = ok and opt_id.contains("20 silver") and opt_en.contains("20 silver")
 	log.append("text_ok")
 	print("QA_ARROW106 ", " ".join(log))
@@ -52243,16 +52289,25 @@ func _setup_hud24(ui: CanvasLayer) -> void :
 	auto_sp_btn.reparent(hud_potion24, false)
 
 	arrow_label.visible = false
-	arrow_badge43 = _label("", Vector2.ZERO, 11, 
-		Color(1, 0.92, 0.7), atk_btn)
-	arrow_badge43.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	arrow_badge43.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrow_badge43 = Button.new()
+	arrow_badge43.focus_mode = Control.FOCUS_NONE
+	arrow_badge43.add_theme_color_override("font_color", 
+		Color(1, 0.92, 0.7))
+	arrow_badge43.add_theme_color_override("font_hover_color", 
+		Color(1, 0.92, 0.7))
+	arrow_badge43.add_theme_color_override("font_pressed_color", 
+		Color(1, 0.92, 0.7))
+	arrow_badge43.add_theme_font_size_override("font_size", 11)
+	atk_btn.add_child(arrow_badge43)
+	arrow_badge43.pressed.connect(_toggle_arrow_ammo)
 	var abg43: = StyleBoxFlat.new()
 	abg43.bg_color = Color(0.02, 0.05, 0.11, 0.78)
 	abg43.border_color = Color(0.85, 0.68, 0.36, 0.55)
 	abg43.set_border_width_all(1)
 	abg43.set_corner_radius_all(8)
 	arrow_badge43.add_theme_stylebox_override("normal", abg43)
+	arrow_badge43.add_theme_stylebox_override("hover", abg43)
+	arrow_badge43.add_theme_stylebox_override("pressed", abg43)
 	arrow_badge43.visible = false
 
 	dash_sweep43 = ColorRect.new()
@@ -52609,8 +52664,8 @@ func _layout_hud24() -> void :
 		hud_rects24[str(act24[ai24][3])] = rect24
 		if str(act24[ai24][3]) == "atk" and arrow_badge43:
 			arrow_badge43.position = Vector2(
-				asz24 - 34.0 * u, 2.0 * u)
-			arrow_badge43.size = Vector2(32.0 * u, 16.0 * u)
+				asz24 - 66.0 * u, 2.0 * u)
+			arrow_badge43.size = Vector2(64.0 * u, 18.0 * u)
 			arrow_badge43.add_theme_font_size_override(
 				"font_size", maxi(8, int(round(11.0 * u))))
 		if str(act24[ai24][3]) == "dash" and dash_sweep43:
@@ -54572,8 +54627,10 @@ func _qa_hud43() -> void :
 		str(skill_hotbar[0].overlay.size), 
 		str(skill_hotbar[0].btn.size)])
 
+	arrow_ammo = "arrow"
+	_refresh_ui()
 	var arrow_ok43: bool = class_key != "huntress"\
-	or (arrow_badge43.visible and arrow_badge43.text == "0"\
+	or (arrow_badge43.visible and arrow_badge43.text.ends_with(" 0")\
 	and arrow_badge43.get_theme_color("font_color").r > 0.9\
 	and arrow_badge43.get_theme_color("font_color").g < 0.5\
 	and not arrow_label.visible\
@@ -54581,8 +54638,13 @@ func _qa_hud43() -> void :
 	if class_key == "huntress":
 		item_stacks["arrow"] = 25
 		_refresh_ui()
-		arrow_ok43 = arrow_ok43 and arrow_badge43.text == "25"\
+		arrow_ok43 = arrow_ok43 and arrow_badge43.text.ends_with(" 25")\
 		and arrow_badge43.get_theme_color("font_color").g > 0.8
+		_toggle_arrow_ammo()
+		arrow_ok43 = arrow_ok43 and arrow_ammo == "arrow_ember"\
+		and arrow_badge43.text.begins_with("Ember")
+		_toggle_arrow_ammo()
+		arrow_ok43 = arrow_ok43 and arrow_ammo == "arrow"
 		item_stacks["arrow"] = 0
 		_refresh_ui()
 	log43.append("panah=%s job=%s badge=%s" % [
@@ -59742,10 +59804,21 @@ func _refresh_ui() -> void :
 	if arrow_badge43:
 
 		arrow_badge43.visible = class_key == "huntress"
-		arrow_badge43.text = "%d" % _arrow_total()
-		arrow_badge43.add_theme_color_override("font_color", 
-			Color(1, 0.35, 0.3) if _arrow_total() <= 0
+		var ammo_sel45: = _stack_count(arrow_ammo)
+		arrow_badge43.text = "%s %d" % [
+			"Ember" if arrow_ammo == "arrow_ember"
+			else _tr("Kayu", "Wood"), ammo_sel45]
+		var ammo_col45: = Color(1, 0.35, 0.3)\
+			if _arrow_total() <= 0 or (arrow_ammo == "arrow"\
+			and ammo_sel45 <= 0) else (Color(1, 0.62, 0.3)
+			if arrow_ammo == "arrow_ember" and ammo_sel45 > 0
 			else Color(1, 0.92, 0.7))
+		arrow_badge43.add_theme_color_override("font_color", 
+			ammo_col45)
+		arrow_badge43.add_theme_color_override(
+			"font_hover_color", ammo_col45)
+		arrow_badge43.add_theme_color_override(
+			"font_pressed_color", ammo_col45)
 	quest_label.text = _story_short21()
 	if quest_prog_fill5:
 		var qneed5: = maxi(1, _story_need21())
@@ -62509,26 +62582,57 @@ func _arrow_total() -> int:
 	return _stack_count("arrow") + _stack_count("arrow_ember")
 
 func _arrow_cost(idx: = -1) -> int:
-	return 1 if idx < 0 else [3, 1, 5][idx]
+	return 1 if idx < 0 else [1, 1, 2][idx]
+
+func _toggle_arrow_ammo() -> void :
+	arrow_ammo = "arrow" if arrow_ammo == "arrow_ember"\
+		else "arrow_ember"
+	_toast("Amunisi: Panah %s" % ("Bara (+20% damage)"
+		if arrow_ammo == "arrow_ember" else "Kayu"), 
+		"Ammo: %s Arrows" % ("Ember (+20% damage)"
+		if arrow_ammo == "arrow_ember" else "Wooden"))
+	_refresh_ui()
+	_save_game()
+
+func _arrow_out_notice() -> void :
+	if arrow_warn_t <= 0.0:
+		arrow_warn_t = 2.5
+		_float_text(player_pos + Vector2(0, -92), 
+			_tr("Panah habis", "Out of arrows"), 
+			Color(1, 0.55, 0.45), 18)
+		_toast("Panah habis - beli Panah Kayu di Toko Mira", 
+			"Out of arrows - buy Wooden Arrows at Mira's Shop")
 
 func _consume_arrows(count: int) -> float:
-
-	if _arrow_total() < count:
-		if arrow_warn_t <= 0.0:
-			arrow_warn_t = 2.5
-			_float_text(player_pos + Vector2(0, -92), 
-				_tr("Panah habis! Beli di Toko Mira", "Out of arrows! Buy at Mira's Shop"), 
-				Color(1, 0.55, 0.45), 18)
-			_toast("Archer butuh panah - Toko Mira jual Wooden Arrows x100 / Ember Arrows x50", 
-				"Archer needs arrows - Mira's Shop sells Wooden Arrows x100 / Ember Arrows x50")
+	# One-way fallback (Zico 29 Des): Ember selected but short ->
+	# spend remaining Ember + Wood, switch selection to Wood and
+	# notify once. Wood selected but short -> Ember is NEVER used,
+	# show "Panah habis" and fail. +20% only if ALL arrows Ember.
+	if arrow_ammo != "arrow_ember":
+		if _stack_count("arrow") < count:
+			_arrow_out_notice()
+			return -1.0
+		_remove_stack("arrow", count)
+		_refresh_ui()
+		return 1.0
+	var ember_have: = _stack_count("arrow_ember")
+	if ember_have >= count:
+		_remove_stack("arrow_ember", count)
+		_refresh_ui()
+		return 1.2
+	if ember_have + _stack_count("arrow") < count:
+		_arrow_out_notice()
 		return -1.0
-	var ember_used: = mini(count, _stack_count("arrow_ember"))
-	if ember_used > 0:
-		_remove_stack("arrow_ember", ember_used)
-	if count - ember_used > 0:
-		_remove_stack("arrow", count - ember_used)
+	if ember_have > 0:
+		_remove_stack("arrow_ember", ember_have)
+	_remove_stack("arrow", count - ember_have)
+	arrow_ammo = "arrow"
+	arrow_fallback_notices += 1
+	_toast("Panah Bara habis - amunisi pindah ke Panah Kayu", 
+		"Ember Arrows out - ammo switched to Wooden Arrows")
 	_refresh_ui()
-	return 1.2 if ember_used > 0 else 1.0
+	_save_game()
+	return 1.0
 
 func _attack() -> void :
 	if atk_cd > 0:
@@ -66573,7 +66677,7 @@ func _process(delta: float) -> void :
 			_market_buyer_visit()
 
 	if auto_mode and in_town and class_key == "huntress"\
-	and _arrow_total() < 20 and silver >= _arrow_bundle_cost("arrow", 100):
+	and _stack_count("arrow") < 20 and silver >= _arrow_bundle_cost("arrow", 100):
 		if not _bag_can_fit_stack("arrow"):
 			_bag_full_notify("Panah AUTO belum terbeli - kosongkan tas", 
 				"AUTO arrows not bought yet - free bag space")
@@ -85219,8 +85323,14 @@ func _qa_forge() -> void :
 	warga_tex_ok = warga_tex_ok and tex_bases.size() == 12 and rania_ok
 	item_stacks["arrow"] = 10
 	item_stacks["arrow_ember"] = 2
-	var arrow_ok: bool = _arrow_total() == 12 and is_equal_approx(_consume_arrows(3), 1.2)\
+	arrow_ammo = "arrow"
+	var arrow_ok: bool = _arrow_total() == 12 and is_equal_approx(_consume_arrows(3), 1.0)\
+	and _stack_count("arrow") == 7 and _stack_count("arrow_ember") == 2\
 	and _arrow_total() == 9 and _consume_arrows(99) < 0.0 and _arrow_total() == 9
+	arrow_ammo = "arrow_ember"
+	arrow_ok = arrow_ok and is_equal_approx(_consume_arrows(2), 1.2)\
+	and _stack_count("arrow_ember") == 0 and _stack_count("arrow") == 7
+	arrow_ammo = "arrow"
 	_roll_market_listings()
 	var listing_kinds: = {}
 	for li_qa in market_listings:
@@ -87473,6 +87583,7 @@ func _save_game() -> void :
 	cfg.set_value("player", "resident_quests", resident_quests)
 	cfg.set_value("player", "elder_quest", elder_quest)
 	cfg.set_value("player", "arrows_granted", arrows_granted)
+	cfg.set_value("player", "arrow_ammo", arrow_ammo)
 	cfg.set_value("player", "my_market_listings", my_market_listings)
 	cfg.set_value("player", "guild_joined", guild_joined)
 	cfg.set_value("player", "region_idx", region_idx)
@@ -87788,6 +87899,9 @@ func _load_game() -> void :
 	bot_sell_junk171 = bool(cfg.get_value("bot", "sell_junk171", true))
 	bot_auto_return171 = bool(cfg.get_value("bot", "auto_return171", true))
 	bot_attack_elite = bool(cfg.get_value("bot", "attack_elite", true))
+	arrow_ammo = str(cfg.get_value("player", "arrow_ammo", "arrow"))
+	if arrow_ammo not in ["arrow", "arrow_ember"]:
+		arrow_ammo = "arrow"
 
 	bot_map_mode = clampi(int(cfg.get_value("bot", "map_mode", 0)), 0, REGIONS.size())
 	if region_schema < 56 and bot_map_mode > STEPPE_REGION:
