@@ -67,3 +67,5 @@ VFX Soul Bolt, Dark Legion, dan Soul Nova digambar kode
 (orb tengkorak jiwa, retakan tanah, gelombang cincin)
 di atas sprite tentara/hero aset Emberfall sendiri.
 Tidak ada aset luar/AI/CC0 baru dan tidak perlu upload PNG.
+
+- Paladin animation sprite fix v3 (12 frames, 30 Dec 2026): generated with Muse Image from the existing Paladin sprites as identity reference, approved by Zico; commercial-use permission not yet confirmed.

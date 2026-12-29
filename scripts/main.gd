@@ -62590,10 +62590,20 @@ func _attack() -> void :
 		facing = (m2.pos - player_pos).normalized()
 		var roll3: = _roll_crit()
 		var mult3: = 0.8 if class_key == "assassin" else (1.25 if _eff_class() == "dragoon" else (1.2 if _eff_class() == "paladin" else 1.05))
-		_damage_monster(m2, int((_total_atk() * mult3 + rng.randi_range(-3, 5)) * float(roll3[1])), 
-			Color(0.82, 0.62, 1) if class_key == "assassin" else (Color(1, 0.9, 0.5) if _eff_class() == "paladin" else (Color(1, 0.6, 0.3) if _eff_class() == "dragoon" else Color(1, 0.95, 0.6))), 
-			"normal", bool(roll3[0]))
-	_slash_fx(Color(0.72, 0.45, 1, 0.85) if class_key == "assassin" else Color.TRANSPARENT)
+		var dmg3: = int((_total_atk() * mult3 + rng.randi_range(-3, 5)) * float(roll3[1]))
+		var col3: = Color(0.82, 0.62, 1) if class_key == "assassin" else (Color(1, 0.9, 0.5) if _eff_class() == "paladin" else (Color(1, 0.6, 0.3) if _eff_class() == "dragoon" else Color(1, 0.95, 0.6)))
+		if _eff_class() == "paladin":
+			# Damage + slash tepat saat frame tebasan atk1
+			# muncul (0,09 dtk sesudah ancang atk0).
+			var tw3: = create_tween()
+			tw3.tween_interval(0.09)
+			tw3.tween_callback(func() -> void:
+				if is_instance_valid(self) and not m2.is_empty() and m2.alive:
+					_damage_monster(m2, dmg3, col3, "normal", bool(roll3[0]))
+				_slash_fx(Color.TRANSPARENT))
+		else:
+			_damage_monster(m2, dmg3, col3, "normal", bool(roll3[0]))
+			_slash_fx(Color(0.72, 0.45, 1, 0.85) if class_key == "assassin" else Color.TRANSPARENT)
 	if class_key in ["hunter", "assassin"]:
 		var tw: = create_tween()
 		tw.tween_interval(0.11)
@@ -67844,6 +67854,16 @@ func _process(delta: float) -> void :
 	var tex_key: = ""
 	if atk_anim_t > 0:
 		var aframe: = mini(2, int((atk_anim_max - atk_anim_t) / atk_anim_max * 3.0))
+		if _eff_class() == "paladin":
+			# Timing non-uniform: ancang (atk0) singkat saat
+			# serangan biasa, ditahan saat cast skill (max
+			# 0,68: angkat+tahan), tebasan atk1 bersama
+			# damage/VFX, lalu atk2 kembali siap.
+			var ael: = atk_anim_max - atk_anim_t
+			if atk_anim_max > 0.5:
+				aframe = 0 if ael < 0.34 else (1 if ael < 0.54 else 2)
+			else:
+				aframe = 0 if ael < 0.09 else (1 if ael < 0.25 else 2)
 
 
 		tex_key = "char_%s_%s_atk%d" % [_eff_class(), dir_name, aframe]
@@ -67862,6 +67882,12 @@ func _process(delta: float) -> void :
 
 
 			var pose141: = int(floor(walk_t * 2.0 / 3.0 + 0.5)) % 4
+			if _eff_class() == "paladin":
+				# 6 sub-langkah per siklus stride: pose kontak
+				# (0 dan 2) ditahan 2 sub-langkah, pose lewat
+				# (1 dan 3) 1 sub-langkah. walk_t tetap dari
+				# jarak tempuh/stride, jadi tidak meluncur.
+				pose141 = [0, 0, 1, 2, 2, 3][int(floor(walk_t + 0.5)) % 6]
 			tex_key = "char_%s_%s_walk%d" % [_eff_class(), dir_name, 
 				pose141]
 		elif brake_t > 0.0:
@@ -68002,12 +68028,20 @@ func _process(delta: float) -> void :
 
 
 		var bob142: float = 0.7 if dir_name in ["side", "downright", "upright"] else 0.55
+		if _eff_class() == "paladin":
+			bob142 = 1.7
 
 
 		var bob_phase142: float = absf(step_phase)
 		player_sprite.position = Vector2(
 			step_phase * sway_amp * gait_amp * absf(facing.y) if dir_name == "side" else 0.0, 
 			-44.0 - bob_phase142 * bob142 * gait_amp)
+		if _eff_class() == "paladin":
+			# Goyang badan halus mengikuti langkah di semua
+			# arah; kaki (baseline sprite y=154) tetap pijak
+			# karena bob hanya mengangkat badan sesaat.
+			player_sprite.position.x += step_phase * 0.9 * gait_amp
+			player_sprite.rotation = step_phase * 0.012 * gait_amp
 		var lean_fwd: float = {"hunter": 0.03, "huntress": 0.026, 
 			"barbarian": 0.038, "mage": 0.02, "assassin": 0.036, 
 			"healer": 0.024}[class_key] * gait_amp

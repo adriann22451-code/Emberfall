@@ -291,10 +291,32 @@ def apply_vfx_override(root, extract):
               f"{os.path.getsize(src)} bytes")
 
 
+# Paladin anim sprite fix v3 (30 Des 2026): 12 frame karakter
+# diganti. Upload manual ke assets_override/characters/paladin/
+# dengan nama persis char_paladin_*.png. Menimpa PNG hasil
+# recover dari pack asal di assets/characters/paladin/;
+# .import lama sudah dihapus recover_images, Godot import ulang.
+PALADIN_FRAME_OVERRIDES = ['char_paladin_down_walk0.png', 'char_paladin_down_walk3.png', 'char_paladin_side_atk1.png', 'char_paladin_up_walk0.png', 'char_paladin_up_walk1.png', 'char_paladin_up_walk2.png', 'char_paladin_up_walk3.png', 'char_paladin_upright_idle.png', 'char_paladin_upright_walk0.png', 'char_paladin_upright_walk1.png', 'char_paladin_upright_walk2.png', 'char_paladin_upright_walk3.png']
+
+def apply_paladin_frame_overrides(root, extract):
+    dst_dir = os.path.join(extract, "assets", "characters", "paladin")
+    for name in PALADIN_FRAME_OVERRIDES:
+        src = os.path.join(root, "assets_override", "characters",
+                           "paladin", name)
+        if not os.path.exists(src):
+            print(f"WARN paladin frame override missing: {name} (old frame kept)")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        print(f"paladin frame override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+
+
 if __name__ == "__main__":
     extract_pack(PACK, EXTRACT)
     recover_images(EXTRACT)
     apply_cinema_overrides(ROOT, EXTRACT)
     apply_title_override(ROOT, EXTRACT)
     apply_vfx_override(ROOT, EXTRACT)
+    apply_paladin_frame_overrides(ROOT, EXTRACT)
     _derive_dive_layers(ROOT, EXTRACT)
