@@ -12341,6 +12341,9 @@ func _ready() -> void :
 		if arg == "--shot-shadowblade-vfx":
 			qa_mode = true
 			call_deferred("_qa_shadowblade_vfx")
+		if arg == "--shot-paladin-vfx":
+			qa_mode = true
+			call_deferred("_qa_paladin_vfx")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--shot-regen":
@@ -12730,7 +12733,8 @@ func _ready() -> void :
 	and "--shot-ranger-vfx" not in OS.get_cmdline_user_args() \
 	and "--shot-berserker-vfx" not in OS.get_cmdline_user_args() \
 	and "--shot-necromancer-vfx" not in OS.get_cmdline_user_args() \
-	and "--shot-shadowblade-vfx" not in OS.get_cmdline_user_args():
+	and "--shot-shadowblade-vfx" not in OS.get_cmdline_user_args() \
+	and "--shot-paladin-vfx" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
 	_chat("Sistem", "Silver adalah mata uang game. Dapatkan dari berburu dan menjual loot. Gold untuk fitur premium.", "System", "Silver is the game currency. Earn it by hunting and selling loot. Gold is for premium features.")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
@@ -62218,65 +62222,9 @@ func _adv_skill_fx114(idx: int, m: Dictionary, color: Color) -> void :
 			# tanpa portal bayangan, tanpa ghost salinan.
 			_adv_motif114(eff, idx, "shadow_revtotal")
 		"paladin":
-			if idx == 0:
-				_adv_motif114(eff, idx, "holy_sword_charge")
-				_pillar114(player_pos + Vector2(0, 8), 
-					Color(1, 0.9, 0.52), 270.0, 62.0, 0.66)
-				_beam114(hp114 + Vector2(0, -70), tc, 
-					Color(1, 0.94, 0.62, 0.95), 8.0, 0.58)
-				_arc114(hp114 + facing * 42.0, 104.0, 
-					-2.6, 0.8, Color(1, 0.92, 0.58, 0.95), 11.0, 0.58)
-				_glyph114(player_pos + Vector2(0, 8), 
-					Color(1, 0.9, 0.52, 0.95), 98.0, 0.66, 8)
-			elif idx == 1:
-				_adv_motif114(eff, idx, "radiant_mend")
-				_real_boom119(player_pos, Color(1, 0.92, 0.56), 
-					170.0, 0.95, "holy")
-
-				_pillar114(player_pos + Vector2(0, 10), 
-					Color(1, 0.94, 0.62), 380.0, 128.0, 0.95)
-				_glyph114(player_pos + Vector2(0, 10), 
-					Color(1, 0.92, 0.56, 0.98), 142.0, 0.95, 8)
-				_shards114(hp114, Color(1, 0.95, 0.66), 14, 140.0, true)
-				_beam114(player_pos + Vector2(-46, -330), 
-					hp114, Color(1, 0.96, 0.72, 0.9), 6.0, 0.7)
-				_beam114(player_pos + Vector2(46, -330), 
-					hp114, Color(1, 0.96, 0.72, 0.9), 6.0, 0.7)
-			else:
-				_adv_motif114(eff, idx, "sanctuary_judgment")
-				_real_boom119(player_pos, Color(1, 0.9, 0.52), 
-					245.0, 1.3, "holy")
-				_aura119(player_pos, Color(1, 0.9, 0.52), 1.25, 0.95)
-
-				_beam114(player_pos + Vector2(0, -360), 
-					player_pos + Vector2(0, 6), 
-					Color(1, 0.96, 0.7, 0.98), 22.0, 0.72)
-				_arc114(hp114, 168.0, -3.0, 0.6, 
-					Color(1, 0.92, 0.56, 0.98), 14.0, 0.62)
-				_arc114(hp114, 168.0, 0.6, 4.2, 
-					Color(1, 0.98, 0.78, 0.95), 14.0, 0.62)
-				_pillar114(player_pos + Vector2(0, 10), 
-					Color(1, 0.92, 0.56), 350.0, 150.0, 0.92)
-				_glyph114(player_pos + Vector2(0, 10), 
-					Color(1, 0.92, 0.56, 0.98), 186.0, 0.95, 10)
-				_shards114(hp114, Color(1, 0.95, 0.66), 16, 205.0)
-				shake_t = maxf(shake_t, 0.32)
-
-
-				for other in monsters:
-					if other.alive and other.hp > 0 and \
-					player_pos.distance_to(other.pos) <= 260.0:
-						paladin114_slashes += 1
-						_beam114(hp114 + Vector2(0, -36), 
-							other.pos + Vector2(0, -46), 
-							Color(1, 0.96, 0.7, 0.98), 9.0, 0.5)
-						_arc114(other.pos + Vector2(0, -46), 102.0, 
-							-2.7, 0.8, Color(1, 0.94, 0.62, 0.98), 
-							13.0, 0.52)
-						_pillar114(other.pos + Vector2(0, 8), 
-							Color(1, 0.92, 0.56), 220.0, 58.0, 0.62)
-						_shards114(other.pos + Vector2(0, -46), 
-							Color(1, 0.95, 0.66), 7, 130.0, true)
+			# Jalur lama dimatikan total: tanpa pilar cahaya,
+			# beam, glyph, pentagram, pedang/perisai duplikat.
+			_adv_motif114(eff, idx, "paladin_revtotal")
 
 func _adv_release_fx114(m: Dictionary, dmg: int, crit: bool) -> void :
 
@@ -62324,23 +62272,7 @@ func _adv_release_fx114(m: Dictionary, dmg: int, crit: bool) -> void :
 		"shadowblade":
 			_sb_throw(m, dmg, crit)
 		"paladin":
-			_sfx("boom", -5.0, 1.25)
-			_beam114(m.pos + Vector2(0, -340), m.pos + Vector2(0, 6), 
-				Color(1, 0.96, 0.7, 0.98), 18.0, 0.62)
-			_pillar114(m.pos + Vector2(0, 8), 
-				Color(1, 0.92, 0.56), 310.0, 104.0, 0.8)
-			_arc114(tc, 126.0, -2.7, 0.8, 
-				Color(1, 0.94, 0.62, 0.98), 13.0, 0.54)
-			_glyph114(m.pos + Vector2(0, 10), 
-				Color(1, 0.92, 0.56, 0.95), 138.0, 0.85, 8)
-			_shards114(tc, Color(1, 0.95, 0.66), 12, 170.0, true)
-			_real_boom119(m.pos, Color(1, 0.9, 0.52), 
-				180.0, 1.2, "holy")
-			_skill_impact110(tc, cast_color, 1.6)
-			_heal_player(minf(0.08, 0.04 * _skill_power(0)))
-			_damage_monster(m, dmg, cast_color, "skill", crit)
-
-
+			_pal_smite(m, dmg, crit)
 
 func _nearest_monster(max_d: float) -> Dictionary:
 
@@ -62862,6 +62794,11 @@ func _start_skill_anim162(idx: int, kind: String,
 	# Shadowblade adv: sheet skillanim + pentagram lama
 	# mati; rantai dari tangan + klon sprite asli.
 	if _is_adv() and _eff_class() == "shadowblade":
+		skill_anim162_t = 0.0
+		return
+	# Paladin adv: sheet skillanim + pentagram lama mati;
+	# pedang+perisai asli di tangan hero yang dianimasikan.
+	if _is_adv() and _eff_class() == "paladin":
 		skill_anim162_t = 0.0
 		return
 
@@ -63513,7 +63450,7 @@ func _use_skill(idx: int) -> void :
 		if not m.is_empty():
 			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer", "shadowblade"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer", "shadowblade", "paladin"]):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63563,12 +63500,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_sb_skill_fx(idx, m, color)
+	elif _is_adv() and _eff_class() == "paladin":
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_pal_skill_fx(idx, m, color)
 	elif _is_adv():
 		_adv_skill_fx114(idx, m, color)
 	# Swordmaster/Archer/Barbarian/Mage/Assassin/Saint:
 	# efek lama dihapus, cukup spritesheet VFX + lingkaran
 	# casting. Paladin (adv) tetap efek lamanya.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer", "shadowblade"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer", "shadowblade", "paladin"]):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63582,8 +63523,9 @@ func _use_skill(idx: int) -> void :
 			var healed: = _heal_player(minf(0.3, float(def.mult) * power))
 			_sfx("heal", -5.0)
 			# Saint base: efek heal lama mati, sheet Radiant
-			# Heal saja. Paladin (adv) tetap efek lamanya.
-			if not (class_key == "healer" and not _is_adv()):
+			# Heal saja. Paladin: aegis visual saja, tanpa
+			# ring/aura/boom generik, angka heal tidak berubah.
+			if not (class_key == "healer" and not _is_adv()) and not (_is_adv() and _eff_class() == "paladin"):
 				_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 80.0, 0.55)
 				_aura119(player_pos, color, 1.15, 0.95)
 				if not _is_adv():
@@ -63627,6 +63569,8 @@ func _use_skill(idx: int) -> void :
 				_necro_dark_legion(m, def, dmg, color)
 			elif _is_adv() and _eff_class() == "necromancer" and idx == 2:
 				_necro_soul_nova(m, def, dmg, color)
+			elif _is_adv() and _eff_class() == "paladin" and idx == 2:
+				_pal_judgment(m, def, dmg, color, power)
 			elif _is_adv() and _eff_class() == "berserker" and idx == 2:
 				# Twin Axe Maelstrom: berputar ~1 dtk,
 				# damage sekali di akhir (asli 1 hit).
@@ -64684,6 +64628,380 @@ func _sb_phantom(m: Dictionary, def: Dictionary,
 		_tr("Tebasan rantai x%d!" % victims.size(),
 			"Chain slash x%d!" % victims.size()),
 		Color(0.85, 0.68, 1), 22)
+
+# --- VFX Paladin (lokal v3.16, basis live v3.15) ---
+# Ksatria emas-putih: busur tebasan mengikuti ayunan pedang
+# asli + aegis perisai transparan + gelombang batas tegas.
+# Beda dari Saint (gada emas-teal, sulur spiral, nova elips).
+# Tanpa sprite baru, tanpa pedang/perisai duplikat, tanpa
+# pentagram/pilar/beam/glyph. Damage/heal/radius/cooldown sama.
+
+const PAL_GOLD: = Color(1.0, 0.78, 0.28)
+const PAL_GOLD_DEEP: = Color(0.72, 0.42, 0.05)
+const PAL_WHITE: = Color(1.0, 0.97, 0.86)
+
+func _pal_crescent(center: Vector2, dir: Vector2,
+		length: float, thick: float, dur: = 0.42) -> void:
+	# Busur bulan sabit tegak lurus arah ayunan: memanjang
+	# menyamping dari arah hadap, melengkung ke arah ayunan,
+	# meruncing di kedua ujung. Arah mengikuti facing.
+	var u: = dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
+	var v: = Vector2(-u.y, u.x)
+	for layer in [[1.14, Color(PAL_GOLD_DEEP, 0.5), 47],
+			[1.0, Color(PAL_GOLD, 0.94), 48],
+			[0.58, Color(PAL_WHITE, 0.98), 49]]:
+		var sc: = float(layer[0])
+		var poly: = Polygon2D.new()
+		var pts: = PackedVector2Array()
+		for i in range(17):
+			var t: = -1.0 + 2.0 * float(i) / 16.0
+			pts.append(u * thick * sc * (1.0 - t * t)
+				+ v * t * length * sc)
+		for i in range(16, -1, -1):
+			var t2: = -1.0 + 2.0 * float(i) / 16.0
+			pts.append(u * thick * 0.55 * sc * (1.0 - t2 * t2)
+				+ v * t2 * length * sc)
+		poly.polygon = pts
+		poly.color = layer[1]
+		poly.position = center - u * 12.0
+		poly.z_index = int(layer[2])
+		poly.scale = Vector2.ONE * 0.55
+		add_child(poly)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(poly, "scale", Vector2.ONE * 1.08, dur) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(poly, "position", center + u * 24.0, dur) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(poly, "modulate:a", 0.0, dur * 0.62) \
+			.set_delay(dur * 0.38)
+		tw.chain().tween_callback(poly.queue_free)
+
+func _pal_sparks(pos: Vector2, count: = 10,
+		dur: = 0.34) -> void:
+	for i in range(count):
+		var a: = TAU * float(i) / float(count) \
+			+ rng.randf_range(-0.2, 0.2)
+		var dir: = Vector2(cos(a), sin(a) * 0.78).normalized()
+		var streak: = Line2D.new()
+		streak.points = PackedVector2Array([Vector2.ZERO,
+			dir * rng.randf_range(22.0, 40.0)])
+		streak.width = 3.4
+		streak.default_color = Color(PAL_GOLD, 0.95) \
+			if i % 2 == 0 else Color(PAL_WHITE, 0.95)
+		streak.material = _fx110_add_mat()
+		streak.position = pos
+		streak.z_index = 49
+		add_child(streak)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(streak, "position",
+			pos + dir * rng.randf_range(70.0, 120.0), dur)
+		tw.tween_property(streak, "modulate:a", 0.0, dur)
+		tw.chain().tween_callback(streak.queue_free)
+
+func _pal_plus(pos: Vector2, sc: = 1.0, dur: = 0.55) -> void:
+	# Tanda plus kecil emas-putih naik perlahan lalu pudar.
+	var w: = 5.0 * sc
+	var l: = 17.0 * sc
+	var poly: = Polygon2D.new()
+	poly.polygon = PackedVector2Array([
+		Vector2(-w, -l), Vector2(w, -l), Vector2(w, -w),
+		Vector2(l, -w), Vector2(l, w), Vector2(w, w),
+		Vector2(w, l), Vector2(-w, l), Vector2(-w, w),
+		Vector2(-l, w), Vector2(-l, -w), Vector2(-w, -w)])
+	poly.color = Color(PAL_GOLD, 0.92)
+	poly.material = _fx110_add_mat()
+	poly.position = pos
+	poly.z_index = 49
+	poly.scale = Vector2.ONE * 0.5
+	add_child(poly)
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(poly, "scale", Vector2.ONE, dur * 0.4) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(poly, "position", pos + Vector2(0, -34), dur)
+	tw.tween_property(poly, "modulate:a", 0.0, dur * 0.55) \
+		.set_delay(dur * 0.45)
+	tw.chain().tween_callback(poly.queue_free)
+
+func _pal_skill_fx(idx: int, m: Dictionary, color: Color) -> void:
+	_adv_motif114("paladin", idx, "paladin_revtotal")
+	if idx == 0:
+		# Smite cast 0,55 dtk: pedang di tangan menyala emas,
+		# jejak cahaya menyapu busur ayunan searah hadap.
+		for k in range(6):
+			var tw: = create_tween()
+			tw.tween_interval(k * 0.09)
+			var kk: = k
+			tw.tween_callback(func() -> void:
+				var ang: = lerpf(-0.95, 0.95, float(kk) / 5.0)
+				var tip: = player_pos + Vector2(0, -52) \
+					+ facing.rotated(ang) * 56.0
+				_glow_disc110(tip, PAL_GOLD, 32.0, 0.32, 0.8, 48)
+				_glow_disc110(tip, PAL_WHITE, 15.0, 0.26, 0.8, 49))
+	elif idx == 1:
+		_pal_aegis()
+	# idx 2 Judgment: gelombang di _pal_judgment.
+
+func _pal_aegis() -> void:
+	# Radiant Mend: kubah aegis berbentuk perisai transparan
+	# mengelilingi badan, depan terbuka (isi sangat tipis),
+	# karakter tetap jelas. Visual saja: heal 25% seperti
+	# kode lama, tanpa efek shield/gameplay tambahan.
+	_sfx("heal", -6.0, 1.1)
+	var root: = Node2D.new()
+	root.position = player_pos
+	root.z_index = 43
+	root.scale = Vector2.ONE * 0.82
+	add_child(root)
+	var shield_pts: = PackedVector2Array([
+		Vector2(0, -166), Vector2(40, -154), Vector2(66, -126),
+		Vector2(74, -74), Vector2(62, -24), Vector2(34, 8),
+		Vector2(0, 24), Vector2(-34, 8), Vector2(-62, -24),
+		Vector2(-74, -74), Vector2(-66, -126), Vector2(-40, -154)])
+	var fill: = Polygon2D.new()
+	fill.polygon = shield_pts
+	fill.color = Color(PAL_GOLD, 0.13)
+	fill.material = _fx110_add_mat()
+	root.add_child(fill)
+	for rim in [[1.0, Color(PAL_GOLD, 0.95), 5.0],
+			[0.86, Color(PAL_WHITE, 0.8), 2.5]]:
+		var line: = Line2D.new()
+		var pts: = PackedVector2Array()
+		var ctr: = Vector2(0, -66)
+		for p in shield_pts:
+			pts.append(ctr + (p - ctr) * float(rim[0]))
+		pts.append(pts[0])
+		line.points = pts
+		line.width = float(rim[2])
+		line.default_color = rim[1]
+		line.material = _fx110_add_mat()
+		root.add_child(line)
+	# Oval lembut di kaki.
+	var oval: = Polygon2D.new()
+	var opts: = PackedVector2Array()
+	for i in range(36):
+		var a: = TAU * float(i) / 36.0
+		opts.append(Vector2(cos(a) * 88.0, sin(a) * 24.0))
+	oval.polygon = opts
+	oval.color = Color(PAL_GOLD, 0.16)
+	oval.material = _fx110_add_mat()
+	oval.position = Vector2(0, 8)
+	root.add_child(oval)
+	# Ikuti karakter selama tampil, lalu pudar.
+	var follow: = create_tween()
+	follow.tween_method(func(t: float) -> void:
+		if is_instance_valid(root):
+			root.position = player_pos + Vector2(0, -6.0 * t),
+		0.0, 1.0, 1.05)
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.32) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 0.0, 0.45).set_delay(0.6)
+	tw.chain().tween_callback(root.queue_free)
+	# Mote cahaya naik di sisi badan + plus kecil.
+	for i in range(14):
+		var side: = -1.0 if i % 2 == 0 else 1.0
+		var mote: = Polygon2D.new()
+		mote.polygon = PackedVector2Array([Vector2(0, -7),
+			Vector2(4, 0), Vector2(0, 7), Vector2(-4, 0)])
+		mote.color = Color(PAL_WHITE, 0.9) if i % 3 == 0 \
+			else Color(PAL_GOLD, 0.9)
+		mote.material = _fx110_add_mat()
+		mote.position = player_pos + Vector2(
+			side * rng.randf_range(38.0, 78.0),
+			rng.randf_range(-16.0, 6.0))
+		mote.z_index = 48
+		add_child(mote)
+		var mtw: = create_tween()
+		mtw.set_parallel(true)
+		mtw.tween_property(mote, "position",
+			mote.position + Vector2(side * 10.0,
+				-rng.randf_range(90.0, 140.0)), 0.95)
+		mtw.tween_property(mote, "modulate:a", 0.0, 0.95)
+		mtw.chain().tween_callback(mote.queue_free)
+	for i in range(5):
+		var ptw: = create_tween()
+		ptw.tween_interval(i * 0.11)
+		var ii: = i
+		ptw.tween_callback(func() -> void:
+			_pal_plus(player_pos + Vector2(
+				(ii - 2) * 34.0, -96.0 - (ii % 2) * 26.0),
+				0.8, 0.7))
+
+func _pal_smite_arc(from_pos: Vector2, to_pos: Vector2,
+		dir: Vector2, travel: float) -> void:
+	# Busur sabit emas-putih meluncur dari ayunan pedang
+	# karakter ke arah target, jejak cahaya di belakangnya.
+	var u: = dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
+	var v: = Vector2(-u.y, u.x)
+	var root: = Node2D.new()
+	root.position = from_pos
+	root.z_index = 48
+	root.scale = Vector2.ONE * 0.62
+	add_child(root)
+	for layer in [[1.14, Color(PAL_GOLD_DEEP, 0.55)],
+			[1.0, Color(PAL_GOLD, 0.96)],
+			[0.58, Color(PAL_WHITE, 0.98)]]:
+		var sc: = float(layer[0])
+		var poly: = Polygon2D.new()
+		var pts: = PackedVector2Array()
+		for i in range(17):
+			var t: = -1.0 + 2.0 * float(i) / 16.0
+			pts.append(u * 30.0 * sc * (1.0 - t * t)
+				+ v * t * 64.0 * sc)
+		for i in range(16, -1, -1):
+			var t2: = -1.0 + 2.0 * float(i) / 16.0
+			pts.append(u * 16.5 * sc * (1.0 - t2 * t2)
+				+ v * t2 * 64.0 * sc)
+		poly.polygon = pts
+		poly.color = layer[1]
+		poly.material = _fx110_add_mat()
+		root.add_child(poly)
+	# Jejak cahaya pendek di belakang busur saja, ikut
+	# bergerak; bukan garis penuh pedang -> target.
+	var trail: = Line2D.new()
+	trail.points = PackedVector2Array(
+		[-u * 84.0, -u * 44.0, -u * 8.0])
+	trail.width = 6.0
+	trail.default_color = Color(PAL_GOLD, 0.45)
+	trail.material = _fx110_add_mat()
+	root.add_child(trail)
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "position", to_pos, travel) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(root, "scale", Vector2.ONE * 1.02, travel) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 0.0, travel * 0.3) \
+		.set_delay(travel * 0.72)
+	tw.tween_property(trail, "modulate:a", 0.0, travel + 0.22)
+	tw.chain().tween_callback(root.queue_free)
+
+func _pal_smite(m: Dictionary, dmg: int, crit: bool) -> void:
+	# Release Smite dua tahap: busur berangkat dari ayunan
+	# pedang karakter ke arah target, baru impact muncul
+	# saat busur tiba. Damage + heal 4% mendarat bersama
+	# impact; angka damage/heal/cooldown tidak berubah.
+	facing = (m.pos - player_pos).normalized()
+	atk_anim_max = 0.55
+	atk_anim_t = 0.55
+	lunge_t = 0.2
+	lunge_max = 0.2
+	_sfx("slash", -4.0, 1.05)
+	var travel: = 0.2
+	var from_pos: = player_pos + Vector2(0, -60) + facing * 44.0
+	var to_pos: Vector2 = m.pos + Vector2(0, -46)
+	_pal_smite_arc(from_pos, to_pos, facing, travel)
+	var dir: = facing
+	var tw: = create_tween()
+	tw.tween_interval(travel)
+	tw.tween_callback(func() -> void:
+		var tc: Vector2 = m.pos + Vector2(0, -46)
+		_sfx("boom", -8.0, 1.3)
+		_pal_crescent(tc, dir, 84.0, 40.0, 0.68)
+		_pal_plus(tc + Vector2(0, -6), 1.25, 0.65)
+		_glow_disc110(tc, PAL_GOLD, 40.0, 0.42, 0.75, 47)
+		_pal_sparks(tc, 10, 0.48)
+		shake_t = maxf(shake_t, 0.16)
+		_heal_player(minf(0.08, 0.04 * _skill_power(0)))
+		_damage_monster(m, dmg, cast_color, "skill", crit))
+
+func _pal_judgment(m: Dictionary, def: Dictionary,
+		dmg: int, color: Color, power: float) -> void:
+	# Sanctuary Judgment: gelombang emas menyapu keluar dari
+	# Paladin, berhenti tepat di batas radius damage. Pusat
+	# dan radius_eff sama persis hitungan damage lama
+	# (240 x (1+3% x (level skill-1)) dari posisi pemain).
+	# Damage instan + heal 10% seperti lama, tidak diubah.
+	var center: = player_pos
+	var radius_eff: = float(def.radius) \
+		* (1.0 + 0.03 * float(_job_skill_level(2) - 1))
+	_sfx("boom", -4.0, 1.05)
+	_sfx("slash", -5.0, 0.85)
+	shake_t = maxf(shake_t, 0.22)
+	_heal_player(minf(0.16, 0.1 * power))
+	_glow_disc110(center + Vector2(0, -30), PAL_GOLD,
+		72.0, 0.4, 0.6, 46)
+	# Cincin batas tipis di tanah pada radius damage persis.
+	var bound: = Line2D.new()
+	var bpts: = PackedVector2Array()
+	for i in range(65):
+		var a: = TAU * float(i) / 64.0
+		bpts.append(center + Vector2(cos(a), sin(a)) * radius_eff)
+	bound.points = bpts
+	bound.width = 4.0
+	bound.default_color = Color(PAL_GOLD, 0.65)
+	bound.material = _fx110_add_mat()
+	bound.z_index = 40
+	add_child(bound)
+	var btw: = create_tween()
+	btw.tween_interval(0.55)
+	btw.tween_property(bound, "modulate:a", 0.0, 0.4)
+	btw.chain().tween_callback(bound.queue_free)
+	# Gelombang cincin tebal menyapu sampai batas itu.
+	for layer in [[26.0, Color(PAL_GOLD, 0.8)],
+			[12.0, Color(PAL_WHITE, 0.9)]]:
+		var ring: = Line2D.new()
+		var pts: = PackedVector2Array()
+		for i in range(65):
+			var a2: = TAU * float(i) / 64.0
+			pts.append(Vector2(cos(a2), sin(a2)) * radius_eff)
+		ring.points = pts
+		ring.width = float(layer[0])
+		ring.default_color = layer[1]
+		ring.material = _fx110_add_mat()
+		ring.position = center
+		ring.z_index = 44
+		ring.scale = Vector2.ONE * 0.1
+		add_child(ring)
+		var rtw: = create_tween()
+		rtw.set_parallel(true)
+		rtw.tween_property(ring, "scale", Vector2.ONE, 0.45) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		rtw.tween_property(ring, "modulate:a", 0.0, 0.55)
+		rtw.chain().tween_callback(ring.queue_free)
+	# Garis radial pendek di tepi gelombang.
+	for i in range(16):
+		var a3: = TAU * float(i) / 16.0
+		var dir3: = Vector2(cos(a3), sin(a3))
+		var tick: = Line2D.new()
+		tick.points = PackedVector2Array([
+			center + dir3 * radius_eff * 0.82,
+			center + dir3 * radius_eff * 0.98])
+		tick.width = 4.5
+		tick.default_color = Color(PAL_WHITE, 0.75)
+		tick.material = _fx110_add_mat()
+		tick.z_index = 44
+		tick.modulate.a = 0.0
+		add_child(tick)
+		var ttw: = create_tween()
+		ttw.tween_interval(0.3)
+		ttw.tween_property(tick, "modulate:a", 1.0, 0.12)
+		ttw.tween_property(tick, "modulate:a", 0.0, 0.35)
+		ttw.chain().tween_callback(tick.queue_free)
+	# Tiap monster kena: busur tebasan kecil searah keluar
+	# dari pusat bersamaan angka damage (visual maks 12,
+	# damage tetap ke semua dalam radius).
+	var shown: = 0
+	for other in monsters:
+		if other.alive and center.distance_to(other.pos) < radius_eff:
+			paladin114_slashes += 1
+			if shown < 12:
+				shown += 1
+				var odir: Vector2 = (other.pos - center).normalized() \
+					if other.pos != center else facing
+				_pal_crescent(other.pos + Vector2(0, -46),
+					odir, 58.0, 30.0, 0.42)
+				_pal_sparks(other.pos + Vector2(0, -46), 4)
+			var roll: = _roll_crit()
+			_damage_monster(other,
+				int(dmg * float(roll[1])
+					* (1.0 if other == m else 0.78)),
+				color, "skill", bool(roll[0]) and other == m)
+
 
 func _necro_skill_fx(idx: int, m: Dictionary,
 		color: Color) -> void:
@@ -69806,6 +70124,146 @@ func _qa_shadowblade_vfx() -> void:
 		_sb_clone_clear()
 	print("QA_SHADOWBLADE_VFX done")
 	get_tree().quit()
+
+func _qa_paladin_vfx() -> void:
+	# Capture GIF game asli: Paladin adv lawan slime,
+	# Judgment banyak monster di dalam radius 240 +
+	# satu di luar radius untuk cek batas visual=damage.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(0)
+	_apply_zone()
+	class_key = "healer"
+	job_levels["healer"] = maxi(_job_level("healer"), ADV_REQ_JLV)
+	adv_unlocked["healer"] = true
+	adv_active["healer"] = true
+	invuln_t = 999.0
+	elite_timer = 9999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var m: Dictionary = {}
+	for cand in monsters:
+		if cand.alive and str(cand.kind.tex) == "slime":
+			m = cand
+			break
+	if m.is_empty() and not monsters.is_empty():
+		m = monsters[0]
+	var extras: Array = []
+	for other in monsters:
+		if other != m:
+			extras.append(other)
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	m.kind = m.kind.duplicate()
+	m.kind.hp = 99999.0
+	m.hp = 99999.0
+	player_pos = Vector2(2150, 980)
+	m.pos = player_pos + Vector2(185, 6)
+	m.home = m.pos
+	m.node.position = m.pos
+	m.node.visible = true
+	m.label.visible = true
+	m.vel = Vector2.ZERO
+	m.face = Vector2.LEFT
+	m.atk_t = 999.0
+	m.speed_mult = 0.0
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	_snap_camera()
+	Engine.max_fps = 20
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots_paladin_vfx"))
+	await get_tree().create_timer(0.9).timeout
+	print("QA_PALADIN_VFX slime_visible=", m.node.visible,
+		" eff=", _eff_class())
+	for idx in [0, 1, 2]:
+		mp = _mp_max_total()
+		skill_cds = [0.0, 0.0, 0.0]
+		cast_t = 0.0
+		buff_t = 0.0
+		m.hp = 99999.0
+		player_pos = Vector2(2150, 980)
+		_snap_camera()
+		m.pos = player_pos + Vector2(185, 6)
+		m.home = m.pos
+		m.node.position = m.pos
+		m.alive = true
+		m.node.visible = true
+		facing = Vector2.RIGHT
+		hp = _hp_max_total() * (0.45 if idx == 1 else 0.8)
+		var hp_before: = hp
+		var outside: Dictionary = {}
+		if idx == 2:
+			var placed: = 0
+			for other in extras:
+				if placed >= 11:
+					break
+				var a: = TAU * float(placed) / 11.0 + 0.35
+				var rr: = 125.0 + float(placed % 3) * 45.0
+				other.kind = other.kind.duplicate()
+				other.kind.hp = 99999.0
+				other.hp = 99999.0
+				other.alive = true
+				other.pos = player_pos + Vector2(cos(a) * rr,
+					sin(a) * rr)
+				other.home = other.pos
+				other.node.position = other.pos
+				other.node.visible = true
+				other.label.visible = false
+				other.vel = Vector2.ZERO
+				other.atk_t = 999.0
+				other.speed_mult = 0.0
+				placed += 1
+			outside = extras[11]
+			outside.kind = outside.kind.duplicate()
+			outside.kind.hp = 99999.0
+			outside.hp = 99999.0
+			outside.alive = true
+			outside.pos = player_pos + Vector2(310, 0)
+			outside.home = outside.pos
+			outside.node.position = outside.pos
+			outside.node.visible = true
+			outside.label.visible = false
+			outside.vel = Vector2.ZERO
+			outside.atk_t = 999.0
+			outside.speed_mult = 0.0
+			var radius_eff: = float(_job_skill(2).radius) \
+				* (1.0 + 0.03 * float(_job_skill_level(2) - 1))
+			print("QA_PALADIN_JUDGMENT monsters_in=", placed + 1,
+				" def_radius=", _job_skill(2).radius,
+				" radius_eff=", radius_eff,
+				" outside_dist=", player_pos.distance_to(outside.pos))
+		print("QA_PALADIN_VFX skill=", idx)
+		_use_skill(idx)
+		print("QA_PALADIN_VFX skillanim_t=", skill_anim162_t,
+			" name=", _skill_display_name(_job_skill(idx)),
+			" hp_before=", snappedf(hp_before, 1.0),
+			" hp_after_cast=", snappedf(hp, 1.0),
+			" outside_hp=", outside.hp if not outside.is_empty() else -1)
+		var nframes: int = [60, 60, 70][idx]
+		var frames: Array = []
+		Engine.time_scale = 0.15
+		var elapsed: = 0.0
+		while frames.size() < nframes:
+			await get_tree().process_frame
+			elapsed += get_process_delta_time()
+			while frames.size() < nframes and elapsed >= float(frames.size() + 1) * 0.05:
+				var img: = get_viewport().get_texture().get_image()
+				img.resize(640, 296)
+				frames.append(img)
+		Engine.time_scale = 1.0
+		print("QA_PALADIN_CAPTURE skill=", idx,
+			" frames=", frames.size(),
+			" game_s=", snappedf(elapsed, 0.01),
+			" hp=", snappedf(hp, 1.0))
+		for fi in range(frames.size()):
+			frames[fi].save_png(ProjectSettings.globalize_path(
+				"res://shots_paladin_vfx/skill%d_%03d.png" % [idx, fi]))
+	print("QA_PALADIN_VFX done")
+	get_tree().quit()
+
 
 func _qa_archer_vfx() -> void :
 	# QA VFX Archer: Piercing Arrow berputar ke target
