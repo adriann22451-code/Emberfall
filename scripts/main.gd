@@ -5931,6 +5931,9 @@ var berserk_spin_t: = 0.0
 # Ember Barrage: ledakan api saja, tanpa hit/bintang lama.
 var ranger_ember_hit: = false
 var necro_soul_hit: = false
+var shadow_hit: = false
+var shadow_clone_node: Sprite2D
+var shadow_clone_t: = 0.0
 var adv_spirits: Array = []
 const PET_PRICE_SILVER: = 100000
 
@@ -12335,6 +12338,9 @@ func _ready() -> void :
 		if arg == "--shot-necromancer-vfx":
 			qa_mode = true
 			call_deferred("_qa_necromancer_vfx")
+		if arg == "--shot-shadowblade-vfx":
+			qa_mode = true
+			call_deferred("_qa_shadowblade_vfx")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--shot-regen":
@@ -12723,7 +12729,8 @@ func _ready() -> void :
 		and "--qa-hp-regen" not in OS.get_cmdline_user_args() \
 	and "--shot-ranger-vfx" not in OS.get_cmdline_user_args() \
 	and "--shot-berserker-vfx" not in OS.get_cmdline_user_args() \
-	and "--shot-necromancer-vfx" not in OS.get_cmdline_user_args():
+	and "--shot-necromancer-vfx" not in OS.get_cmdline_user_args() \
+	and "--shot-shadowblade-vfx" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
 	_chat("Sistem", "Silver adalah mata uang game. Dapatkan dari berburu dan menjual loot. Gold untuk fitur premium.", "System", "Silver is the game currency. Earn it by hunting and selling loot. Gold is for premium features.")
 	_chat("Kael", "ada yang mau party dungeon?", "Kael", "anyone up for a party dungeon?")
@@ -62207,52 +62214,9 @@ func _adv_skill_fx114(idx: int, m: Dictionary, color: Color) -> void :
 			# tanpa bola pusaran, tanpa salinan tentara.
 			_adv_motif114(eff, idx, "necro_revtotal")
 		"shadowblade":
-			if idx == 0:
-				_adv_motif114(eff, idx, "kusarigama_charge")
-				_chain114(hp114, tc, Color(0.82, 0.62, 1, 0.95), 0.58)
-				_ghost114(player_pos - facing * 54.0, 
-					Color(0.72, 0.48, 1), 0.58, 
-					- facing * 60.0, 0.52)
-				_vfx_anim("shadowportal", hp114, 0.95, 0.62)
-			elif idx == 1:
-				_adv_motif114(eff, idx, "shadow_clone")
-				_real_boom119(player_pos, Color(0.72, 0.48, 1), 
-					165.0, 0.95, "shadow")
-				_aura119(player_pos, Color(0.72, 0.48, 1), 1.1, 0.85)
-
-				for sgn in [-1.0, 1.0]:
-					var side2: Vector2 = Vector2( - facing.y, facing.x) * 78.0 * float(sgn)
-					_vfx_anim("shadowportal", 
-						player_pos + side2 + Vector2(0, -46), 0.92, 0.66)
-					_ghost114(player_pos + side2, 
-						Color(0.7, 0.46, 1), 0.62, 
-						side2 * 0.55 + Vector2(0, -18), 0.85)
-					_chain114(player_pos + side2 + Vector2(0, -46), 
-						hp114, Color(0.78, 0.56, 1, 0.8), 0.66)
-				_glyph114(player_pos + Vector2(0, 8), 
-					Color(0.74, 0.5, 1, 0.95), 126.0, 0.85, 6)
-			else:
-				_adv_motif114(eff, idx, "phantom_kusarigama")
-
-				for k in range(4):
-					var a: = TAU * float(k) / 4.0 + 0.4
-					var from_c: = tp + Vector2(cos(a) * 178.0, 
-						sin(a) * 72.0)
-					var ctw: = create_tween()
-					ctw.tween_interval(k * 0.16)
-					var fc: = from_c
-					ctw.tween_callback( func() -> void :
-						_ghost114(fc, Color(0.72, 0.48, 1), 
-							0.6, (tc - fc) * 0.35, 0.55)
-						_chain114(fc + Vector2(0, -46), tc, 
-							Color(0.84, 0.64, 1, 0.98), 0.5)
-						_vfx_anim("shadowslash", tc, 1.18, 0.44, 
-							fc.x > tp.x, rng.randf_range(-0.8, 0.8))
-						_shards114(tc, Color(0.8, 0.6, 1), 6, 140.0))
-				_glyph114(tp + Vector2(0, 10), 
-					Color(0.74, 0.5, 1, 0.95), 158.0, 0.9, 6)
-				_real_boom119(tp, Color(0.74, 0.5, 1), 
-					175.0, 1.05, "shadow")
+			# Jalur lama dimatikan total: tanpa pentagram,
+			# tanpa portal bayangan, tanpa ghost salinan.
+			_adv_motif114(eff, idx, "shadow_revtotal")
 		"paladin":
 			if idx == 0:
 				_adv_motif114(eff, idx, "holy_sword_charge")
@@ -62358,36 +62322,7 @@ func _adv_release_fx114(m: Dictionary, dmg: int, crit: bool) -> void :
 		"necromancer":
 			_necro_soul_bolt(m, dmg, crit)
 		"shadowblade":
-			_sfx("slash", -4.0, 1.55)
-			for k in range(3):
-				var tw3: = create_tween()
-				tw3.tween_interval(k * 0.13)
-				var kk3: = k
-				tw3.tween_callback( func() -> void :
-					var a: = TAU * float(kk3) / 3.0 + 0.5
-					var from_c: Vector2 = m.pos + Vector2(cos(a) * 150.0, 
-						sin(a) * 58.0)
-					_ghost114(from_c, Color(0.72, 0.48, 1), 
-						0.6, (tc - from_c) * 0.4, 0.48)
-					_chain114(from_c + Vector2(0, -46), tc, 
-						Color(0.84, 0.64, 1, 0.98), 0.44)
-					_vfx_anim("shadowslash", tc, 1.22, 0.42, 
-						kk3 % 2 == 1, -0.7 + kk3 * 0.7)
-					if m.alive:
-						_damage_monster(m, maxi(1, dmg / 3), 
-							cast_color, "skill", crit and kk3 == 0))
-			_real_boom119(m.pos, cast_color, 160.0, 1.05, "shadow")
-			_skill_impact110(tc, cast_color, 1.35)
-
-			if m.alive:
-				m["bound_t"] = 2.5 if not m.get("boss", false) else 1.2
-				m.vel += (player_pos - m.pos).normalized() * 260.0
-				_chain114(hp114, tc, Color(0.86, 0.68, 1, 0.98), 0.8)
-				_glyph114(m.pos + Vector2(0, 8), 
-					Color(0.78, 0.56, 1, 0.95), 74.0, 0.85, 6)
-				_float_text(m.pos + Vector2(0, -122), 
-					_tr("TERIKAT RANTAI!", "CHAIN BOUND!"), 
-					Color(0.85, 0.68, 1), 20)
+			_sb_throw(m, dmg, crit)
 		"paladin":
 			_sfx("boom", -5.0, 1.25)
 			_beam114(m.pos + Vector2(0, -340), m.pos + Vector2(0, 6), 
@@ -62922,6 +62857,11 @@ func _start_skill_anim162(idx: int, kind: String,
 	# Necromancer adv: sheet skillanim + pentagram lama
 	# mati; orb tengkorak/tentara asli yang dianimasikan.
 	if _is_adv() and _eff_class() == "necromancer":
+		skill_anim162_t = 0.0
+		return
+	# Shadowblade adv: sheet skillanim + pentagram lama
+	# mati; rantai dari tangan + klon sprite asli.
+	if _is_adv() and _eff_class() == "shadowblade":
 		skill_anim162_t = 0.0
 		return
 
@@ -63573,7 +63513,7 @@ func _use_skill(idx: int) -> void :
 		if not m.is_empty():
 			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer", "shadowblade"]):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63619,12 +63559,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_necro_skill_fx(idx, m, color)
+	elif _is_adv() and _eff_class() == "shadowblade":
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_sb_skill_fx(idx, m, color)
 	elif _is_adv():
 		_adv_skill_fx114(idx, m, color)
 	# Swordmaster/Archer/Barbarian/Mage/Assassin/Saint:
 	# efek lama dihapus, cukup spritesheet VFX + lingkaran
 	# casting. Paladin (adv) tetap efek lamanya.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer"]):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["dragoon", "ranger", "berserker", "necromancer", "shadowblade"]):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63651,7 +63595,7 @@ func _use_skill(idx: int) -> void :
 			buff_mult = float(def.mult) * power
 			buff_symbol = str(def.symbol)
 			_sfx("levelup", -6.0, 1.15)
-			if not (class_key in ["barbarian", "assassin"] and not _is_adv()) and not (_is_adv() and _eff_class() == "berserker"):
+			if not (class_key in ["barbarian", "assassin"] and not _is_adv()) and not (_is_adv() and _eff_class() in ["berserker", "shadowblade"]):
 				_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 84.0, 0.55)
 				if not _is_adv():
 					_real_boom119(player_pos, color, 165.0, 0.95, 
@@ -63691,52 +63635,7 @@ func _use_skill(idx: int) -> void :
 				_ranger_generic_aoe(idx, kind, m, def, dmg, color, power)
 		"barrage":
 			if _eff_class() == "shadowblade":
-
-
-				_sfx("cast", -5.0, 1.5)
-				var victims114: Array = []
-				for other in monsters:
-					if other.alive and other.hp > 0 and \
-					player_pos.distance_to(other.pos) <= 360.0:
-						victims114.append(other)
-				if victims114.is_empty():
-					victims114.append(m)
-				_glyph114(player_pos + Vector2(0, 10), 
-					Color(0.74, 0.5, 1, 0.9), 330.0, 0.85, 8)
-				for vi in range(victims114.size()):
-					var victim: Dictionary = victims114[vi]
-					var vtw: = create_tween()
-					vtw.tween_interval(vi * 0.07)
-					var vv: = victim
-					var vmain: = victim == m
-					victim["bound_t"] = maxf(
-						float(victim.get("bound_t", 0.0)), 1.2)
-					vtw.tween_callback( func() -> void :
-						if not vv.alive:
-							return
-						_chain114(player_pos + Vector2(0, -46), 
-							vv.pos + Vector2(0, -46), 
-							Color(0.84, 0.64, 1, 0.98), 0.48)
-						_ghost114(vv.pos + Vector2(46, 0), 
-							Color(0.72, 0.48, 1), 0.6, 
-							Vector2(-70, -12), 0.48)
-						_vfx_anim("shadowslash", 
-							vv.pos + Vector2(0, -46), 1.28, 0.44, 
-							vi % 2 == 1, rng.randf_range(-0.8, 0.8))
-						_arc114(vv.pos + Vector2(0, -46), 96.0, 
-							-2.6, 0.9, Color(0.82, 0.62, 1, 0.95), 
-							11.0, 0.46)
-						var vroll: = _roll_crit(0.2)
-						_damage_monster(vv, int(dmg
-							* (1.0 if vmain else 0.58)
-							* float(vroll[1])), color, "skill", 
-							bool(vroll[0]) and vmain)
-						vv["bound_t"] = maxf(
-							float(vv.get("bound_t", 0.0)), 1.2))
-				_float_text(player_pos + Vector2(0, -140), 
-					_tr("Tebasan rantai x%d!" % victims114.size(), 
-						"Chain slash x%d!" % victims114.size()), 
-					Color(0.85, 0.68, 1), 22)
+				_sb_phantom(m, def, dmg, color)
 			else:
 
 				_sfx("cast", -6.0, 1.4)
@@ -64403,6 +64302,388 @@ func _necro_sparks(pos: Vector2) -> void:
 		tw.tween_property(streak, "modulate:a", 0.0, 0.36)
 		tw.chain().tween_callback(streak.queue_free)
 	_necro_smoke(pos, 5, 20.0, 40.0)
+
+
+const SB_PURPLE: = Color(0.62, 0.34, 1.0)
+const SB_BRIGHT: = Color(0.85, 0.66, 1.0)
+const SB_DARK: = Color(0.16, 0.08, 0.32)
+
+func _sb_hand() -> Vector2:
+	return player_pos + facing * 40.0 + Vector2(0, -52)
+
+func _sb_chain_pts(a: Vector2, b: Vector2, sag: float) -> PackedVector2Array:
+	var pts: = PackedVector2Array()
+	for i in range(17):
+		var t: = float(i) / 16.0
+		pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * sag))
+	return pts
+
+func _sb_chain_line(width: float, alpha: float) -> Line2D:
+	var line: = Line2D.new()
+	line.width = width
+	line.default_color = Color(SB_BRIGHT, alpha)
+	line.material = _fx110_add_mat()
+	line.z_index = 47
+	add_child(line)
+	return line
+
+func _sb_sickle() -> Node2D:
+	# Sabit kecil seukuran senjata asli (~0,6x tinggi
+	# karakter), bukan duplikat raksasa.
+	var root: = Node2D.new()
+	root.z_index = 48
+	var blade: = Polygon2D.new()
+	var pts: = PackedVector2Array()
+	for i in range(13):
+		var a: = -2.2 + float(i) / 12.0 * 2.6
+		pts.append(Vector2(cos(a), sin(a)) * 27.0)
+	for i in range(12, -1, -1):
+		var a2: = -2.2 + float(i) / 12.0 * 2.6
+		pts.append(Vector2(cos(a2), sin(a2)) * 17.0)
+	blade.polygon = pts
+	blade.color = Color(0.88, 0.8, 1.0, 0.98)
+	blade.material = _fx110_add_mat()
+	root.add_child(blade)
+	var edge: = Line2D.new()
+	var epts: = PackedVector2Array()
+	for i in range(13):
+		var a3: = -2.2 + float(i) / 12.0 * 2.6
+		epts.append(Vector2(cos(a3), sin(a3)) * 27.0)
+	edge.points = epts
+	edge.width = 3.0
+	edge.default_color = Color(SB_BRIGHT, 0.95)
+	edge.material = _fx110_add_mat()
+	root.add_child(edge)
+	var grip: = Line2D.new()
+	grip.points = PackedVector2Array([Vector2(-6, 10), Vector2(-16, 26)])
+	grip.width = 5.0
+	grip.default_color = Color(SB_DARK, 0.98)
+	root.add_child(grip)
+	add_child(root)
+	return root
+
+func _sb_smoke(pos: Vector2, count: int) -> void:
+	for i in range(count):
+		var puff: = Polygon2D.new()
+		var pts: = PackedVector2Array()
+		var r: = rng.randf_range(12.0, 24.0)
+		for j in range(14):
+			var a: = TAU * float(j) / 14.0
+			var rr: = r * (0.82 + 0.18 * sin(a * 3.0 + float(i)))
+			pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.78))
+		puff.polygon = pts
+		puff.color = Color(0.4, 0.22, 0.8, 0.32)
+		puff.position = pos + Vector2(rng.randf_range(-22, 22),
+			rng.randf_range(-8, 8))
+		puff.z_index = 46
+		puff.scale = Vector2.ONE * 0.55
+		add_child(puff)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(puff, "scale", Vector2.ONE * 1.5, 0.7) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(puff, "position",
+			puff.position + Vector2(0, -42), 0.7)
+		tw.tween_property(puff, "modulate:a", 0.0, 0.5).set_delay(0.2)
+		tw.chain().tween_callback(puff.queue_free)
+
+func _sb_sparks(pos: Vector2) -> void:
+	for i in range(10):
+		var a: = TAU * float(i) / 10.0 + rng.randf_range(-0.2, 0.2)
+		var dir: = Vector2(cos(a), sin(a) * 0.75).normalized()
+		var streak: = Line2D.new()
+		streak.points = PackedVector2Array([Vector2.ZERO,
+			dir * rng.randf_range(18.0, 32.0)])
+		streak.width = 3.6
+		streak.default_color = Color(SB_BRIGHT, 0.95)
+		streak.position = pos
+		streak.z_index = 49
+		var wc: = Curve.new()
+		wc.add_point(Vector2(0, 1))
+		wc.add_point(Vector2(1, 0.05))
+		streak.width_curve = wc
+		add_child(streak)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(streak, "position",
+			pos + dir * rng.randf_range(40.0, 66.0), 0.34) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(streak, "modulate:a", 0.0, 0.34)
+		tw.chain().tween_callback(streak.queue_free)
+
+func _sb_skill_fx(idx: int, m: Dictionary, color: Color) -> void:
+	_adv_motif114("shadowblade", idx, "shadow_revtotal")
+	if idx == 1:
+		_sb_clone_start()
+	# idx 0 Throw di release, idx 2 Phantom di barrage.
+
+func _sb_clone_clear(dissolve: = false) -> void:
+	if shadow_clone_node and is_instance_valid(shadow_clone_node):
+		if dissolve:
+			_sb_smoke(shadow_clone_node.position, 7)
+			var node: = shadow_clone_node
+			var tw: = create_tween()
+			tw.set_parallel(true)
+			tw.tween_property(node, "modulate:a", 0.0, 0.55)
+			tw.tween_property(node, "position:y",
+				node.position.y - 26.0, 0.55)
+			tw.chain().tween_callback(node.queue_free)
+		else:
+			shadow_clone_node.queue_free()
+	shadow_clone_node = null
+	shadow_clone_t = 0.0
+
+func _sb_clone_side() -> Vector2:
+	# Samping layar di belakang arah hadap: klon berdiri
+	# sejajar karakter, bukan bayangan di bawah kaki.
+	return Vector2(-112.0 if facing.x >= 0.0 else 112.0, -44)
+
+func _sb_clone_start() -> void:
+	# Satu klon dari sprite Shadowblade asli di samping
+	# karakter, opacity tinggi + outline/tint ungu terang
+	# (shader tepi, pola Dark Legion) agar tidak terbaca
+	# sebagai bayangan.
+	_sb_clone_clear()
+	if not player_sprite or not player_sprite.texture:
+		return
+	var def: = _job_skill(1)
+	shadow_clone_t = float(def.dur) \
+		+ 0.4 * float(_job_skill_level(1) - 1)
+	var node: = Sprite2D.new()
+	node.texture = player_sprite.texture
+	node.scale = player_sprite.scale
+	node.flip_h = player_sprite.flip_h
+	node.modulate = Color(0.92, 0.82, 1.0, 0.0)
+	node.z_index = 41
+	var osh: = Shader.new()
+	osh.code = "shader_type canvas_item; void fragment(){ vec4 mod = COLOR; vec4 c = texture(TEXTURE, UV); vec3 tinted = mix(c.rgb * 1.45 + vec3(0.10, 0.04, 0.20), c.rgb * vec3(1.55, 0.85, 2.0) + vec3(0.20, 0.06, 0.34), 0.72); vec2 px = TEXTURE_PIXEL_SIZE * 3.0; float a = 0.0; a = max(a, texture(TEXTURE, UV + vec2(px.x, 0.0)).a); a = max(a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a); a = max(a, texture(TEXTURE, UV + vec2(0.0, px.y)).a); a = max(a, texture(TEXTURE, UV - vec2(0.0, px.y)).a); a = max(a, texture(TEXTURE, UV + px).a); a = max(a, texture(TEXTURE, UV - px).a); a = max(a, texture(TEXTURE, UV + vec2(px.x, -px.y)).a); a = max(a, texture(TEXTURE, UV + vec2(-px.x, px.y)).a); float edge = (1.0 - smoothstep(0.05, 0.35, c.a)) * smoothstep(0.20, 0.65, a); vec4 col = mix(vec4(tinted, c.a), vec4(0.80, 0.42, 1.0, 1.0), edge); COLOR = vec4(col.rgb * mod.rgb, max(c.a, edge) * mod.a); }"
+	var omat: = ShaderMaterial.new()
+	omat.shader = osh
+	node.material = omat
+	node.position = player_pos + _sb_clone_side()
+	add_child(node)
+	shadow_clone_node = node
+	_sb_smoke(node.position + Vector2(0, 18), 6)
+	var tw: = create_tween()
+	tw.tween_property(node, "modulate:a", 0.85, 0.35)
+	_sfx("cast", -6.0, 0.8)
+
+func _sb_clone_tick(delta: float) -> void:
+	if not shadow_clone_node or not is_instance_valid(shadow_clone_node):
+		return
+	if _eff_class() != "shadowblade" or zone != "forest":
+		_sb_clone_clear()
+		return
+	shadow_clone_t -= delta
+	if shadow_clone_t <= 0.0:
+		_sb_clone_clear(true)
+		return
+	# Meniru pose/frame hero asli tiap frame.
+	if player_sprite and player_sprite.texture:
+		shadow_clone_node.texture = player_sprite.texture
+		shadow_clone_node.flip_h = player_sprite.flip_h
+		shadow_clone_node.scale = player_sprite.scale
+	var want: = player_pos + _sb_clone_side()
+	shadow_clone_node.position = shadow_clone_node.position.lerp(
+		want, clampf(delta * 7.0, 0.0, 1.0))
+	if shadow_clone_t < 0.55:
+		shadow_clone_node.modulate.a = 0.85 * shadow_clone_t / 0.55
+
+func _sb_throw(m: Dictionary, dmg: int, crit: bool) -> void:
+	# Rantai dari tangan, sabit berputar ke target,
+	# melilit mengikuti target bergerak, mengencang =
+	# damage + ikat + tarik (angka sama seperti lama),
+	# lalu hilang bersih.
+	_sfx("slash", -4.0, 1.55)
+	var chain: = _sb_chain_line(5.0, 0.95)
+	var chain2: = _sb_chain_line(2.8, 0.55)
+	var wrap: = Line2D.new()
+	wrap.width = 6.0
+	wrap.default_color = Color(SB_BRIGHT, 0.0)
+	wrap.material = _fx110_add_mat()
+	wrap.z_index = 48
+	add_child(wrap)
+	var sickle: = _sb_sickle()
+	var tw: = create_tween()
+	tw.tween_method(func(t: float) -> void:
+		if not is_instance_valid(chain):
+			return
+		var hand: = _sb_hand()
+		var center: Vector2 = m.pos + Vector2(0, -46)
+		var sag: = lerpf(30.0, 6.0, t)
+		chain.points = _sb_chain_pts(hand, center, sag)
+		chain2.points = _sb_chain_pts(hand + Vector2(0, 5),
+			center + Vector2(0, 5), sag + 8.0)
+		if t < 0.38:
+			var ft: = t / 0.38
+			sickle.position = hand.lerp(center, ft) \
+				+ Vector2(0, -sin(ft * PI) * 34.0)
+			sickle.rotation += 0.55
+			wrap.default_color.a = 0.0
+		else:
+			var wt: = clampf((t - 0.38) / 0.62, 0.0, 1.0)
+			var ang: = wt * TAU * 2.0
+			var rx: = lerpf(52.0, 38.0, wt)
+			var ry: = lerpf(36.0, 26.0, wt)
+			sickle.position = center + Vector2(cos(ang) * rx,
+				sin(ang) * ry)
+			sickle.rotation = ang + PI * 0.5
+			var pts: = PackedVector2Array()
+			var turns: = wt * 2.0
+			var steps: = maxi(2, int(turns * 20.0))
+			for i in range(steps + 1):
+				var a: = TAU * turns * float(i) / float(steps)
+				pts.append(center + Vector2(cos(a) * rx,
+					sin(a) * ry) + Vector2(0, float(i) / float(steps) * 14.0 - 7.0))
+			wrap.points = pts
+			wrap.default_color.a = 0.95,
+		0.0, 1.0, 1.05).set_trans(Tween.TRANS_QUAD) \
+		.set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		if m.alive:
+			_sb_sparks(m.pos + Vector2(0, -46))
+			_sfx("hit", -6.0, 1.1)
+			shadow_hit = true
+			_damage_monster(m, dmg, cast_color, "skill", crit)
+			shadow_hit = false
+			m["bound_t"] = 2.5 if not m.get("boss", false) else 1.2
+			m.vel += (player_pos - m.pos).normalized() * 260.0
+			_float_text(m.pos + Vector2(0, -122),
+				_tr("TERIKAT RANTAI!", "CHAIN BOUND!"),
+				Color(0.85, 0.68, 1), 20))
+	# Rantai tetap mengikuti target saat ditarik, lalu
+	# memudar dan hilang bersih.
+	tw.tween_method(func(t: float) -> void:
+		if not is_instance_valid(chain):
+			return
+		var hand: = _sb_hand()
+		var center: Vector2 = m.pos + Vector2(0, -46)
+		chain.points = _sb_chain_pts(hand, center, 8.0)
+		chain2.points = _sb_chain_pts(hand + Vector2(0, 5),
+			center + Vector2(0, 5), 14.0)
+		var pts: = PackedVector2Array()
+		for i in range(41):
+			var a: = TAU * 2.0 * float(i) / 40.0
+			pts.append(center + Vector2(cos(a) * 38.0,
+				sin(a) * 26.0) + Vector2(0, float(i) / 40.0 * 14.0 - 7.0))
+		wrap.points = pts
+		sickle.position = center + Vector2(38, 0)
+		var alpha: = 1.0 - t
+		chain.modulate.a = alpha
+		chain2.modulate.a = alpha
+		wrap.modulate.a = alpha
+		sickle.modulate.a = alpha,
+		0.0, 1.0, 0.55)
+	tw.tween_callback(func() -> void:
+		for node in [chain, chain2, wrap, sickle]:
+			if is_instance_valid(node):
+				node.queue_free())
+
+func _sb_arc(center: Vector2, flip: bool) -> void:
+	var arc: = Line2D.new()
+	var pts: = PackedVector2Array()
+	for i in range(21):
+		var a: = lerpf(-2.5, 0.7, float(i) / 20.0)
+		pts.append(Vector2(cos(a) * (1.0 if flip else -1.0),
+			sin(a) * 0.82) * 62.0)
+	arc.points = pts
+	arc.width = 9.0
+	arc.default_color = Color(SB_BRIGHT, 0.95)
+	arc.material = _fx110_add_mat()
+	arc.position = center
+	arc.z_index = 48
+	var wc: = Curve.new()
+	wc.add_point(Vector2(0, 0.1))
+	wc.add_point(Vector2(0.5, 1.0))
+	wc.add_point(Vector2(1, 0.1))
+	arc.width_curve = wc
+	arc.scale = Vector2.ONE * 0.6
+	add_child(arc)
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(arc, "scale", Vector2.ONE * 1.15, 0.4) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arc, "modulate:a", 0.0, 0.4)
+	tw.chain().tween_callback(arc.queue_free)
+
+func _sb_phantom(m: Dictionary, def: Dictionary,
+		dmg: int, color: Color) -> void:
+	# Jaring rantai radius = radius data skill (360),
+	# sama persis area damage lama. Rantai tipis dari
+	# tangan ke tiap target, tidak menutupi karakter.
+	_sfx("cast", -5.0, 1.5)
+	var radius: = float(def.radius)
+	var victims: Array = []
+	for other in monsters:
+		if other.alive and other.hp > 0 and \
+		player_pos.distance_to(other.pos) <= radius:
+			victims.append(other)
+	if victims.is_empty():
+		victims.append(m)
+	# Batas area tipis di tanah sesuai radius damage.
+	var ring: = Line2D.new()
+	var rpts: = PackedVector2Array()
+	for i in range(65):
+		var a: = TAU * float(i) / 64.0
+		rpts.append(player_pos + Vector2(cos(a), sin(a)) * radius)
+	ring.points = rpts
+	ring.width = 4.0
+	ring.default_color = Color(SB_PURPLE, 0.6)
+	ring.material = _fx110_add_mat()
+	ring.z_index = 40
+	add_child(ring)
+	var rtw: = create_tween()
+	rtw.tween_property(ring, "modulate:a", 0.0, 0.9)
+	rtw.tween_callback(ring.queue_free)
+	for vi in range(victims.size()):
+		var victim: Dictionary = victims[vi]
+		var vtw: = create_tween()
+		vtw.tween_interval(vi * 0.07)
+		var vv: = victim
+		var vmain: = victim == m
+		var vii: = vi
+		victim["bound_t"] = maxf(
+			float(victim.get("bound_t", 0.0)), 1.2)
+		vtw.tween_callback(func() -> void:
+			if not vv.alive:
+				return
+			var hand: = _sb_hand()
+			var center: Vector2 = vv.pos + Vector2(0, -46)
+			var chain: = _sb_chain_line(3.2, 0.92)
+			chain.points = _sb_chain_pts(hand, center, 18.0)
+			var ctw: = create_tween()
+			ctw.tween_interval(0.3)
+			ctw.tween_property(chain, "modulate:a", 0.0, 0.22)
+			ctw.tween_callback(chain.queue_free)
+			if vii < 12:
+				var sickle: = _sb_sickle()
+				sickle.scale = Vector2.ONE * 0.8
+				sickle.position = center + Vector2(34, 0)
+				var stw: = create_tween()
+				stw.tween_method(func(t: float) -> void:
+					if is_instance_valid(sickle):
+						var ang: = t * TAU
+						sickle.position = vv.pos + Vector2(0, -46) \
+							+ Vector2(cos(ang) * 40.0, sin(ang) * 27.0)
+						sickle.rotation = ang + PI * 0.5
+						sickle.modulate.a = 1.0 - t * t,
+					0.0, 1.0, 0.45)
+				stw.tween_callback(sickle.queue_free)
+			_sb_arc(center, vii % 2 == 1)
+			_sb_sparks(center)
+			var vroll: = _roll_crit(0.2)
+			shadow_hit = true
+			_damage_monster(vv, int(dmg
+				* (1.0 if vmain else 0.58)
+				* float(vroll[1])), color, "skill",
+				bool(vroll[0]) and vmain)
+			shadow_hit = false
+			vv["bound_t"] = maxf(
+				float(vv.get("bound_t", 0.0)), 1.2))
+	_float_text(player_pos + Vector2(0, -140),
+		_tr("Tebasan rantai x%d!" % victims.size(),
+			"Chain slash x%d!" % victims.size()),
+		Color(0.85, 0.68, 1), 22)
 
 func _necro_skill_fx(idx: int, m: Dictionary,
 		color: Color) -> void:
@@ -65175,7 +65456,7 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 			_eff_class(), "physical")))
 	_damage_number(m.pos + Vector2(rng.randf_range(-18, 18), -92), 
 		absi(dmg), kind, crit, dmg_color162)
-	if (kind == "skill" or crit) and not ranger_ember_hit and not necro_soul_hit:
+	if (kind == "skill" or crit) and not ranger_ember_hit and not necro_soul_hit and not shadow_hit:
 
 
 
@@ -65188,7 +65469,7 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 		_ring_fx(m.pos + Vector2(0, 6), 
 			Color(dmg_color162, 0.9), 62.0, 0.4)
 		skill_old_fx_bypass163 = false
-	if not ranger_ember_hit and not necro_soul_hit:
+	if not ranger_ember_hit and not necro_soul_hit and not shadow_hit:
 		_bfx_hit_spark(m.pos + Vector2(0, -44), dmg_color162, crit)
 	if crit:
 		shake_t = maxf(shake_t, 0.1)
@@ -66222,7 +66503,7 @@ func _damage_number(pos: Vector2, dmg: int, kind: String, crit: bool, color: Col
 	var stagger: = float(bfx_num_seq % 6) * 0.04
 	l.position += Vector2(float(bfx_num_seq % 3 - 1) * 44.0, -float(bfx_num_seq % 3) * 26.0)
 	bfx_num_seq += 1
-	if crit and not ranger_ember_hit and not necro_soul_hit:
+	if crit and not ranger_ember_hit and not necro_soul_hit and not shadow_hit:
 		_bfx_crit_star(pos, stagger)
 	l.modulate.a = 0.0
 	var tw: = create_tween()
@@ -66729,6 +67010,7 @@ func _process(delta: float) -> void :
 		skill_cds[si] = maxf(0, skill_cds[si] - delta)
 	skill_cd = skill_cds[0]
 	buff_t = maxf(0, buff_t - delta)
+	_sb_clone_tick(delta)
 	hurt_t = maxf(0, hurt_t - delta)
 	invuln_t = maxf(0, invuln_t - delta)
 	lunge_t = maxf(0, lunge_t - delta)
@@ -69388,6 +69670,141 @@ func _qa_necromancer_vfx() -> void:
 		for fi in range(frames.size()):
 			frames[fi].save_png(ProjectSettings.globalize_path("res://shots_necromancer_vfx/skill%d_%03d.png" % [idx, fi]))
 	print("QA_NECROMANCER_VFX done")
+	get_tree().quit()
+
+
+func _qa_shadowblade_vfx() -> void:
+	# Capture GIF game asli: Shadowblade adv lawan slime,
+	# Phantom dengan banyak monster + ukur frame time.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(0)
+	_apply_zone()
+	class_key = "assassin"
+	job_levels["assassin"] = maxi(_job_level("assassin"), ADV_REQ_JLV)
+	adv_unlocked["assassin"] = true
+	adv_active["assassin"] = true
+	invuln_t = 999.0
+	elite_timer = 9999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var m: Dictionary = {}
+	for cand in monsters:
+		if cand.alive and str(cand.kind.tex) == "slime":
+			m = cand
+			break
+	if m.is_empty() and not monsters.is_empty():
+		m = monsters[0]
+	var extras: Array = []
+	for other in monsters:
+		if other != m:
+			extras.append(other)
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	m.kind = m.kind.duplicate()
+	m.kind.hp = 99999.0
+	m.hp = 99999.0
+	player_pos = Vector2(1550, 760)
+	m.pos = player_pos + Vector2(210, 6)
+	m.home = m.pos
+	m.node.position = m.pos
+	m.node.visible = true
+	m.label.visible = true
+	m.vel = Vector2.ZERO
+	m.face = Vector2.LEFT
+	m.atk_t = 999.0
+	m.speed_mult = 0.0
+	facing = Vector2.RIGHT
+	player_dir_name = "side"
+	_snap_camera()
+	Engine.max_fps = 20
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots_shadowblade_vfx"))
+	await get_tree().create_timer(0.9).timeout
+	print("QA_SHADOWBLADE_VFX slime_visible=", m.node.visible,
+		" eff=", _eff_class(), " companion=", adv_companion != null)
+	for idx in [0, 1, 2]:
+		mp = _mp_max_total()
+		skill_cds = [0.0, 0.0, 0.0]
+		cast_t = 0.0
+		buff_t = 0.0
+		m.hp = 99999.0
+		player_pos = Vector2(1550, 760)
+		_snap_camera()
+		m.pos = player_pos + Vector2(210, 6)
+		m.home = m.pos
+		m.node.position = m.pos
+		m.alive = true
+		m.node.visible = true
+		if idx == 2:
+			# Banyak monster dalam radius 360 untuk performa.
+			var placed: = 0
+			for other in extras:
+				if placed >= 23:
+					break
+				var a: = TAU * float(placed) / 23.0
+				var rr: = 150.0 + float(placed % 4) * 55.0
+				other.kind = other.kind.duplicate()
+				other.kind.hp = 99999.0
+				other.hp = 99999.0
+				other.alive = true
+				other.pos = player_pos + Vector2(cos(a) * rr,
+					sin(a) * rr * 0.62)
+				other.home = other.pos
+				other.node.position = other.pos
+				other.node.visible = true
+				other.label.visible = false
+				other.vel = Vector2.ZERO
+				other.atk_t = 999.0
+				other.speed_mult = 0.0
+				placed += 1
+			print("QA_SHADOWBLADE_PHANTOM monsters=", placed + 1)
+		if idx == 2:
+			print("QA_SHADOWBLADE_PHANTOM_RADIUS def=",
+				_job_skill(2).radius)
+		print("QA_SHADOWBLADE_VFX skill=", idx)
+		_use_skill(idx)
+		if idx == 0:
+			# Target bergerak saat dililit: rantai mengikuti.
+			var mv: = create_tween()
+			mv.tween_method(func(t: float) -> void:
+				m.pos = player_pos + Vector2(210.0 + t * 80.0,
+					6.0 - t * 40.0)
+				m.home = m.pos
+				m.node.position = m.pos,
+				0.0, 1.0, 1.4)
+		print("QA_SHADOWBLADE_VFX skillanim_t=", skill_anim162_t,
+			" clone=", shadow_clone_node != null,
+			" name=", _skill_display_name(_job_skill(idx)))
+		var nframes: int = [70, 160, 80][idx]
+		var frames: Array = []
+		var t0: = Time.get_ticks_msec()
+		Engine.time_scale = 0.15
+		var elapsed: = 0.0
+		var worst_ms: = 0
+		while frames.size() < nframes:
+			var f0: = Time.get_ticks_msec()
+			await get_tree().process_frame
+			worst_ms = maxi(worst_ms, Time.get_ticks_msec() - f0)
+			elapsed += get_process_delta_time()
+			while frames.size() < nframes and elapsed >= float(frames.size() + 1) * 0.05:
+				var img: = get_viewport().get_texture().get_image()
+				img.resize(640, 296)
+				frames.append(img)
+		Engine.time_scale = 1.0
+		print("QA_SHADOWBLADE_CAPTURE skill=", idx,
+			" frames=", frames.size(),
+			" game_s=", snappedf(elapsed, 0.01),
+			" real_ms=", Time.get_ticks_msec() - t0,
+			" worst_frame_ms=", worst_ms,
+			" clone_t=", snappedf(shadow_clone_t, 0.1))
+		for fi in range(frames.size()):
+			frames[fi].save_png(ProjectSettings.globalize_path(
+				"res://shots_shadowblade_vfx/skill%d_%03d.png" % [idx, fi]))
+		_sb_clone_clear()
+	print("QA_SHADOWBLADE_VFX done")
 	get_tree().quit()
 
 func _qa_archer_vfx() -> void :
