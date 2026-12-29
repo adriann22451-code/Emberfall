@@ -6144,6 +6144,8 @@ var skill_anim162_idx: = 0
 var skill_anim162_dir: = Vector2.RIGHT
 var skill_anim162_atlas: AtlasTexture
 var skill_anim162_cache: = {}
+var venom_idle_t: = 0.0
+var venom_idle_facing: = Vector2.RIGHT
 
 
 var skill_clean163_t: = 0.0
@@ -12304,6 +12306,9 @@ func _ready() -> void :
 		if arg == "--qa-archer-vfx":
 			qa_mode = true
 			call_deferred("_qa_archer_vfx")
+		if arg == "--qa-assassin-pose":
+			qa_mode = true
+			call_deferred("_qa_assassin_pose")
 		if arg == "--chat":
 			shot_chat = true
 		if arg == "--shot-regen":
@@ -12687,6 +12692,7 @@ func _ready() -> void :
 		and "--qa-hit-video" not in OS.get_cmdline_user_args() \
 		and "--qa-battle-fx-video" not in OS.get_cmdline_user_args() \
 		and "--qa-archer-vfx" not in OS.get_cmdline_user_args() \
+		and "--qa-assassin-pose" not in OS.get_cmdline_user_args() \
 		and "--qa-death" not in OS.get_cmdline_user_args() \
 		and "--qa-hp-regen" not in OS.get_cmdline_user_args():
 		call_deferred("_qa_loot")
@@ -62919,6 +62925,12 @@ func _skill_anim162_tex(job: String, idx: int) -> Texture2D:
 
 func _start_skill_anim162(idx: int, kind: String, 
 		color: Color) -> void :
+	# Assassin base: tanpa skillanim dan tanpa lingkaran
+	# sihir lama. Venom memakai sprite idle; Shadow Cross
+	# dan Phantom Barrage memakai frame atk arah hadap.
+	if class_key == "assassin" and not _is_adv():
+		skill_anim162_t = 0.0
+		return
 
 
 
@@ -63534,12 +63546,27 @@ func _use_skill(idx: int) -> void :
 	var power: = _skill_power(idx)
 	var dmg: = int(_total_atk() * float(def.mult) * power * _skill_tree_mult()
 		* (1.25 if class_key == "mage" and not _is_adv() else 1.0) * arrow_mult)
-	atk_anim_max = 0.68 if _is_adv() else 0.45
-	atk_anim_t = atk_anim_max
-	lunge_t = 0.26 if _is_adv() else 0.2
-	lunge_max = lunge_t
-	if not m.is_empty():
-		facing = (m.pos - player_pos).normalized()
+	var venom_idle: = class_key == "assassin" \
+		and not _is_adv() and idx == 1
+	if venom_idle:
+		# Aturan final Venom Blade: idle arah hadap terakhir,
+		# tanpa frame atk, lompatan, atau lunge. Hanya VFX
+		# racun yang bergerak selama sheet dimainkan.
+		venom_idle_t = 0.61
+		venom_idle_facing = facing
+		atk_anim_t = 0.0
+		lunge_t = 0.0
+		lunge_max = 0.0
+		idle_t = 0.0
+		idle_look179_dir = ""
+		idle_wave179_t = 0.0
+	else:
+		atk_anim_max = 0.68 if _is_adv() else 0.45
+		atk_anim_t = atk_anim_max
+		lunge_t = 0.26 if _is_adv() else 0.2
+		lunge_max = lunge_t
+		if not m.is_empty():
+			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
 	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin"] and not _is_adv()):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
@@ -63603,7 +63630,15 @@ func _use_skill(idx: int) -> void :
 				_aura119(player_pos, color, 1.2, 0.95)
 				_skill_impact110(player_pos + Vector2(0, -30), color, 0.85)
 				_burst(player_pos + Vector2(0, -40), color, 34, 120.0, 0.7, -90.0)
-			_float_text(player_pos + Vector2(0, -92), 
+			if class_key == "assassin" and not _is_adv() and idx == 1:
+				# Di bawah balon cast (balon di y-158, cast bar
+				# berakhir sekitar y-109), muncul sesudah balon
+				# mulai memudar dan naik sedikit saja: tidak tumpuk.
+				_venom_atk_text(player_pos,
+					"+%d%% ATK - %.0fs" % [int(buff_mult * 100.0), buff_t],
+					color.lightened(0.3))
+			else:
+				_float_text(player_pos + Vector2(0, -92), 
 				"+%d%% ATK - %.0fs" % [int(buff_mult * 100.0), buff_t], 
 				color.lightened(0.3), 18)
 		"aoe_self", "aoe_target", "slow_target", "leap":
@@ -64505,6 +64540,31 @@ func _fx_label74(text: String, pos: Vector2, size_px: int, color: Color) -> Labe
 	var nl: = _label(text, pos, size_px, color, self)
 	fx_label_pool.append(nl)
 	return nl
+
+func _venom_atk_text(anchor: Vector2, text: String,
+		color: Color) -> void :
+	var tw: = create_tween()
+	tw.tween_interval(0.42)
+	tw.tween_callback(func() -> void :
+		var l: = _fx_label74(_pn(text), anchor, 18, color)
+		l.z_index = 94
+		l.size = Vector2(260, 34)
+		l.position = anchor + Vector2(-130, -104)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.pivot_offset = Vector2(130, 16)
+		l.add_theme_color_override("font_outline_color",
+			Color(0.05, 0.03, 0.1, 0.95))
+		l.add_theme_constant_override("outline_size", 7)
+		l.scale = Vector2.ONE * 0.8
+		var tw2: = create_tween()
+		tw2.set_parallel(true)
+		tw2.tween_property(l, "scale", Vector2.ONE, 0.14)
+		tw2.tween_property(l, "position:y",
+			l.position.y - 16.0, 0.8)
+		tw2.tween_property(l, "modulate:a", 0.0, 0.55)\
+			.set_delay(0.35)
+		tw2.chain().tween_callback(func() -> void :
+			l.visible = false))
 
 func _float_text(pos: Vector2, text: String, color: Color, font_size: = 19) -> void :
 	var l: = _fx_label74(_pn(text), pos, font_size, color)
@@ -65525,6 +65585,7 @@ func _process(delta: float) -> void :
 	lunge_t = maxf(0, lunge_t - delta)
 	atk_anim_t = maxf(0, atk_anim_t - delta)
 	skill_anim162_t = maxf(0.0, skill_anim162_t - delta)
+	venom_idle_t = maxf(0.0, venom_idle_t - delta)
 	skill_clean163_t = maxf(0.0, skill_clean163_t - delta)
 	if cast_t > 0:
 		cast_t -= delta
@@ -65628,6 +65689,12 @@ func _process(delta: float) -> void :
 
 
 
+	if venom_idle_t > 0.0:
+		# Kaki tetap di tanah selama Venom Blade: abaikan
+		# input/auto/tap sesaat, arah hadap tidak berubah.
+		dir = Vector2.ZERO
+		facing = venom_idle_facing
+		player_vel = Vector2.ZERO
 	var smooth_job: = true
 	var prev_pos: = player_pos
 	var job_move: Array = {
@@ -65806,7 +65873,14 @@ func _process(delta: float) -> void :
 
 
 
-	if boss21_celebrate_t > 0.0 and not moving and atk_anim_t <= 0.0:
+	if venom_idle_t > 0.0:
+		facing = venom_idle_facing
+		player_sector8 = _hero_sector8(facing, player_sector8)
+		dir_name = _hero_dir8_name(player_sector8)
+		player_dir_name = dir_name
+		tex_key = "char_assassin_%s_idle" % dir_name
+	if boss21_celebrate_t > 0.0 and not moving and atk_anim_t <= 0.0 \
+		and venom_idle_t <= 0.0:
 		dir_name = "down"
 		var cel21: = 3.6 - boss21_celebrate_t
 		var cframe21: int = [0, 1, 2, 2, 1, 2, 2, 1][mini(7, int(cel21 / 0.45))]
@@ -65967,6 +66041,14 @@ func _process(delta: float) -> void :
 		player_blend_sprite.modulate.a = 0.0
 
 
+	if venom_idle_t > 0.0:
+		player_sprite.position = Vector2(0, -44.0)
+		player_sprite.rotation = 0.0
+		player_sprite.skew = 0.0
+		player_sprite.scale = Vector2.ONE * 0.58
+		player_sprite.flip_h = venom_idle_facing.x < -0.18 \
+			and dir_name in ["side", "downright", "upright"]
+		player_blend_sprite.modulate.a = 0.0
 	player_blend_sprite.position = player_sprite.position\
 	- player_vel * blend_a * 0.006
 	player_blend_sprite.rotation = player_sprite.rotation * (1.0 - blend_a * 0.4)
@@ -65986,7 +66068,7 @@ func _process(delta: float) -> void :
 			"barbarian": 16.0, "mage": 6.0, "assassin": 15.0, 
 			"healer": 6.0}[class_key]
 		lunge_amt = lunge_dist * sin(clampf(1.0 - lunge_t / lunge_max, 0.0, 1.0) * PI)
-	var lunge: = facing * lunge_amt
+	var lunge: = facing * lunge_amt if venom_idle_t <= 0.0 else Vector2.ZERO
 	player.position = _visual_pos(player_pos) + lunge
 	var tint: = Color(1.6, 0.6, 0.6) if hurt_t > 0 else (Color(0.75, 0.95, 1.3) if dodge_t > 0 else Color.WHITE)
 	if hurt_t <= 0 and dodge_t <= 0:
@@ -67716,6 +67798,101 @@ func _qa_battle_fx_video() -> void :
 	await get_tree().create_timer(2.0).timeout
 	print("QA_BATTLE_FX_VIDEO done")
 	get_tree().quit()
+
+
+func _qa_assassin_pose() -> void :
+	# Bukti aturan pose Assassin base: Venom idle arah
+	# terakhir tanpa atk/lunge/skillanim/lingkaran sihir;
+	# Shadow/Phantom frame atk arah hadap.
+	await get_tree().create_timer(0.6).timeout
+	zone = "forest"
+	_apply_region(2)
+	_apply_zone()
+	class_key = "assassin"
+	if adv_active.has("assassin"):
+		adv_active["assassin"] = false
+	invuln_t = 999.0
+	hp = _hp_max_total()
+	mp = _mp_max_total()
+	var targets: Array = []
+	for cand in monsters:
+		if cand.alive and targets.size() < 1:
+			targets.append(cand)
+	for other in monsters:
+		if other not in targets:
+			other.alive = false
+			other.respawn = 9999.0
+			other["disabled151"] = true
+			other.node.visible = false
+			other.label.visible = false
+	player_pos = Vector2(3550, 1500)
+	var m: Dictionary = targets[0]
+	m.kind = m.kind.duplicate()
+	m.kind.hp = 99999.0
+	m.hp = 99999.0
+	m.pos = player_pos + Vector2(220, 0)
+	m.home = m.pos
+	m.node.position = m.pos
+	m.vel = Vector2.ZERO
+	m.atk_t = 999.0
+	m.speed_mult = 0.0
+	facing = Vector2.LEFT
+	player_dir_name = "side"
+	player_sector8 = _hero_sector8(facing, player_sector8)
+	_snap_camera()
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://shots_assassin_pose"))
+	await get_tree().create_timer(0.8).timeout
+	var start_pos: = player_pos
+	skill_cds = [0.0, 0.0, 0.0]
+	cast_t = 0.0
+	_use_skill(1)
+	await get_tree().create_timer(0.28).timeout
+	var venom_ok: = player_tex_key == "char_assassin_side_idle" \
+		and player_sprite.flip_h \
+		and atk_anim_t <= 0.0 and lunge_t <= 0.0 \
+		and skill_anim162_t <= 0.0 \
+		and player_pos.distance_to(start_pos) < 0.01 \
+		and facing == Vector2.LEFT
+	print("QA_ASSASSIN_VENOM tex=", player_tex_key,
+		" flip=", player_sprite.flip_h,
+		" atk_t=", atk_anim_t, " lunge_t=", lunge_t,
+		" skillanim_t=", skill_anim162_t,
+		" pos_delta=", player_pos.distance_to(start_pos),
+		" facing=", facing, " ok=", venom_ok)
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_assassin_pose/venom-idle.png"))
+	await get_tree().create_timer(1.0).timeout
+	mp = _mp_max_total()
+	skill_cds = [0.0, 0.0, 0.0]
+	cast_t = 0.0
+	_use_skill(0)
+	await get_tree().create_timer(0.22).timeout
+	var shadow_ok: = player_tex_key.begins_with(
+		"char_assassin_side_atk") and skill_anim162_t <= 0.0
+	print("QA_ASSASSIN_SHADOW tex=", player_tex_key,
+		" skillanim_t=", skill_anim162_t, " ok=", shadow_ok)
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_assassin_pose/shadow-atk.png"))
+	await get_tree().create_timer(1.2).timeout
+	mp = _mp_max_total()
+	skill_cds = [0.0, 0.0, 0.0]
+	cast_t = 0.0
+	_use_skill(2)
+	await get_tree().create_timer(0.22).timeout
+	var phantom_ok: = player_tex_key.begins_with(
+		"char_assassin_side_atk") and skill_anim162_t <= 0.0
+	print("QA_ASSASSIN_PHANTOM tex=", player_tex_key,
+		" skillanim_t=", skill_anim162_t, " ok=", phantom_ok)
+	get_viewport().get_texture().get_image().save_png(
+		ProjectSettings.globalize_path(
+			"res://shots_assassin_pose/phantom-atk.png"))
+	print("QA_ASSASSIN_POSE_RESULT ",
+		"PASS" if venom_ok and shadow_ok and phantom_ok else "FAIL")
+	await get_tree().create_timer(1.0).timeout
+	get_tree().quit(0 if venom_ok and shadow_ok and phantom_ok else 1)
 
 
 func _qa_archer_vfx() -> void :
