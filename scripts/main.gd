@@ -64640,6 +64640,293 @@ const PAL_GOLD: = Color(1.0, 0.78, 0.28)
 const PAL_GOLD_DEEP: = Color(0.72, 0.42, 0.05)
 const PAL_WHITE: = Color(1.0, 0.97, 0.86)
 
+func _pal_poly(pts: PackedVector2Array, color: Color,
+		z: int, parent: Node = null) -> Polygon2D:
+	var poly: = Polygon2D.new()
+	poly.polygon = pts
+	poly.color = color
+	poly.material = _fx110_add_mat()
+	poly.z_index = z
+	if parent != null:
+		parent.add_child(poly)
+	else:
+		add_child(poly)
+	return poly
+
+func _pal_line(pts: PackedVector2Array, width: float,
+		color: Color, z: int, parent: Node = null) -> Line2D:
+	var line: = Line2D.new()
+	line.points = pts
+	line.width = width
+	line.default_color = color
+	line.material = _fx110_add_mat()
+	line.z_index = z
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	if parent != null:
+		parent.add_child(line)
+	else:
+		add_child(line)
+	return line
+
+func _pal_sword_shape(root: Node2D, height: float) -> void:
+	# Pedang cahaya tegak, ujung di titik asal (tanah),
+	# gagang di atas. Tiga lapis: glow emas lebar, badan
+	# emas, inti putih. Digambar kode, tanpa sprite.
+	var w: = height * 0.085
+	var blade_top: = -height * 0.78
+	for layer in [[1.9, Color(PAL_GOLD, 0.30)],
+			[1.0, Color(PAL_GOLD, 0.92)],
+			[0.45, Color(PAL_WHITE, 0.98)]]:
+		var lw: = w * float(layer[0])
+		_pal_poly(PackedVector2Array([
+			Vector2(0, 0), Vector2(lw, -height * 0.16),
+			Vector2(lw * 0.82, blade_top),
+			Vector2(-lw * 0.82, blade_top),
+			Vector2(-lw, -height * 0.16)]), layer[1], 48, root)
+	# Alur tengah bilah.
+	_pal_line(PackedVector2Array([Vector2(0, -height * 0.10),
+		Vector2(0, blade_top + height * 0.04)]),
+		maxf(2.0, height * 0.012), Color(PAL_WHITE, 0.85), 49, root)
+	# Palang pelindung (crossguard) melengkung.
+	var gw: = height * 0.30
+	for layer in [[1.5, Color(PAL_GOLD, 0.35), height * 0.055],
+			[1.0, Color(PAL_GOLD, 0.95), height * 0.038],
+			[0.55, Color(PAL_WHITE, 0.95), height * 0.020]]:
+		var pts: = PackedVector2Array()
+		for i in range(13):
+			var t: = -1.0 + 2.0 * float(i) / 12.0
+			pts.append(Vector2(t * gw * float(layer[0]),
+				blade_top + height * 0.035 * (1.0 - t * t)))
+		_pal_line(pts, float(layer[2]), layer[1], 48, root)
+	# Gagang + pommel permata.
+	_pal_line(PackedVector2Array([
+		Vector2(0, blade_top), Vector2(0, -height * 0.94)]),
+		height * 0.045, Color(PAL_GOLD_DEEP, 0.95), 48, root)
+	_pal_line(PackedVector2Array([
+		Vector2(0, blade_top), Vector2(0, -height * 0.94)]),
+		height * 0.018, Color(PAL_WHITE, 0.9), 49, root)
+	var pr: = height * 0.045
+	_pal_poly(PackedVector2Array([
+		Vector2(0, -height - pr), Vector2(pr, -height),
+		Vector2(0, -height + pr), Vector2(-pr, -height)]),
+		Color(PAL_WHITE, 0.98), 49, root)
+
+func _pal_sword_fall(ground: Vector2, height: float,
+		fall: float, hold: float, delay: = 0.0) -> void:
+	# Ancang: pedang muncul tinggi, jatuh cepat; impact saat
+	# ujung menyentuh tanah; sisa: tertancap sebentar lalu
+	# larut naik jadi partikel.
+	var root: = Node2D.new()
+	root.position = ground + Vector2(0, -430)
+	root.z_index = 48
+	root.modulate.a = 0.0
+	add_child(root)
+	_pal_sword_shape(root, height)
+	# Jejak cahaya vertikal di belakang bilah.
+	var trail: = _pal_poly(PackedVector2Array([
+		Vector2(-height * 0.10, -height * 0.7),
+		Vector2(height * 0.10, -height * 0.7),
+		Vector2(height * 0.035, -height * 1.55),
+		Vector2(-height * 0.035, -height * 1.55)]),
+		Color(PAL_GOLD, 0.28), 47, root)
+	trail.z_index = -1
+	var tw: = create_tween()
+	if delay > 0.0:
+		tw.tween_interval(delay)
+	tw.set_parallel(true)
+	tw.tween_property(root, "modulate:a", 1.0, 0.08)
+	tw.tween_property(root, "position", ground, fall) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_interval(hold)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(root):
+			_pal_shards(ground + Vector2(0, -height * 0.4),
+				10, height * 0.5))
+	tw.set_parallel(true)
+	tw.tween_property(root, "position",
+		ground + Vector2(0, -46), 0.4)
+	tw.tween_property(root, "modulate:a", 0.0, 0.4)
+	tw.chain().tween_callback(root.queue_free)
+
+func _pal_shards(pos: Vector2, count: int, spread: float) -> void:
+	# Serpihan emas-putih naik lalu pudar (sisa efek).
+	for i in range(count):
+		var a: = TAU * float(i) / float(count) \
+			+ rng.randf_range(-0.3, 0.3)
+		var off: = Vector2(cos(a), sin(a) * 0.6) \
+			* rng.randf_range(spread * 0.3, spread)
+		var sz: = rng.randf_range(5.0, 11.0)
+		var shard: = _pal_poly(PackedVector2Array([
+			Vector2(0, -sz), Vector2(sz * 0.55, 0),
+			Vector2(0, sz), Vector2(-sz * 0.55, 0)]),
+			Color(PAL_WHITE, 0.92) if i % 3 == 0 \
+			else Color(PAL_GOLD, 0.9), 49)
+		shard.position = pos + off
+		shard.rotation = rng.randf_range(-0.8, 0.8)
+		var tw: = create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(shard, "position",
+			shard.position + Vector2(off.x * 0.35,
+				-rng.randf_range(70.0, 130.0)),
+			rng.randf_range(0.55, 0.85)) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(shard, "rotation",
+			shard.rotation + rng.randf_range(-1.6, 1.6), 0.7)
+		tw.tween_property(shard, "modulate:a", 0.0, 0.7)
+		tw.chain().tween_callback(shard.queue_free)
+
+func _pal_rune_circle(center: Vector2, radius: float,
+		dur: float, z: int, squash: = 1.0,
+		spin: = 0.9) -> void:
+	# Lingkaran rune di tanah: dua cincin + tanda rune
+	# berputar + garis radial pendek. Radius persis radius
+	# efek bila squash=1 (Judgment).
+	var root: = Node2D.new()
+	root.position = center
+	root.z_index = z
+	root.scale = Vector2(1.0, squash)
+	add_child(root)
+	var spin_node: = Node2D.new()
+	root.add_child(spin_node)
+	for ring in [[1.0, 5.0, Color(PAL_GOLD, 0.9)],
+			[0.86, 2.5, Color(PAL_WHITE, 0.75)],
+			[0.62, 2.0, Color(PAL_GOLD, 0.45)]]:
+		var pts: = PackedVector2Array()
+		for i in range(73):
+			var a: = TAU * float(i) / 72.0
+			pts.append(Vector2(cos(a), sin(a)) \
+				* radius * float(ring[0]))
+		_pal_line(pts, float(ring[1]), ring[2], 0, spin_node)
+	# Tanda rune: potongan pendek tegak lurus cincin,
+	# panjang berselang-seling seperti aksara.
+	for i in range(24):
+		var a2: = TAU * float(i) / 24.0
+		var dir2: = Vector2(cos(a2), sin(a2))
+		var inner: = radius * (0.88 if i % 2 == 0 else 0.92)
+		_pal_line(PackedVector2Array([dir2 * inner,
+			dir2 * radius * 0.985]),
+			3.4 if i % 2 == 0 else 2.2,
+			Color(PAL_WHITE, 0.85) if i % 3 == 0 \
+			else Color(PAL_GOLD, 0.85), 0, spin_node)
+		if i % 2 == 0:
+			var tang: = Vector2(-dir2.y, dir2.x)
+			_pal_line(PackedVector2Array([
+				dir2 * radius * 0.93 - tang * radius * 0.035,
+				dir2 * radius * 0.93 + tang * radius * 0.035]),
+				2.2, Color(PAL_GOLD, 0.8), 0, spin_node)
+	# Isi tanah sangat tipis agar karakter tetap jelas.
+	var fill_pts: = PackedVector2Array()
+	for i in range(49):
+		var a3: = TAU * float(i) / 48.0
+		fill_pts.append(Vector2(cos(a3), sin(a3)) * radius)
+	var fill: = _pal_poly(fill_pts, Color(PAL_GOLD, 0.07), 0, root)
+	fill.z_index = -1
+	root.modulate.a = 0.0
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "modulate:a", 1.0, 0.22)
+	tw.tween_property(spin_node, "rotation", spin, dur)
+	tw.tween_property(root, "modulate:a", 0.0, dur * 0.35) \
+		.set_delay(dur * 0.65)
+	tw.chain().tween_callback(root.queue_free)
+
+func _pal_pillar(center: Vector2, width: float,
+		height: float, dur: float) -> void:
+	# Pilar cahaya dari bawah karakter: lapis lebar tipis
+	# + inti sempit terang, tepi memudar ke atas.
+	var root: = Node2D.new()
+	root.position = center
+	root.z_index = 43
+	add_child(root)
+	# Tengah pilar sangat tipis agar karakter tetap jelas;
+	# kemegahan dari dua tepi pilar yang lebih terang.
+	for layer in [[1.0, Color(PAL_GOLD, 0.09)],
+			[0.62, Color(PAL_GOLD, 0.07)],
+			[0.30, Color(PAL_WHITE, 0.06)]]:
+		var hw: = width * 0.5 * float(layer[0])
+		_pal_poly(PackedVector2Array([
+			Vector2(-hw, 10), Vector2(hw, 10),
+			Vector2(hw * 0.55, -height),
+			Vector2(-hw * 0.55, -height)]), layer[1], 0, root)
+	for side in [-1.0, 1.0]:
+		var ex: float = width * 0.5 * side
+		_pal_poly(PackedVector2Array([
+			Vector2(ex - 13.0 * side, 10),
+			Vector2(ex + 5.0 * side, 10),
+			Vector2(ex * 0.55 + 3.0 * side, -height),
+			Vector2(ex * 0.55 - 8.0 * side, -height)]),
+			Color(PAL_GOLD, 0.34), 0, root)
+		_pal_line(PackedVector2Array([
+			Vector2(ex, 8), Vector2(ex * 0.55, -height)]),
+			3.0, Color(PAL_WHITE, 0.55), 0, root)
+	root.scale = Vector2(0.55, 0.25)
+	root.modulate.a = 0.0
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.34) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 1.0, 0.2)
+	tw.tween_property(root, "modulate:a", 0.0, dur * 0.4) \
+		.set_delay(dur * 0.6)
+	tw.chain().tween_callback(root.queue_free)
+
+func _pal_cross_cracks(pos: Vector2, reach: float) -> void:
+	# Retakan tanah berbentuk salib menyala emas, dengan
+	# cabang kecil; di tanah (z rendah) agar tidak menutup
+	# monster/angka damage.
+	var root: = Node2D.new()
+	root.position = pos
+	root.z_index = 39
+	add_child(root)
+	for arm in [Vector2.RIGHT, Vector2.LEFT,
+			Vector2(0, 0.62), Vector2(0, -0.62)]:
+		# Lengan salib bergerigi: 7 segmen pendek dengan
+		# simpangan tegak lurus bergantian.
+		var pts: = PackedVector2Array([Vector2.ZERO])
+		var p: = Vector2.ZERO
+		for seg in range(7):
+			var jag: = rng.randf_range(7.0, 17.0) \
+				* (1.0 if seg % 2 == 0 else -1.0)
+			p += arm * reach / 7.0 \
+				+ Vector2(-arm.y, arm.x) * jag
+			pts.append(p)
+		_pal_line(pts, 9.0, Color(PAL_GOLD_DEEP, 0.50), 0, root)
+		_pal_line(pts, 4.6, Color(PAL_GOLD, 0.88), 0, root)
+		_pal_line(pts, 1.6, Color(PAL_WHITE, 0.85), 0, root)
+		# Cabang bercabang lagi dari tiga titik lengan.
+		for bi in [2, 4, 6]:
+			var base: Vector2 = pts[bi]
+			var side: = 1.0 if (bi + int(arm.x + arm.y * 3.0)) % 2 == 0 else -1.0
+			var dir_b: Vector2 = (arm * 0.55
+				+ Vector2(-arm.y, arm.x) * side).normalized()
+			var bp: = base
+			var bpts: = PackedVector2Array([base])
+			for bseg in range(3):
+				bp += dir_b * reach * 0.075 \
+					+ Vector2(-dir_b.y, dir_b.x) \
+					* rng.randf_range(-8.0, 8.0)
+				bpts.append(bp)
+			_pal_line(bpts, 5.0, Color(PAL_GOLD_DEEP, 0.45), 0, root)
+			_pal_line(bpts, 2.4, Color(PAL_GOLD, 0.85), 0, root)
+			# Ranting kecil di ujung cabang.
+			var tip: Vector2 = bpts[3]
+			_pal_line(PackedVector2Array([tip, tip \
+				+ dir_b * reach * 0.09 \
+				+ Vector2(-dir_b.y, dir_b.x) * side * reach * 0.07]),
+				1.6, Color(PAL_GOLD, 0.75), 0, root)
+	root.scale = Vector2.ONE * 0.3
+	var tw: = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.20) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Pudar lebih cepat: total ~0,7 dtk (sebelumnya ~1,15).
+	tw.tween_property(root, "modulate:a", 0.0, 0.45) \
+		.set_delay(0.25)
+	tw.chain().tween_callback(root.queue_free)
+
+
 func _pal_crescent(center: Vector2, dir: Vector2,
 		length: float, thick: float, dur: = 0.42) -> void:
 	# Busur bulan sabit tegak lurus arah ayunan: memanjang
@@ -64728,108 +65015,107 @@ func _pal_plus(pos: Vector2, sc: = 1.0, dur: = 0.55) -> void:
 func _pal_skill_fx(idx: int, m: Dictionary, color: Color) -> void:
 	_adv_motif114("paladin", idx, "paladin_revtotal")
 	if idx == 0:
-		# Smite cast 0,55 dtk: pedang di tangan menyala emas,
-		# jejak cahaya menyapu busur ayunan searah hadap.
-		for k in range(6):
+		# Smite ancang-ancang (cast 0,55 dtk): cahaya
+		# berkumpul di atas target, penanda salib kecil di
+		# tanah target membesar, pedang di tangan menyala.
+		var tp: Vector2 = m.pos
+		_pal_rune_circle(tp + Vector2(0, 4), 62.0, 0.62, 39,
+			0.42, 0.7)
+		for k in range(5):
 			var tw: = create_tween()
-			tw.tween_interval(k * 0.09)
+			tw.tween_interval(k * 0.1)
 			var kk: = k
 			tw.tween_callback(func() -> void:
-				var ang: = lerpf(-0.95, 0.95, float(kk) / 5.0)
-				var tip: = player_pos + Vector2(0, -52) \
-					+ facing.rotated(ang) * 56.0
-				_glow_disc110(tip, PAL_GOLD, 32.0, 0.32, 0.8, 48)
-				_glow_disc110(tip, PAL_WHITE, 15.0, 0.26, 0.8, 49))
+				_glow_disc110(tp + Vector2(0, -300 + kk * 34),
+					PAL_GOLD, 44.0 - kk * 4.0, 0.34, 0.9, 47)
+				_glow_disc110(player_pos + Vector2(0, -58) \
+					+ facing * 40.0, PAL_GOLD, 26.0, 0.3,
+					0.85, 48))
 	elif idx == 1:
 		_pal_aegis()
-	# idx 2 Judgment: gelombang di _pal_judgment.
+	# idx 2 Judgment: lingkaran suci + pedang jatuh +
+	# gelombang penutup di _pal_judgment.
 
 func _pal_aegis() -> void:
-	# Radiant Mend: kubah aegis berbentuk perisai transparan
-	# mengelilingi badan, depan terbuka (isi sangat tipis),
-	# karakter tetap jelas. Visual saja: heal 25% seperti
-	# kode lama, tanpa efek shield/gameplay tambahan.
+	# Radiant Mend megah: pilar cahaya dari bawah,
+	# lingkaran rune berputar di tanah, perisai emas besar
+	# terbentuk di sekeliling badan lalu pecah jadi
+	# partikel naik. Visual saja: heal 25% seperti lama,
+	# tanpa shield/gameplay tambahan, karakter terlihat
+	# (isi perisai sangat tipis).
 	_sfx("heal", -6.0, 1.1)
+	var center: = player_pos
+	_pal_pillar(center, 168.0, 330.0, 1.25)
+	_pal_rune_circle(center + Vector2(0, 8), 118.0, 1.3, 39,
+		0.40, 1.5)
 	var root: = Node2D.new()
-	root.position = player_pos
-	root.z_index = 43
-	root.scale = Vector2.ONE * 0.82
+	root.position = center
+	root.z_index = 46
+	root.scale = Vector2.ONE * 0.6
+	root.modulate.a = 0.0
 	add_child(root)
 	var shield_pts: = PackedVector2Array([
-		Vector2(0, -166), Vector2(40, -154), Vector2(66, -126),
-		Vector2(74, -74), Vector2(62, -24), Vector2(34, 8),
-		Vector2(0, 24), Vector2(-34, 8), Vector2(-62, -24),
-		Vector2(-74, -74), Vector2(-66, -126), Vector2(-40, -154)])
-	var fill: = Polygon2D.new()
-	fill.polygon = shield_pts
-	fill.color = Color(PAL_GOLD, 0.13)
-	fill.material = _fx110_add_mat()
-	root.add_child(fill)
-	for rim in [[1.0, Color(PAL_GOLD, 0.95), 5.0],
-			[0.86, Color(PAL_WHITE, 0.8), 2.5]]:
-		var line: = Line2D.new()
+		Vector2(0, -196), Vector2(52, -182), Vector2(86, -146),
+		Vector2(96, -84), Vector2(80, -26), Vector2(44, 12),
+		Vector2(0, 30), Vector2(-44, 12), Vector2(-80, -26),
+		Vector2(-96, -84), Vector2(-86, -146),
+		Vector2(-52, -182)])
+	_pal_poly(shield_pts, Color(PAL_GOLD, 0.10), 0, root)
+	for rim in [[1.06, Color(PAL_GOLD, 0.40), 11.0],
+			[1.0, Color(PAL_GOLD, 0.97), 5.5],
+			[0.88, Color(PAL_WHITE, 0.85), 2.6]]:
 		var pts: = PackedVector2Array()
-		var ctr: = Vector2(0, -66)
+		var ctr: = Vector2(0, -78)
 		for p in shield_pts:
 			pts.append(ctr + (p - ctr) * float(rim[0]))
 		pts.append(pts[0])
-		line.points = pts
-		line.width = float(rim[2])
-		line.default_color = rim[1]
-		line.material = _fx110_add_mat()
-		root.add_child(line)
-	# Oval lembut di kaki.
-	var oval: = Polygon2D.new()
-	var opts: = PackedVector2Array()
-	for i in range(36):
-		var a: = TAU * float(i) / 36.0
-		opts.append(Vector2(cos(a) * 88.0, sin(a) * 24.0))
-	oval.polygon = opts
-	oval.color = Color(PAL_GOLD, 0.16)
-	oval.material = _fx110_add_mat()
-	oval.position = Vector2(0, 8)
-	root.add_child(oval)
-	# Ikuti karakter selama tampil, lalu pudar.
+		_pal_line(pts, float(rim[2]), rim[1], 0, root)
+	# Salib di tengah perisai.
+	_pal_line(PackedVector2Array([Vector2(0, -168),
+		Vector2(0, -34)]), 7.0, Color(PAL_GOLD, 0.75), 0, root)
+	_pal_line(PackedVector2Array([Vector2(-38, -126),
+		Vector2(38, -126)]), 7.0, Color(PAL_GOLD, 0.75), 0, root)
+	_pal_line(PackedVector2Array([Vector2(0, -168),
+		Vector2(0, -34)]), 2.6, Color(PAL_WHITE, 0.9), 0, root)
+	_pal_line(PackedVector2Array([Vector2(-38, -126),
+		Vector2(38, -126)]), 2.6, Color(PAL_WHITE, 0.9), 0, root)
+	# Ikuti karakter, terbentuk, tahan, lalu pecah.
 	var follow: = create_tween()
 	follow.tween_method(func(t: float) -> void:
 		if is_instance_valid(root):
-			root.position = player_pos + Vector2(0, -6.0 * t),
-		0.0, 1.0, 1.05)
+			root.position = player_pos + Vector2(0, -8.0 * t),
+		0.0, 1.0, 1.2)
 	var tw: = create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(root, "scale", Vector2.ONE, 0.32) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(root, "modulate:a", 0.0, 0.45).set_delay(0.6)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.38) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 1.0, 0.3)
+	tw.chain().tween_interval(0.42)
+	tw.tween_callback(func() -> void:
+		_pal_shards(player_pos + Vector2(0, -84), 20, 96.0)
+		_pal_plus(player_pos + Vector2(0, -120), 1.1, 0.7))
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE * 1.14, 0.34)
+	tw.tween_property(root, "modulate:a", 0.0, 0.34)
 	tw.chain().tween_callback(root.queue_free)
-	# Mote cahaya naik di sisi badan + plus kecil.
-	for i in range(14):
+	# Mote naik di sisi badan.
+	for i in range(16):
 		var side: = -1.0 if i % 2 == 0 else 1.0
-		var mote: = Polygon2D.new()
-		mote.polygon = PackedVector2Array([Vector2(0, -7),
-			Vector2(4, 0), Vector2(0, 7), Vector2(-4, 0)])
-		mote.color = Color(PAL_WHITE, 0.9) if i % 3 == 0 \
-			else Color(PAL_GOLD, 0.9)
-		mote.material = _fx110_add_mat()
-		mote.position = player_pos + Vector2(
-			side * rng.randf_range(38.0, 78.0),
-			rng.randf_range(-16.0, 6.0))
-		mote.z_index = 48
-		add_child(mote)
+		var mote: = _pal_poly(PackedVector2Array([
+			Vector2(0, -8), Vector2(4.5, 0), Vector2(0, 8),
+			Vector2(-4.5, 0)]),
+			Color(PAL_WHITE, 0.9) if i % 3 == 0 \
+			else Color(PAL_GOLD, 0.9), 49)
+		mote.position = center + Vector2(
+			side * rng.randf_range(42.0, 92.0),
+			rng.randf_range(-14.0, 8.0))
 		var mtw: = create_tween()
 		mtw.set_parallel(true)
 		mtw.tween_property(mote, "position",
-			mote.position + Vector2(side * 10.0,
-				-rng.randf_range(90.0, 140.0)), 0.95)
-		mtw.tween_property(mote, "modulate:a", 0.0, 0.95)
+			mote.position + Vector2(side * 12.0,
+				-rng.randf_range(110.0, 170.0)), 1.05)
+		mtw.tween_property(mote, "modulate:a", 0.0, 1.05)
 		mtw.chain().tween_callback(mote.queue_free)
-	for i in range(5):
-		var ptw: = create_tween()
-		ptw.tween_interval(i * 0.11)
-		var ii: = i
-		ptw.tween_callback(func() -> void:
-			_pal_plus(player_pos + Vector2(
-				(ii - 2) * 34.0, -96.0 - (ii % 2) * 26.0),
-				0.8, 0.7))
 
 func _pal_smite_arc(from_pos: Vector2, to_pos: Vector2,
 		dir: Vector2, travel: float) -> void:
@@ -64881,111 +65167,107 @@ func _pal_smite_arc(from_pos: Vector2, to_pos: Vector2,
 	tw.chain().tween_callback(root.queue_free)
 
 func _pal_smite(m: Dictionary, dmg: int, crit: bool) -> void:
-	# Release Smite dua tahap: busur berangkat dari ayunan
-	# pedang karakter ke arah target, baru impact muncul
-	# saat busur tiba. Damage + heal 2% mendarat bersama
-	# impact. Rebalance lokal 30 Des: heal 4%->2% (cap 8%->4%); damage/cooldown tetap.
+	# Holy Sword Smite megah: pedang cahaya raksasa jatuh
+	# dari langit ke target; impact = kilatan + retakan
+	# salib + percikan emas + guncangan ringan, damage +
+	# heal 2% (rebalance) mendarat bersama impact. Damage/
+	# cooldown tidak berubah.
 	facing = (m.pos - player_pos).normalized()
 	atk_anim_max = 0.55
 	atk_anim_t = 0.55
 	lunge_t = 0.2
 	lunge_max = 0.2
 	_sfx("slash", -4.0, 1.05)
-	var travel: = 0.2
-	var from_pos: = player_pos + Vector2(0, -60) + facing * 44.0
-	var to_pos: Vector2 = m.pos + Vector2(0, -46)
-	_pal_smite_arc(from_pos, to_pos, facing, travel)
-	var dir: = facing
+	var ground: Vector2 = m.pos + Vector2(0, 6)
+	var fall: = 0.24
+	_pal_sword_fall(ground, 330.0, fall, 0.42)
 	var tw: = create_tween()
-	tw.tween_interval(travel)
+	tw.tween_interval(fall)
 	tw.tween_callback(func() -> void:
 		var tc: Vector2 = m.pos + Vector2(0, -46)
-		_sfx("boom", -8.0, 1.3)
-		_pal_crescent(tc, dir, 84.0, 40.0, 0.68)
-		_pal_plus(tc + Vector2(0, -6), 1.25, 0.65)
-		_glow_disc110(tc, PAL_GOLD, 40.0, 0.42, 0.75, 47)
-		_pal_sparks(tc, 10, 0.48)
-		shake_t = maxf(shake_t, 0.16)
+		_sfx("boom", -7.0, 1.25)
+		_glow_disc110(tc, PAL_WHITE, 64.0, 0.4, 0.85, 49)
+		_glow_disc110(ground, PAL_GOLD, 96.0, 0.65, 0.42, 44)
+		_pal_cross_cracks(ground, 150.0)
+		_pal_plus(tc + Vector2(0, -30), 1.5, 0.7)
+		_pal_sparks(tc, 16, 0.55)
+		_pal_shards(ground + Vector2(0, -20), 8, 70.0)
+		shake_t = maxf(shake_t, 0.2)
 		_heal_player(minf(0.04, 0.02 * _skill_power(0)))
 		_damage_monster(m, dmg, cast_color, "skill", crit))
 
 func _pal_judgment(m: Dictionary, def: Dictionary,
 		dmg: int, color: Color, power: float) -> void:
-	# Sanctuary Judgment: gelombang emas menyapu keluar dari
-	# Paladin, berhenti tepat di batas radius damage. Pusat
-	# dan radius_eff sama persis hitungan damage lama
-	# (240 x (1+3% x (level skill-1)) dari posisi pemain).
-	# Damage instan tetap; rebalance lokal 30 Des: heal 10%->6%
-	# (cap 16%->9,6%), sekali per cast, bukan per target.
+	# Sanctuary Judgment megah: lingkaran suci menyala
+	# radius persis radius damage, pedang-pedang cahaya
+	# jatuh di dalam area, ditutup gelombang ledakan emas
+	# menyapu sampai batas radius. Pusat = posisi pemain,
+	# radius_eff = 240 x (1+3% x (level skill-1)), rumus
+	# sama persis hitungan damage lama; damage instan +
+	# heal 6% sekali per cast (rebalance).
 	var center: = player_pos
 	var radius_eff: = float(def.radius) \
 		* (1.0 + 0.03 * float(_job_skill_level(2) - 1))
 	_sfx("boom", -4.0, 1.05)
 	_sfx("slash", -5.0, 0.85)
-	shake_t = maxf(shake_t, 0.22)
+	shake_t = maxf(shake_t, 0.24)
 	_heal_player(minf(0.096, 0.06 * power))
 	_glow_disc110(center + Vector2(0, -30), PAL_GOLD,
-		72.0, 0.4, 0.6, 46)
-	# Cincin batas tipis di tanah pada radius damage persis.
-	var bound: = Line2D.new()
-	var bpts: = PackedVector2Array()
-	for i in range(65):
-		var a: = TAU * float(i) / 64.0
-		bpts.append(center + Vector2(cos(a), sin(a)) * radius_eff)
-	bound.points = bpts
-	bound.width = 4.0
-	bound.default_color = Color(PAL_GOLD, 0.65)
-	bound.material = _fx110_add_mat()
-	bound.z_index = 40
-	add_child(bound)
-	var btw: = create_tween()
-	btw.tween_interval(0.55)
-	btw.tween_property(bound, "modulate:a", 0.0, 0.4)
-	btw.chain().tween_callback(bound.queue_free)
-	# Gelombang cincin tebal menyapu sampai batas itu.
-	for layer in [[26.0, Color(PAL_GOLD, 0.8)],
-			[12.0, Color(PAL_WHITE, 0.9)]]:
-		var ring: = Line2D.new()
-		var pts: = PackedVector2Array()
-		for i in range(65):
-			var a2: = TAU * float(i) / 64.0
-			pts.append(Vector2(cos(a2), sin(a2)) * radius_eff)
-		ring.points = pts
-		ring.width = float(layer[0])
-		ring.default_color = layer[1]
-		ring.material = _fx110_add_mat()
-		ring.position = center
-		ring.z_index = 44
-		ring.scale = Vector2.ONE * 0.1
-		add_child(ring)
-		var rtw: = create_tween()
-		rtw.set_parallel(true)
-		rtw.tween_property(ring, "scale", Vector2.ONE, 0.45) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		rtw.tween_property(ring, "modulate:a", 0.0, 0.55)
-		rtw.chain().tween_callback(ring.queue_free)
-	# Garis radial pendek di tepi gelombang.
-	for i in range(16):
-		var a3: = TAU * float(i) / 16.0
-		var dir3: = Vector2(cos(a3), sin(a3))
-		var tick: = Line2D.new()
-		tick.points = PackedVector2Array([
-			center + dir3 * radius_eff * 0.82,
-			center + dir3 * radius_eff * 0.98])
-		tick.width = 4.5
-		tick.default_color = Color(PAL_WHITE, 0.75)
-		tick.material = _fx110_add_mat()
-		tick.z_index = 44
-		tick.modulate.a = 0.0
-		add_child(tick)
-		var ttw: = create_tween()
-		ttw.tween_interval(0.3)
-		ttw.tween_property(tick, "modulate:a", 1.0, 0.12)
-		ttw.tween_property(tick, "modulate:a", 0.0, 0.35)
-		ttw.chain().tween_callback(tick.queue_free)
-	# Tiap monster kena: busur tebasan kecil searah keluar
-	# dari pusat bersamaan angka damage (visual maks 12,
-	# damage tetap ke semua dalam radius).
+		84.0, 0.5, 0.7, 46)
+	# Lingkaran suci di tanah, radius = radius damage.
+	_pal_rune_circle(center, radius_eff, 1.35, 39, 1.0, 0.55)
+	# Pedang cahaya jatuh bergantian di dalam area
+	# (posisi deterministik cincin dalam/luar, maks 9
+	# agar FPS web ringan; damage tetap semua monster).
+	var sword_spots: = [Vector2.ZERO]
+	for i in range(4):
+		var a: = TAU * float(i) / 4.0 + 0.4
+		sword_spots.append(Vector2(cos(a), sin(a)) \
+			* radius_eff * 0.48)
+	for i in range(4):
+		var a2: = TAU * float(i) / 4.0 + 0.4 + PI / 4.0
+		sword_spots.append(Vector2(cos(a2), sin(a2)) \
+			* radius_eff * 0.82)
+	for i in range(sword_spots.size()):
+		var spot: Vector2 = center + sword_spots[i] \
+			+ Vector2(0, 6)
+		var delay: = float(i) * 0.055
+		_pal_sword_fall(spot, 205.0 if i == 0 else 168.0,
+			0.22, 0.3, delay)
+		var stw: = create_tween()
+		stw.tween_interval(delay + 0.22)
+		var sp: = spot
+		stw.tween_callback(func() -> void:
+			_glow_disc110(sp, PAL_GOLD, 52.0, 0.45, 0.42, 44)
+			_pal_sparks(sp + Vector2(0, -24), 5, 0.4))
+	# Gelombang ledakan emas penutup menyapu ke batas.
+	var wtw: = create_tween()
+	wtw.tween_interval(0.42)
+	wtw.tween_callback(func() -> void:
+		_sfx("boom", -8.0, 0.95)
+		for layer in [[34.0, Color(PAL_GOLD, 0.75)],
+				[15.0, Color(PAL_WHITE, 0.9)],
+				[5.0, Color(PAL_WHITE, 0.95)]]:
+			var ring: = Line2D.new()
+			var pts: = PackedVector2Array()
+			for i in range(73):
+				var a3: = TAU * float(i) / 72.0
+				pts.append(Vector2(cos(a3), sin(a3)) * radius_eff)
+			ring.points = pts
+			ring.width = float(layer[0])
+			ring.default_color = layer[1]
+			ring.material = _fx110_add_mat()
+			ring.position = center
+			ring.z_index = 44
+			ring.scale = Vector2.ONE * 0.12
+			add_child(ring)
+			var rtw: = create_tween()
+			rtw.set_parallel(true)
+			rtw.tween_property(ring, "scale", Vector2.ONE, 0.42) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			rtw.tween_property(ring, "modulate:a", 0.0, 0.6)
+			rtw.chain().tween_callback(ring.queue_free)
+		_pal_shards(center + Vector2(0, -40), 14, radius_eff * 0.7))
 	var shown: = 0
 	for other in monsters:
 		if other.alive and center.distance_to(other.pos) < radius_eff:
