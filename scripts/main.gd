@@ -6146,6 +6146,8 @@ var skill_anim162_atlas: AtlasTexture
 var skill_anim162_cache: = {}
 var venom_idle_t: = 0.0
 var venom_idle_facing: = Vector2.RIGHT
+var warcry_pose_t: = 0.0
+var frost_pose_t: = 0.0
 
 
 var skill_clean163_t: = 0.0
@@ -62947,12 +62949,24 @@ func _start_skill_anim162(idx: int, kind: String,
 
 	skill_clean163_t = 1.35
 	skill_magic163_count += 1
-	# Lingkaran sihir di tanah cukup saat casting.
-	var circle_dur163: = 0.95
-	if class_key in ["hunter", "huntress"] and not _is_adv():
-		circle_dur163 = 0.55 if kind == "signature" else 0.35
-	_magic_circle_ground162(player_pos, color, 92.0,
-		circle_dur163)
+	# Saint base: lingkaran sihir lama dihapus di semua skill,
+	# cincin sheet VFX baru sudah cukup (tidak dobel). Guard
+	# khusus healer base: job lain + Paladin tidak berubah.
+	# War Cry (Barbarian idx 1) + Frost Nova (Mage idx 1):
+	# pentagram lama dihapus, gelombang/cincin sheet baru
+	# sudah cukup. Skill Barbarian/Mage lain + Berserker/
+	# Necromancer tidak berubah.
+	var no_pentagram163: = not _is_adv() and (
+		class_key == "healer"
+		or (class_key == "barbarian" and idx == 1)
+		or (class_key == "mage" and idx == 1))
+	if not no_pentagram163:
+		# Lingkaran sihir di tanah cukup saat casting.
+		var circle_dur163: = 0.95
+		if class_key in ["hunter", "huntress"] and not _is_adv():
+			circle_dur163 = 0.55 if kind == "signature" else 0.35
+		_magic_circle_ground162(player_pos, color, 92.0,
+			circle_dur163)
 	_sfx("cast", -7.0, 1.25)
 
 func _magic_circle_ground162(pos: Vector2, color: Color, 
@@ -63568,7 +63582,7 @@ func _use_skill(idx: int) -> void :
 		if not m.is_empty():
 			facing = (m.pos - player_pos).normalized()
 	_start_skill_anim162(idx, kind, color)
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin"] and not _is_adv()):
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()):
 		_float_text(player_pos + Vector2(0, -132 if _is_adv() else -124), 
 			"%s %s %s" % [str(def.symbol), 
 			_skill_display_name(def), str(def.symbol)], 
@@ -63594,11 +63608,16 @@ func _use_skill(idx: int) -> void :
 		_bfx_cast_balloon(_skill_display_name(def), color,
 			0.55 if kind == "signature" else 0.35)
 		_bfx_assassin_skill_fx(idx, m, color)
+	if class_key == "healer" and not _is_adv():
+		_bfx_cast_balloon(_skill_display_name(def), color,
+			0.55 if kind == "signature" else 0.35)
+		_bfx_saint_skill_fx(idx, m, color)
 	if _is_adv():
 		_adv_skill_fx114(idx, m, color)
-	# Swordmaster/Archer/Barbarian/Mage/Assassin: efek lama
-	# dihapus, cukup spritesheet VFX + lingkaran casting.
-	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin"] and not _is_adv()):
+	# Swordmaster/Archer/Barbarian/Mage/Assassin/Saint:
+	# efek lama dihapus, cukup spritesheet VFX + lingkaran
+	# casting. Paladin (adv) tetap efek lamanya.
+	if not (class_key in ["hunter", "huntress", "barbarian", "mage", "assassin", "healer"] and not _is_adv()):
 		_skill_wah10(idx, kind, color, m)
 	if skill_hotbar.size() > idx:
 		skill_hotbar[idx].btn.modulate = Color(1.6, 1.45, 1.15)
@@ -63611,12 +63630,15 @@ func _use_skill(idx: int) -> void :
 
 			var healed: = _heal_player(minf(0.3, float(def.mult) * power))
 			_sfx("heal", -5.0)
-			_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 80.0, 0.55)
-			_aura119(player_pos, color, 1.15, 0.95)
-			if not _is_adv():
-				_real_boom119(player_pos, color, 160.0, 0.9, "holy")
-			_skill_impact110(player_pos + Vector2(0, -30), color, 0.85)
-			_burst(player_pos + Vector2(0, -40), color, 36, 110.0, 0.8, -110.0)
+			# Saint base: efek heal lama mati, sheet Radiant
+			# Heal saja. Paladin (adv) tetap efek lamanya.
+			if not (class_key == "healer" and not _is_adv()):
+				_ring_fx(player_pos + Vector2(0, 4), Color(color, 0.95), 80.0, 0.55)
+				_aura119(player_pos, color, 1.15, 0.95)
+				if not _is_adv():
+					_real_boom119(player_pos, color, 160.0, 0.9, "holy")
+				_skill_impact110(player_pos + Vector2(0, -30), color, 0.85)
+				_burst(player_pos + Vector2(0, -40), color, 36, 110.0, 0.8, -110.0)
 		"buff":
 			buff_t = float(def.dur) + 0.4 * float(_job_skill_level(idx) - 1)
 			buff_mult = float(def.mult) * power
@@ -63662,15 +63684,15 @@ func _use_skill(idx: int) -> void :
 				_slash_fx(Color(color, 0.85))
 			if _eff_class() in ["healer", "paladin"] and idx == 2:
 				_heal_player(minf(0.16, 0.1 * power))
-			if not _is_adv() and class_key not in ["huntress", "barbarian", "mage"]:
+			if not _is_adv() and class_key not in ["huntress", "barbarian", "mage", "healer"]:
 				_real_boom119(center, color, radius_eff * 1.05, 
 					1.2, _style119(_eff_class()))
 				_aura119(player_pos, color, 1.05, 0.8)
-			if not (class_key == "mage" and not _is_adv()):
+			if not (class_key in ["mage", "healer"] and not _is_adv()):
 				_skill_impact110(center + Vector2(0, -16), color, 1.2)
 				_burst(center + Vector2(0, -34), color, 42, 260.0, 0.75, 60.0)
-			# Archer/Barbarian/Mage: ring garis lama dihapus.
-			if not (class_key in ["huntress", "barbarian", "mage"] and not _is_adv()):
+			# Archer/Barbarian/Mage/Saint: ring garis lama dihapus.
+			if not (class_key in ["huntress", "barbarian", "mage", "healer"] and not _is_adv()):
 				_ring_fx(center + Vector2(0, 6), Color(color, 0.95), 
 					radius_eff, 0.55)
 			var slow_dur: float = float(def.get("slow_dur", def.dur if kind == "slow_target" else 0.0))\
@@ -63944,12 +63966,16 @@ func _release_skill() -> void :
 				ctw113.tween_property(chain113, "modulate:a", 0.0, 0.35)
 				ctw113.tween_callback(chain113.queue_free)
 			_sfx("fireball", -4.0, 0.95)
-			_real_boom119(m.pos, cast_color, 150.0, 0.95, 
-				_style119(cast_kind))
+			# Saint base: boom/burst lama mati, sheet Holy
+			# Smite di target; projectile + heal 4% tetap.
+			if cast_kind != "healer":
+				_real_boom119(m.pos, cast_color, 150.0, 0.95, 
+					_style119(cast_kind))
 			_shoot(m, dmg, cast_color, 620.0, false, bool(roll[0]), "skill")
 			if cast_kind == "healer":
 				_heal_player(minf(0.08, 0.04 * _skill_power(0)))
-			_burst(player_pos + facing * 44.0 + Vector2(0, -52), cast_color, 24, 120.0, 0.5, -50.0)
+			if cast_kind != "healer":
+				_burst(player_pos + facing * 44.0 + Vector2(0, -52), cast_color, 24, 120.0, 0.5, -50.0)
 
 func _potion() -> void :
 
@@ -64711,7 +64737,7 @@ func _bfx_sheet_tex(name: String) -> Texture2D:
 	if bfx_sheet_cache.has(name):
 		return bfx_sheet_cache[name]
 	var tex: Texture2D = null
-	for dir_name in ["swordmaster", "archer", "barbarian", "mage", "assassin"]:
+	for dir_name in ["swordmaster", "archer", "barbarian", "mage", "assassin", "saint"]:
 		var path: = "res://assets/vfx/%s/%s" % [dir_name, name]
 		if ResourceLoader.exists(path):
 			tex = load(path)
@@ -64857,9 +64883,23 @@ func _bfx_barbarian_skill_fx(idx: int, m: Dictionary,
 	elif idx == 1:
 		# War Cry blend Mix: gelombang teriakan + aura
 		# dipusatkan di badan hero, tengah sheet kosong.
-		_bfx_play_sheet("war-cry-8f-512.png",
-			player_pos + Vector2(0, -44.0), 460.0,
-			[60, 60, 130, 130, 80, 60, 35, 25],
+		# Rombak 29 Des: aura tersedot (merunduk) -> ledakan
+		# gelombang pipih tanah + batu/debu + getar ringan ->
+		# aura api naik memudar. Tanah sheet y=408, disp 480,
+		# offset -143 menaruh tanah di kaki. Tanpa cincin tegak,
+		# tanpa pentagram. Total visual 0,9 dtk.
+		warcry_pose_t = 0.9
+		var tw_wc: = create_tween()
+		tw_wc.tween_interval(0.22)
+		tw_wc.tween_callback(func() -> void :
+			shake_t = maxf(shake_t, 0.18))
+		_bfx_play_sheet("war-cry-back-8f-512.png",
+			player_pos + Vector2(0, -143.0), 480.0,
+			[110, 110, 90, 120, 120, 120, 120, 110],
+			-1, 1.0, false)
+		_bfx_play_sheet("war-cry-front-8f-512.png",
+			player_pos + Vector2(0, -143.0), 480.0,
+			[110, 110, 90, 120, 120, 120, 120, 110],
 			48, 1.0, false)
 	else:
 		# Seismic Leap blend Mix skala 1.0 di target:
@@ -64900,11 +64940,22 @@ func _bfx_mage_skill_fx(idx: int, m: Dictionary,
 				[50, 50, 110, 110, 70, 60, 30, 25],
 				48, 1.0, false))
 	elif idx == 1:
-		var disp_nova: = 512.0 * 165.0 / 188.0
-		_bfx_play_sheet("frost-nova-8f-512.png",
-			player_pos + Vector2(0, -74.0 * disp_nova / 512.0),
+		# Rombak 29 Des: butiran es berkumpul ke tongkat ->
+		# hentak -> duri tanah berurutan dalam-ke-luar ->
+		# retak pecah. Radius sheet maks 200 diskalakan persis
+		# ke radius damage 165, tanah sheet y=408.
+		# Tanpa pentagram. Total visual 0,9 dtk.
+		frost_pose_t = 0.9
+		var disp_nova: = 512.0 * 165.0 / 200.0
+		_bfx_play_sheet("frost-nova-back-8f-512.png",
+			player_pos + Vector2(0, -152.0 * disp_nova / 512.0),
 			disp_nova,
-			[60, 60, 130, 130, 80, 60, 35, 25],
+			[110, 110, 90, 120, 120, 120, 120, 110],
+			-1, 1.0, false)
+		_bfx_play_sheet("frost-nova-front-8f-512.png",
+			player_pos + Vector2(0, -152.0 * disp_nova / 512.0),
+			disp_nova,
+			[110, 110, 90, 120, 120, 120, 120, 110],
 			48, 1.0, false)
 	else:
 		var center2: = player_pos + facing * 200.0
@@ -64953,6 +65004,50 @@ func _bfx_assassin_skill_fx(idx: int, m: Dictionary,
 		_bfx_play_sheet("phantom-barrage-8f-512.png",
 			pos2, 440.0, [45, 50, 60, 70, 85, 95, 110, 70],
 			49, 1.0, false)
+
+func _bfx_saint_skill_fx(idx: int, m: Dictionary,
+		color: Color) -> void :
+	# Spritesheet VFX Saint base (bukan Paladin).
+	# Damage/cooldown/heal tidak diubah. Blend Mix,
+	# emas-teal/hijau-emas, noise dibakar di sheet.
+	if idx == 0:
+		# Holy Smite di target saat cast 0,55 dtk selesai:
+		# tanah sheet y=398, disp 450, offset -125 menaruh
+		# cincin tanah persis di kaki target, kepala mace
+		# bercahaya di badan target. Projectile + heal 4%
+		# di _release_skill tetap persis (logika lama).
+		var center: = player_pos + facing * 150.0
+		if not m.is_empty():
+			center = m.pos
+		var pos: = center + Vector2(0, -125.0)
+		var tw: = create_tween()
+		tw.tween_interval(0.55)
+		tw.tween_callback(func() -> void :
+			_bfx_play_sheet("holy-smite-8f-512.png",
+				pos, 450.0, [50, 55, 110, 110, 80, 65, 50, 45],
+				49, 1.0, false))
+	elif idx == 1:
+		# Radiant Heal: dua sulur spiral melilit mengelilingi
+		# badan, bergantian depan/belakang. Sheet dipecah dua
+		# layer: back z=-1 di belakang hero, front z=48 di
+		# depan hero (preseden Whirlwind Fang dua layer).
+		# Cincin kaki sheet y=408; disp 340 + offset -101
+		# menaruh cincin persis di kaki hero (player_pos).
+		_bfx_play_sheet("radiant-heal-back-8f-512.png",
+			player_pos + Vector2(0, -101.0), 340.0,
+			[60, 70, 110, 110, 90, 75, 60, 50], -1, 1.0, false)
+		_bfx_play_sheet("radiant-heal-front-8f-512.png",
+			player_pos + Vector2(0, -101.0), 340.0,
+			[60, 70, 110, 110, 90, 75, 60, 50], 48, 1.0, false)
+	else:
+		# Sanctuary Nova: radius sheet maks 200 (ujung
+		# kelopak 184 + bloom) diskalakan persis ke radius
+		# damage 170, pusat sheet = player_pos, tengah
+		# transparan, cincin rune/kelopak melebar lalu pecah.
+		var disp_nova: = 512.0 * 170.0 / 200.0
+		_bfx_play_sheet("sanctuary-nova-8f-512.png",
+			player_pos, disp_nova,
+			[55, 60, 95, 110, 110, 80, 65, 55], 48, 1.0, false)
 
 var bfx_bush_tick: = 0
 func _bfx_sort_bushes() -> void :
@@ -65586,6 +65681,8 @@ func _process(delta: float) -> void :
 	atk_anim_t = maxf(0, atk_anim_t - delta)
 	skill_anim162_t = maxf(0.0, skill_anim162_t - delta)
 	venom_idle_t = maxf(0.0, venom_idle_t - delta)
+	warcry_pose_t = maxf(0.0, warcry_pose_t - delta)
+	frost_pose_t = maxf(0.0, frost_pose_t - delta)
 	skill_clean163_t = maxf(0.0, skill_clean163_t - delta)
 	if cast_t > 0:
 		cast_t -= delta
@@ -66049,6 +66146,40 @@ func _process(delta: float) -> void :
 		player_sprite.flip_h = venom_idle_facing.x < -0.18 \
 			and dir_name in ["side", "downright", "upright"]
 		player_blend_sprite.modulate.a = 0.0
+	var pose_base_scale: = player_sprite.scale
+	if warcry_pose_t > 0.0 or frost_pose_t > 0.0:
+		player_blend_sprite.modulate.a = 0.0  # anti karakter dobel
+	if warcry_pose_t > 0.0:
+		# Merunduk saat aura tersedot, membesar sesaat saat
+		# ledakan, lalu kembali normal. Kaki tetap di tanah
+		# (posisi sprite digeser seperlunya, bukan melompat).
+		var wc_e: = 0.9 - warcry_pose_t
+		if wc_e < 0.22:
+			var k_wc: = wc_e / 0.22
+			player_sprite.scale = Vector2(pose_base_scale.x * (1.0 + 0.10 * k_wc),
+				pose_base_scale.y * (1.0 - 0.16 * k_wc))
+			player_sprite.position = Vector2(0, -44.0 + 7.0 * k_wc)
+		elif wc_e < 0.45:
+			var k_wc2: = sin((wc_e - 0.22) / 0.23 * PI)
+			player_sprite.scale = pose_base_scale * (1.0 + 0.20 * k_wc2)
+			player_sprite.position = Vector2(0, -44.0 - 8.0 * k_wc2)
+		else:
+			player_sprite.position = Vector2(0, -44.0)
+	if frost_pose_t > 0.0:
+		# Ancang tongkat naik sedikit, hentak turun saat
+		# duri meledak (0,22 dtk), lalu normal.
+		var fr_e: = 0.9 - frost_pose_t
+		if fr_e < 0.22:
+			player_sprite.position = Vector2(0, -44.0 - 5.0 * (fr_e / 0.22))
+			player_sprite.rotation = -0.05 * (fr_e / 0.22)
+		elif fr_e < 0.38:
+			var k_fr: = sin((fr_e - 0.22) / 0.16 * PI)
+			player_sprite.position = Vector2(0, -44.0 + 6.0 * k_fr)
+			player_sprite.rotation = 0.06 * k_fr
+			player_sprite.scale = Vector2(pose_base_scale.x * (1.0 + 0.06 * k_fr),
+				pose_base_scale.y * (1.0 - 0.08 * k_fr))
+		else:
+			player_sprite.rotation = 0.0
 	player_blend_sprite.position = player_sprite.position\
 	- player_vel * blend_a * 0.006
 	player_blend_sprite.rotation = player_sprite.rotation * (1.0 - blend_a * 0.4)
