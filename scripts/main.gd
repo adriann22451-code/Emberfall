@@ -4621,9 +4621,9 @@ const ADV_SKILLS: = {
 		{"name": "Shadow Clone", "name_id": "Klon Bayangan", "symbol": "o", "sp": 14, "cd": 12.0, "dur": 6.0, "kind": "buff", "mult": 0.4, "radius": 0.0, "color": Color(0.65, 0.45, 1), "desc": "Shadow clone, +40% ATK for 6s", "desc_id": "Klon bayangan, +40% ATK selama 6 dtk"}, 
 		{"name": "Phantom Kusarigama", "name_id": "Kusarigama Phantom", "symbol": "*", "sp": 26, "cd": 10.0, "dur": 0.0, "kind": "barrage", "mult": 3.4, "radius": 360.0, "color": Color(0.72, 0.4, 1), "desc": "Chain-slash ALL monsters within 360 range", "desc_id": "Tebasan rantai ke SEMUA monster radius 360"}], 
 	"paladin": [
-		{"name": "Holy Sword Smite", "name_id": "Hantaman Pedang Suci", "symbol": "+", "sp": 14, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.5, "radius": 0.0, "color": Color(1, 0.9, 0.5), "desc": "Holy sword bolt, heals you 4% HP", "desc_id": "Sinar pedang suci, pulihkan 4% HP-mu"}, 
+		{"name": "Holy Sword Smite", "name_id": "Hantaman Pedang Suci", "symbol": "+", "sp": 14, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.5, "radius": 0.0, "color": Color(1, 0.9, 0.5), "desc": "Holy sword bolt, heals you 2% HP", "desc_id": "Sinar pedang suci, pulihkan 2% HP-mu"}, 
 		{"name": "Radiant Mend", "name_id": "Pemulihan Cahaya", "symbol": "H", "sp": 18, "cd": 12.0, "dur": 0.0, "kind": "heal", "mult": 0.25, "radius": 0.0, "color": Color(0.65, 1, 0.7), "desc": "Heal 25% max HP", "desc_id": "Pulihkan 25% HP maksimum"}, 
-		{"name": "Sanctuary Judgment", "name_id": "Penghakiman Tempat Suci", "symbol": "*", "sp": 26, "cd": 10.0, "dur": 0.0, "kind": "aoe_self", "mult": 2.9, "radius": 240.0, "color": Color(1, 0.92, 0.55), "desc": "Glowing sword slashes all nearby foes, heal 10% HP", "desc_id": "Pedang menyala menebas musuh dekat, pulih 10% HP"}], 
+		{"name": "Sanctuary Judgment", "name_id": "Penghakiman Tempat Suci", "symbol": "*", "sp": 26, "cd": 10.0, "dur": 0.0, "kind": "aoe_self", "mult": 2.9, "radius": 240.0, "color": Color(1, 0.92, 0.55), "desc": "Glowing sword slashes all nearby foes, heal 6% HP", "desc_id": "Pedang menyala menebas musuh dekat, pulih 6% HP"}], 
 }
 const ADV_PASSIVES: = {
 	"dragoon": [
@@ -64883,8 +64883,8 @@ func _pal_smite_arc(from_pos: Vector2, to_pos: Vector2,
 func _pal_smite(m: Dictionary, dmg: int, crit: bool) -> void:
 	# Release Smite dua tahap: busur berangkat dari ayunan
 	# pedang karakter ke arah target, baru impact muncul
-	# saat busur tiba. Damage + heal 4% mendarat bersama
-	# impact; angka damage/heal/cooldown tidak berubah.
+	# saat busur tiba. Damage + heal 2% mendarat bersama
+	# impact. Rebalance lokal 30 Des: heal 4%->2% (cap 8%->4%); damage/cooldown tetap.
 	facing = (m.pos - player_pos).normalized()
 	atk_anim_max = 0.55
 	atk_anim_t = 0.55
@@ -64906,7 +64906,7 @@ func _pal_smite(m: Dictionary, dmg: int, crit: bool) -> void:
 		_glow_disc110(tc, PAL_GOLD, 40.0, 0.42, 0.75, 47)
 		_pal_sparks(tc, 10, 0.48)
 		shake_t = maxf(shake_t, 0.16)
-		_heal_player(minf(0.08, 0.04 * _skill_power(0)))
+		_heal_player(minf(0.04, 0.02 * _skill_power(0)))
 		_damage_monster(m, dmg, cast_color, "skill", crit))
 
 func _pal_judgment(m: Dictionary, def: Dictionary,
@@ -64915,14 +64915,15 @@ func _pal_judgment(m: Dictionary, def: Dictionary,
 	# Paladin, berhenti tepat di batas radius damage. Pusat
 	# dan radius_eff sama persis hitungan damage lama
 	# (240 x (1+3% x (level skill-1)) dari posisi pemain).
-	# Damage instan + heal 10% seperti lama, tidak diubah.
+	# Damage instan tetap; rebalance lokal 30 Des: heal 10%->6%
+	# (cap 16%->9,6%), sekali per cast, bukan per target.
 	var center: = player_pos
 	var radius_eff: = float(def.radius) \
 		* (1.0 + 0.03 * float(_job_skill_level(2) - 1))
 	_sfx("boom", -4.0, 1.05)
 	_sfx("slash", -5.0, 0.85)
 	shake_t = maxf(shake_t, 0.22)
-	_heal_player(minf(0.16, 0.1 * power))
+	_heal_player(minf(0.096, 0.06 * power))
 	_glow_disc110(center + Vector2(0, -30), PAL_GOLD,
 		72.0, 0.4, 0.6, 46)
 	# Cincin batas tipis di tanah pada radius damage persis.
