@@ -227,6 +227,46 @@ VFX_SAINT_IMPORTS = {'holy-smite-8f-512.png': '[remap]\n\nimporter="texture"\nty
 
 VFX_DRAGOON_IMPORTS = {'dragon-spear-thrust-8f-512.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://dragoon0vfx39"\npath="res://.godot/imported/dragon-spear-thrust-8f-512.png-5a016db6b6bce4498d376360fb22cd1e.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/vfx/dragoon/dragon-spear-thrust-8f-512.png"\ndest_files=["res://.godot/imported/dragon-spear-thrust-8f-512.png-5a016db6b6bce4498d376360fb22cd1e.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 'dragon-dive-8f-512.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://dragoon1vfx39"\npath="res://.godot/imported/dragon-dive-8f-512.png-1cbd732b4ea17b740f6b556f0ad9db94.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/vfx/dragoon/dragon-dive-8f-512.png"\ndest_files=["res://.godot/imported/dragon-dive-8f-512.png-1cbd732b4ea17b740f6b556f0ad9db94.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 'flame-spear-cyclone-back-8f-512.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://dragoon2vfx39"\npath="res://.godot/imported/flame-spear-cyclone-back-8f-512.png-63ac6aacc1377a19a634f4437e1c1e2a.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/vfx/dragoon/flame-spear-cyclone-back-8f-512.png"\ndest_files=["res://.godot/imported/flame-spear-cyclone-back-8f-512.png-63ac6aacc1377a19a634f4437e1c1e2a.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n', 'flame-spear-cyclone-front-8f-512.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://dragoon3vfx39"\npath="res://.godot/imported/flame-spear-cyclone-front-8f-512.png-54bacddd271200d4f8d03abc83fcba39.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/vfx/dragoon/flame-spear-cyclone-front-8f-512.png"\ndest_files=["res://.godot/imported/flame-spear-cyclone-front-8f-512.png-54bacddd271200d4f8d03abc83fcba39.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n'}
 
+# v3.10: Dive dipisah CI dari Dive.png yang sudah ada.
+# Back = piksel hangus gelap di elips tanah (alpha diturunkan
+# lagi di kode 0,55, z=-1 bawah monster); front = sisanya.
+def _derive_dive_layers(root, extract):
+    src = os.path.join(root, "assets_override", "vfx", "Dive.png")
+    dst_dir = os.path.join(extract, "assets", "vfx", "dragoon")
+    if not os.path.exists(src):
+        print("WARN vfx override missing: dragon-dive layers")
+        return
+    os.makedirs(dst_dir, exist_ok=True)
+    img = Image.open(src).convert("RGBA")
+    w, h = img.size
+    px = img.load()
+    back = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    front = img.copy()
+    bp, fp = back.load(), front.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            fx = x % 512
+            # Elips tanah pusat (256,408); hangus = gelap coklat.
+            dx = (fx - 256) / 230.0
+            dy = (y - 408) / 68.0
+            if y >= 355 and dx*dx + dy*dy <= 1.15 and max(r, g, b) < 90:
+                bp[x, y] = (r, g, b, a)
+                fp[x, y] = (0, 0, 0, 0)
+    for name, layer in (("dragon-dive-back-8f-512.png", back),
+                        ("dragon-dive-front-8f-512.png", front)):
+        layer.save(os.path.join(dst_dir, name))
+        tmpl = VFX_DRAGOON_IMPORTS["dragon-dive-8f-512.png"]
+        tmpl = tmpl.replace("dragon-dive-8f-512.png", name)
+        tmpl = tmpl.replace("uid://dragoon1vfx39",
+                            "uid://dragoon1back310" if "back" in name
+                            else "uid://dragoon1front310")
+        with open(os.path.join(dst_dir, name + ".import"), "w") as f:
+            f.write(tmpl)
+        print(f"vfx derived applied: {name}")
+
 def apply_vfx_override(root, extract):
   for subdir, table in (("swordmaster", VFX_IMPORTS),
                         ("archer", VFX_ARCHER_IMPORTS),
@@ -256,3 +296,4 @@ if __name__ == "__main__":
     apply_cinema_overrides(ROOT, EXTRACT)
     apply_title_override(ROOT, EXTRACT)
     apply_vfx_override(ROOT, EXTRACT)
+    _derive_dive_layers(ROOT, EXTRACT)

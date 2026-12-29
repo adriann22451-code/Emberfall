@@ -65027,7 +65027,7 @@ func _bfx_dragoon_skill_fx(idx: int, m: Dictionary,
 		tw.tween_callback(func() -> void :
 			shake_t = maxf(shake_t, 0.30)
 			_bfx_play_sheet("dragon-spear-thrust-8f-512.png",
-				center + Vector2(0, -70.0), 480.0,
+				center + Vector2(0, -46.0), 312.0,
 				[55, 60, 110, 110, 85, 70, 55, 50],
 				49, 1.0, false))
 	elif idx == 1:
@@ -65039,8 +65039,14 @@ func _bfx_dragoon_skill_fx(idx: int, m: Dictionary,
 			else player_pos + facing * 150.0
 		var from_pos: = player_pos
 		var land_pos: = _collide(tp - facing * 62.0, 18)
-		var disp_dive: = 512.0 * 170.0 / 206.0
-		_bfx_play_sheet("dragon-dive-8f-512.png",
+		var disp_dive: = 512.0 * 170.0 / 206.0 * 0.65
+		# Bekas hangus layer belakang transparan di bawah
+		# monster; api/batu/tombak tetap layer depan.
+		_bfx_play_sheet("dragon-dive-back-8f-512.png",
+			tp + Vector2(0, -152.0 * disp_dive / 512.0),
+			disp_dive, [80, 80, 110, 110, 90, 75, 60, 55],
+			-1, 0.55, false)
+		_bfx_play_sheet("dragon-dive-front-8f-512.png",
 			tp + Vector2(0, -152.0 * disp_dive / 512.0),
 			disp_dive, [80, 80, 110, 110, 90, 75, 60, 55],
 			48, 1.0, false)
@@ -65059,13 +65065,13 @@ func _bfx_dragoon_skill_fx(idx: int, m: Dictionary,
 		# (front rendah, hero tidak tertutup), radius sheet
 		# maks 205 diskalakan ke 240, pusat tanah y=408.
 		# Hitung cuts monster dalam 240 sama seperti lama.
-		var disp_cyc: = 512.0 * 240.0 / 205.0
+		var disp_cyc: = 264.0  # sayap 2,3x + kepala 1,2x tinggi hero; radius damage tetap 240
 		var pos_cyc: = player_pos \
 			+ Vector2(0, -152.0 * disp_cyc / 512.0)
 		_bfx_play_sheet("flame-spear-cyclone-back-8f-512.png",
 			pos_cyc, disp_cyc,
 			[80, 80, 110, 110, 95, 80, 65, 55],
-			-1, 1.0, false)
+			-1, 0.72, false)
 		_bfx_play_sheet("flame-spear-cyclone-front-8f-512.png",
 			pos_cyc, disp_cyc,
 			[80, 80, 110, 110, 95, 80, 65, 55],
