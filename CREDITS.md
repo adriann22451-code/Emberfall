@@ -69,3 +69,26 @@ di atas sprite tentara/hero aset Emberfall sendiri.
 Tidak ada aset luar/AI/CC0 baru dan tidak perlu upload PNG.
 
 - Paladin animation sprite fix v3 (12 frames, 30 Dec 2026): generated with Muse Image from the existing Paladin sprites as identity reference, approved by Zico; commercial-use permission not yet confirmed.
+
+## Ikon 3 potion HP (v3.20 lokal, belum tayang)
+
+`item_potion_small`, `item_potion_hp`, dan `item_potion_large`
+dipotong dari satu gambar buatan AI (Muse Image) yang dibuat
+atas permintaan Zico pada 30 Des 2026, lalu diskalakan ke kanvas
+96x96. Izin penggunaan komersial Muse Image belum terkonfirmasi;
+jangan klaim ikon ini bebas hak komersial.
+
+## Ikon material elite/boss (v3.20 lokal, belum tayang)
+
+`mat_boss_core`, `mat_boss_core_0` s.d. `mat_boss_core_19`,
+`item_ember_ore`, dan `item_aegis_ore` dipotong dari empat gambar
+buatan AI (Muse Image) yang dibuat atas permintaan Zico pada
+30 Des 2026, lalu diskalakan ke kanvas 96x96. Izin penggunaan
+komersial Muse Image belum terkonfirmasi; jangan klaim ikon ini
+bebas hak komersial.
+
+- Ikon 8 sword Swordmaster (gear_sword_*, 30 Des 2026): dibuat dengan Muse Image dari referensi ikon dagger lama; izin penggunaan komersial belum terkonfirmasi.
+
+- Ikon 8 kusarigama Shadowblade (gear_kusarigama_*, 30 Des 2026): dibuat dengan Muse Image dari referensi ikon sword; izin penggunaan komersial belum terkonfirmasi.
+
+- Ikon 8 crossbow Ranger, 8 spear Dragoon, 8 twin axes Berserker (30 Des 2026): dibuat dengan Muse Image; izin penggunaan komersial belum terkonfirmasi.

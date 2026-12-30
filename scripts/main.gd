@@ -4554,9 +4554,9 @@ const JOB_SKILLS: = {
 		{"name": "Venom Blade", "name_id": "Pedang Bisa", "symbol": "x", "sp": 12, "cd": 9.0, "dur": 6.0, "kind": "buff", "mult": 0.4, "radius": 0.0, "color": Color(0.45, 0.95, 0.4), "desc": "+40% ATK for 6s", "desc_id": "+40% ATK selama 6 dtk"}, 
 		{"name": "Phantom Barrage", "name_id": "Rentetan Phantom", "symbol": "*", "sp": 22, "cd": 9.0, "dur": 0.0, "kind": "barrage", "mult": 3.1, "radius": 0.0, "color": Color(0.72, 0.4, 1), "desc": "Teleport phantom multi-slash", "desc_id": "Teleport, rentetan tebasan phantom"}], 
 	"healer": [
-		{"name": "Holy Smite", "name_id": "Hantaman Suci", "symbol": "+", "sp": 12, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.0, "radius": 0.0, "color": Color(0.45, 0.95, 0.85), "desc": "Holy bolt, heals you 4% HP", "desc_id": "Sinar suci, memulihkan 4% HP-mu"}, 
-		{"name": "Radiant Heal", "name_id": "Penyembuhan Cahaya", "symbol": "H", "sp": 16, "cd": 12.0, "dur": 0.0, "kind": "heal", "mult": 0.22, "radius": 0.0, "color": Color(0.55, 1, 0.65), "desc": "Heal 22% max HP", "desc_id": "Pulihkan 22% HP maksimum"}, 
-		{"name": "Sanctuary Nova", "name_id": "Nova Tempat Suci", "symbol": "*", "sp": 22, "cd": 10.0, "dur": 0.0, "kind": "aoe_self", "mult": 2.4, "radius": 170.0, "color": Color(1, 0.9, 0.45), "desc": "Holy nova around you, heal 10% HP", "desc_id": "Nova suci di sekelilingmu, pulih 10% HP"}], 
+		{"name": "Holy Smite", "name_id": "Hantaman Suci", "symbol": "+", "sp": 12, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.0, "radius": 0.0, "color": Color(0.45, 0.95, 0.85), "desc": "Holy bolt", "desc_id": "Sinar suci"}, 
+		{"name": "Radiant Heal", "name_id": "Penyembuhan Cahaya", "symbol": "H", "sp": 16, "cd": 12.0, "dur": 0.0, "kind": "heal", "mult": 0.18, "radius": 0.0, "color": Color(0.55, 1, 0.65), "desc": "Heal 18% max HP", "desc_id": "Pulihkan 18% HP maksimum"}, 
+		{"name": "Sanctuary Nova", "name_id": "Nova Tempat Suci", "symbol": "*", "sp": 22, "cd": 10.0, "dur": 0.0, "kind": "aoe_self", "mult": 2.4, "radius": 170.0, "color": Color(1, 0.9, 0.45), "desc": "Holy nova around you", "desc_id": "Nova suci di sekelilingmu"}], 
 }
 
 
@@ -4621,9 +4621,9 @@ const ADV_SKILLS: = {
 		{"name": "Shadow Clone", "name_id": "Klon Bayangan", "symbol": "o", "sp": 14, "cd": 12.0, "dur": 6.0, "kind": "buff", "mult": 0.4, "radius": 0.0, "color": Color(0.65, 0.45, 1), "desc": "Shadow clone, +40% ATK for 6s", "desc_id": "Klon bayangan, +40% ATK selama 6 dtk"}, 
 		{"name": "Phantom Kusarigama", "name_id": "Kusarigama Phantom", "symbol": "*", "sp": 26, "cd": 10.0, "dur": 0.0, "kind": "barrage", "mult": 3.4, "radius": 360.0, "color": Color(0.72, 0.4, 1), "desc": "Chain-slash ALL monsters within 360 range", "desc_id": "Tebasan rantai ke SEMUA monster radius 360"}], 
 	"paladin": [
-		{"name": "Holy Sword Smite", "name_id": "Hantaman Pedang Suci", "symbol": "+", "sp": 14, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.5, "radius": 0.0, "color": Color(1, 0.9, 0.5), "desc": "Holy sword bolt, heals you 2% HP", "desc_id": "Sinar pedang suci, pulihkan 2% HP-mu"}, 
-		{"name": "Radiant Mend", "name_id": "Pemulihan Cahaya", "symbol": "H", "sp": 18, "cd": 12.0, "dur": 0.0, "kind": "heal", "mult": 0.25, "radius": 0.0, "color": Color(0.65, 1, 0.7), "desc": "Heal 25% max HP", "desc_id": "Pulihkan 25% HP maksimum"}, 
-		{"name": "Sanctuary Judgment", "name_id": "Penghakiman Tempat Suci", "symbol": "*", "sp": 26, "cd": 10.0, "dur": 0.0, "kind": "aoe_self", "mult": 2.9, "radius": 240.0, "color": Color(1, 0.92, 0.55), "desc": "Glowing sword slashes all nearby foes, heal 6% HP", "desc_id": "Pedang menyala menebas musuh dekat, pulih 6% HP"}], 
+		{"name": "Holy Sword Smite", "name_id": "Hantaman Pedang Suci", "symbol": "+", "sp": 14, "cd": 2.4, "dur": 0.55, "kind": "signature", "mult": 2.5, "radius": 0.0, "color": Color(1, 0.9, 0.5), "desc": "Holy sword bolt", "desc_id": "Sinar pedang suci"}, 
+		{"name": "Radiant Mend", "name_id": "Pemulihan Cahaya", "symbol": "H", "sp": 18, "cd": 12.0, "dur": 0.0, "kind": "heal", "mult": 0.20, "radius": 0.0, "color": Color(0.65, 1, 0.7), "desc": "Heal 20% max HP", "desc_id": "Pulihkan 20% HP maksimum"}, 
+		{"name": "Sanctuary Judgment", "name_id": "Penghakiman Tempat Suci", "symbol": "*", "sp": 26, "cd": 10.0, "dur": 0.0, "kind": "aoe_self", "mult": 2.9, "radius": 240.0, "color": Color(1, 0.92, 0.55), "desc": "Glowing sword slashes all nearby foes", "desc_id": "Pedang menyala menebas musuh dekat"}], 
 }
 const ADV_PASSIVES: = {
 	"dragoon": [
@@ -4752,6 +4752,26 @@ const GEAR_DEFS: = {
 	"dagger_ember": {"name": "Ember Dagger", "slot": "weapon", "type": "dagger", "rarity": 1, "atk": [7, 11]}, 
 	"dagger_frost": {"name": "Frostfang Dagger", "slot": "weapon", "type": "dagger", "rarity": 2, "atk": [12, 17]}, 
 	"dagger_solis": {"name": "Aldous Oath Dagger", "slot": "weapon", "type": "dagger", "rarity": 3, "atk": [27, 36], "crit": [5, 8], "exclusive": true}, 
+	"sword_bronze": {"name": "Bronze Sword", "slot": "weapon", "type": "sword", "rarity": 0, "atk": [3, 6]}, 
+	"sword_ember": {"name": "Ember Sword", "slot": "weapon", "type": "sword", "rarity": 1, "atk": [7, 11]}, 
+	"sword_frost": {"name": "Frostfang Sword", "slot": "weapon", "type": "sword", "rarity": 2, "atk": [12, 17]}, 
+	"sword_solis": {"name": "Aldous Oath Sword", "slot": "weapon", "type": "sword", "rarity": 3, "atk": [27, 36], "crit": [5, 8], "exclusive": true}, 
+	"kusarigama_bronze": {"name": "Bronze Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 0, "atk": [3, 6]}, 
+	"kusarigama_ember": {"name": "Ember Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 1, "atk": [7, 11]}, 
+	"kusarigama_frost": {"name": "Frostfang Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 2, "atk": [12, 17]}, 
+	"kusarigama_solis": {"name": "Aldous Oath Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 3, "atk": [27, 36], "crit": [5, 8], "exclusive": true}, 
+	"crossbow_wood": {"name": "Wooden Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 0, "atk": [3, 6]}, 
+	"crossbow_ember": {"name": "Ember Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 1, "atk": [7, 11]}, 
+	"crossbow_frost": {"name": "Frost Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 2, "atk": [12, 17]}, 
+	"crossbow_zephyr": {"name": "Aldous Oath Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 3, "atk": [27, 36], "crit": [5, 8], "exclusive": true}, 
+	"spear_bronze": {"name": "Bronze Spear", "slot": "weapon", "type": "spear", "rarity": 0, "atk": [3, 6]}, 
+	"spear_ember": {"name": "Ember Spear", "slot": "weapon", "type": "spear", "rarity": 1, "atk": [7, 11]}, 
+	"spear_frost": {"name": "Frostfang Spear", "slot": "weapon", "type": "spear", "rarity": 2, "atk": [12, 17]}, 
+	"spear_solis": {"name": "Aldous Oath Spear", "slot": "weapon", "type": "spear", "rarity": 3, "atk": [27, 36], "crit": [5, 8], "exclusive": true}, 
+	"twin_axe_stone": {"name": "Stone Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 0, "atk": [4, 7]}, 
+	"twin_axe_ember": {"name": "Ember Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 1, "atk": [9, 14]}, 
+	"twin_axe_frost": {"name": "Frost Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 2, "atk": [14, 20]}, 
+	"twin_axe_magma": {"name": "Aldous Oath Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 3, "atk": [31, 42], "hp": [40, 70], "exclusive": true}, 
 	"bow_wood": {"name": "Wooden Bow", "slot": "weapon", "type": "bow", "rarity": 0, "atk": [3, 6]}, 
 	"bow_ember": {"name": "Ember Bow", "slot": "weapon", "type": "bow", "rarity": 1, "atk": [7, 11]}, 
 	"bow_frost": {"name": "Frost Bow", "slot": "weapon", "type": "bow", "rarity": 2, "atk": [12, 17]}, 
@@ -4769,6 +4789,10 @@ const GEAR_DEFS: = {
 	"mace_dawn": {"name": "Dawn Mace", "slot": "weapon", "type": "mace", "rarity": 1, "atk": [7, 11], "hp": [12, 20]}, 
 	"mace_radiant": {"name": "Radiant Mace", "slot": "weapon", "type": "mace", "rarity": 2, "atk": [13, 18], "hp": [22, 34], "sp": [6, 10]}, 
 	"mace_solis": {"name": "Aldous Oath Mace", "slot": "weapon", "type": "mace", "rarity": 3, "atk": [28, 37], "hp": [60, 90], "sp": [18, 30], "exclusive": true}, 
+	"holy_sword_novice": {"name": "Novice Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 0, "atk": [3, 6], "hp": [5, 10]}, 
+	"holy_sword_dawn": {"name": "Dawn Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 1, "atk": [7, 11], "hp": [12, 20]}, 
+	"holy_sword_radiant": {"name": "Radiant Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 2, "atk": [13, 18], "hp": [22, 34], "sp": [6, 10]}, 
+	"holy_sword_solis": {"name": "Aldous Oath Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 3, "atk": [28, 37], "hp": [60, 90], "sp": [18, 30], "exclusive": true}, 
 	"armor_cloth": {"name": "Cloth Garb", "slot": "armor", "type": "light", "rarity": 0, "def": [1, 3], "hp": [5, 15]}, 
 	"armor_emberweave": {"name": "Emberweave Garb", "slot": "armor", "type": "light", "rarity": 1, "def": [4, 6], "hp": [18, 32]}, 
 	"armor_frostweave": {"name": "Frostweave Garb", "slot": "armor", "type": "light", "rarity": 2, "def": [7, 10], "hp": [34, 52]}, 
@@ -4827,10 +4851,16 @@ const GEAR_DEFS: = {
 
 
 	"dagger_set_bloodlord": {"name": "Blood Lord Dagger", "slot": "weapon", "type": "dagger", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "bloodlord"}, 
+	"sword_set_bloodlord": {"name": "Blood Lord Sword", "slot": "weapon", "type": "sword", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "bloodlord"}, 
+	"kusarigama_set_bloodlord": {"name": "Blood Lord Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "bloodlord"}, 
+	"crossbow_set_bloodlord": {"name": "Blood Lord Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "bloodlord"}, 
+	"spear_set_bloodlord": {"name": "Blood Lord Spear", "slot": "weapon", "type": "spear", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "bloodlord"}, 
+	"twin_axe_set_bloodlord": {"name": "Blood Lord Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "bloodlord"}, 
 	"bow_set_bloodlord": {"name": "Blood Lord Bow", "slot": "weapon", "type": "bow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "bloodlord"}, 
 	"axe_set_bloodlord": {"name": "Blood Lord Greataxe", "slot": "weapon", "type": "axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "bloodlord"}, 
 	"staff_set_bloodlord": {"name": "Blood Lord Staff", "slot": "weapon", "type": "staff", "rarity": 2, "atk": [16, 21], "sp": [15, 25], "set": "bloodlord"}, 
 	"mace_set_bloodlord": {"name": "Blood Lord Mace", "slot": "weapon", "type": "mace", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "bloodlord"}, 
+	"holy_sword_set_bloodlord": {"name": "Blood Lord Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "bloodlord"}, 
 	"armor_light_set_bloodlord": {"name": "Blood Lord Light Garb", "slot": "armor", "type": "light", "rarity": 2, "def": [8, 11], "hp": [45, 65], "set": "bloodlord"}, 
 	"armor_medium_set_bloodlord": {"name": "Blood Lord Medium Armor", "slot": "armor", "type": "medium", "rarity": 2, "def": [10, 14], "hp": [55, 80], "set": "bloodlord"}, 
 	"armor_heavy_set_bloodlord": {"name": "Blood Lord Heavy Plate", "slot": "armor", "type": "heavy", "rarity": 2, "def": [13, 18], "hp": [75, 105], "set": "bloodlord"}, 
@@ -4839,10 +4869,16 @@ const GEAR_DEFS: = {
 	"hat_set_bloodlord": {"name": "Blood Lord Helm", "slot": "hat", "type": "hat", "rarity": 2, "def": [5, 8], "hp": [45, 70], "sp": [12, 20], "crit": [3, 5], "set": "bloodlord"}, 
 	"shoes_set_bloodlord": {"name": "Blood Lord Boots", "slot": "shoes", "type": "shoes", "rarity": 2, "def": [5, 8], "hp": [40, 60], "move": [6, 8], "dodge": [5, 7], "set": "bloodlord"}, 
 	"dagger_set_frostbound": {"name": "Frostbound Dagger", "slot": "weapon", "type": "dagger", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "frostbound"}, 
+	"sword_set_frostbound": {"name": "Frostbound Sword", "slot": "weapon", "type": "sword", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "frostbound"}, 
+	"kusarigama_set_frostbound": {"name": "Frostbound Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "frostbound"}, 
+	"crossbow_set_frostbound": {"name": "Frostbound Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "frostbound"}, 
+	"spear_set_frostbound": {"name": "Frostbound Spear", "slot": "weapon", "type": "spear", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "frostbound"}, 
+	"twin_axe_set_frostbound": {"name": "Frostbound Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "frostbound"}, 
 	"bow_set_frostbound": {"name": "Frostbound Bow", "slot": "weapon", "type": "bow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "frostbound"}, 
 	"axe_set_frostbound": {"name": "Frostbound Greataxe", "slot": "weapon", "type": "axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "frostbound"}, 
 	"staff_set_frostbound": {"name": "Frostbound Staff", "slot": "weapon", "type": "staff", "rarity": 2, "atk": [16, 21], "sp": [15, 25], "set": "frostbound"}, 
 	"mace_set_frostbound": {"name": "Frostbound Mace", "slot": "weapon", "type": "mace", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "frostbound"}, 
+	"holy_sword_set_frostbound": {"name": "Frostbound Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "frostbound"}, 
 	"armor_light_set_frostbound": {"name": "Frostbound Light Garb", "slot": "armor", "type": "light", "rarity": 2, "def": [8, 11], "hp": [45, 65], "set": "frostbound"}, 
 	"armor_medium_set_frostbound": {"name": "Frostbound Medium Armor", "slot": "armor", "type": "medium", "rarity": 2, "def": [10, 14], "hp": [55, 80], "set": "frostbound"}, 
 	"armor_heavy_set_frostbound": {"name": "Frostbound Heavy Plate", "slot": "armor", "type": "heavy", "rarity": 2, "def": [13, 18], "hp": [75, 105], "set": "frostbound"}, 
@@ -4851,10 +4887,16 @@ const GEAR_DEFS: = {
 	"hat_set_frostbound": {"name": "Frostbound Helm", "slot": "hat", "type": "hat", "rarity": 2, "def": [5, 8], "hp": [45, 70], "sp": [12, 20], "crit": [3, 5], "set": "frostbound"}, 
 	"shoes_set_frostbound": {"name": "Frostbound Boots", "slot": "shoes", "type": "shoes", "rarity": 2, "def": [5, 8], "hp": [40, 60], "move": [6, 8], "dodge": [5, 7], "set": "frostbound"}, 
 	"dagger_set_stormcaller": {"name": "Stormcaller Dagger", "slot": "weapon", "type": "dagger", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "stormcaller"}, 
+	"sword_set_stormcaller": {"name": "Stormcaller Sword", "slot": "weapon", "type": "sword", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "stormcaller"}, 
+	"kusarigama_set_stormcaller": {"name": "Stormcaller Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "stormcaller"}, 
+	"crossbow_set_stormcaller": {"name": "Stormcaller Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "stormcaller"}, 
+	"spear_set_stormcaller": {"name": "Stormcaller Spear", "slot": "weapon", "type": "spear", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "stormcaller"}, 
+	"twin_axe_set_stormcaller": {"name": "Stormcaller Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "stormcaller"}, 
 	"bow_set_stormcaller": {"name": "Stormcaller Bow", "slot": "weapon", "type": "bow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "stormcaller"}, 
 	"axe_set_stormcaller": {"name": "Stormcaller Greataxe", "slot": "weapon", "type": "axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "stormcaller"}, 
 	"staff_set_stormcaller": {"name": "Stormcaller Staff", "slot": "weapon", "type": "staff", "rarity": 2, "atk": [16, 21], "sp": [15, 25], "set": "stormcaller"}, 
 	"mace_set_stormcaller": {"name": "Stormcaller Mace", "slot": "weapon", "type": "mace", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "stormcaller"}, 
+	"holy_sword_set_stormcaller": {"name": "Stormcaller Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "stormcaller"}, 
 	"armor_light_set_stormcaller": {"name": "Stormcaller Light Garb", "slot": "armor", "type": "light", "rarity": 2, "def": [8, 11], "hp": [45, 65], "set": "stormcaller"}, 
 	"armor_medium_set_stormcaller": {"name": "Stormcaller Medium Armor", "slot": "armor", "type": "medium", "rarity": 2, "def": [10, 14], "hp": [55, 80], "set": "stormcaller"}, 
 	"armor_heavy_set_stormcaller": {"name": "Stormcaller Heavy Plate", "slot": "armor", "type": "heavy", "rarity": 2, "def": [13, 18], "hp": [75, 105], "set": "stormcaller"}, 
@@ -4863,10 +4905,16 @@ const GEAR_DEFS: = {
 	"hat_set_stormcaller": {"name": "Stormcaller Helm", "slot": "hat", "type": "hat", "rarity": 2, "def": [5, 8], "hp": [45, 70], "sp": [12, 20], "crit": [3, 5], "set": "stormcaller"}, 
 	"shoes_set_stormcaller": {"name": "Stormcaller Boots", "slot": "shoes", "type": "shoes", "rarity": 2, "def": [5, 8], "hp": [40, 60], "move": [6, 8], "dodge": [5, 7], "set": "stormcaller"}, 
 	"dagger_set_radiant": {"name": "Radiant Dawn Dagger", "slot": "weapon", "type": "dagger", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "radiant"}, 
+	"sword_set_radiant": {"name": "Radiant Dawn Sword", "slot": "weapon", "type": "sword", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "radiant"}, 
+	"kusarigama_set_radiant": {"name": "Radiant Dawn Kusarigama", "slot": "weapon", "type": "kusarigama", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "radiant"}, 
+	"crossbow_set_radiant": {"name": "Radiant Dawn Crossbow", "slot": "weapon", "type": "crossbow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "radiant"}, 
+	"spear_set_radiant": {"name": "Radiant Dawn Spear", "slot": "weapon", "type": "spear", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "radiant"}, 
+	"twin_axe_set_radiant": {"name": "Radiant Dawn Twin Axes", "slot": "weapon", "type": "twin_axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "radiant"}, 
 	"bow_set_radiant": {"name": "Radiant Dawn Bow", "slot": "weapon", "type": "bow", "rarity": 2, "atk": [15, 20], "crit": [2, 4], "set": "radiant"}, 
 	"axe_set_radiant": {"name": "Radiant Dawn Greataxe", "slot": "weapon", "type": "axe", "rarity": 2, "atk": [18, 24], "hp": [30, 50], "set": "radiant"}, 
 	"staff_set_radiant": {"name": "Radiant Dawn Staff", "slot": "weapon", "type": "staff", "rarity": 2, "atk": [16, 21], "sp": [15, 25], "set": "radiant"}, 
 	"mace_set_radiant": {"name": "Radiant Dawn Mace", "slot": "weapon", "type": "mace", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "radiant"}, 
+	"holy_sword_set_radiant": {"name": "Radiant Dawn Holy Sword", "slot": "weapon", "type": "holy_sword", "rarity": 2, "atk": [15, 20], "hp": [35, 55], "sp": [10, 16], "set": "radiant"}, 
 	"armor_light_set_radiant": {"name": "Radiant Dawn Light Garb", "slot": "armor", "type": "light", "rarity": 2, "def": [8, 11], "hp": [45, 65], "set": "radiant"}, 
 	"armor_medium_set_radiant": {"name": "Radiant Dawn Medium Armor", "slot": "armor", "type": "medium", "rarity": 2, "def": [10, 14], "hp": [55, 80], "set": "radiant"}, 
 	"armor_heavy_set_radiant": {"name": "Radiant Dawn Heavy Plate", "slot": "armor", "type": "heavy", "rarity": 2, "def": [13, 18], "hp": [75, 105], "set": "radiant"}, 
@@ -4879,9 +4927,24 @@ const GEAR_DEFS: = {
 
 
 
-const AFFINITY: = {"hunter": ["dagger", "medium"], "huntress": ["bow", "light"], 
+const AFFINITY: = {"hunter": ["sword", "medium"], "huntress": ["bow", "light"], 
 	"barbarian": ["axe", "heavy"], "mage": ["staff", "robe"], 
 	"assassin": ["dagger", "light"], "healer": ["mace", "vestment"]}
+# Affinity advancement yang beda dari job dasarnya. Paladin
+# holy_sword SAJA (keputusan Zico 30 Des 2026): sprite/deskripsi
+# pedang suci, stat persis mace warisan Saint (aturan sama seperti
+# senjata baru lain). Swordmaster tetap sword profil dagger.
+# Saint tetap mace. Armor vestment sama untuk keduanya.
+const ADV_AFFINITY: = {"paladin": ["holy_sword", "vestment"], 
+	"shadowblade": ["kusarigama", "light"], "ranger": ["crossbow", "light"], 
+	"dragoon": ["spear", "medium"], "berserker": ["twin_axe", "heavy"]}
+
+func _affinity(cls: = "", adv: = false) -> Array:
+	var key: = class_key if cls == "" else cls
+	var eff: = str(ADV_OF.get(key, key)) if adv else _eff_class(key)
+	if ADV_AFFINITY.has(eff):
+		return ADV_AFFINITY[eff]
+	return AFFINITY.get(key, [])
 
 
 
@@ -4891,8 +4954,8 @@ const SET_DEFS139: = {
 	"bloodlord": {"name": "Blood Lord", "color": Color(1.0, 0.35, 0.32), 
 		"b2": {"atk_pct": 0.04, "lifesteal_pct": 0.005}, 
 		"b4": {"atk_pct": 0.06, "lifesteal_pct": 0.008, "hp_pct": 0.05}, 
-		"desc": "2: ATK +4%, lifesteal +0,5% | 4: ATK +6%, lifesteal +0,8%, HP +5% (cap lifesteal total 2,5%)", 
-		"desc_en": "2: ATK +4%, lifesteal +0.5% | 4: ATK +6%, lifesteal +0.8%, HP +5% (total lifesteal cap 2.5%)"}, 
+		"desc": "2: ATK +4%, lifesteal +0,5% | 4: ATK +6%, lifesteal +0,8%, HP +5% (cap lifesteal 2,5%, cap regen+lifesteal 1,2% HP/dtk)", 
+		"desc_en": "2: ATK +4%, lifesteal +0.5% | 4: ATK +6%, lifesteal +0.8%, HP +5% (lifesteal cap 2.5%, regen+lifesteal cap 1.2% HP/s)"}, 
 	"frostbound": {"name": "Frostbound", "color": Color(0.55, 0.85, 1.0), 
 		"b2": {"dmg_reduce_pct": 0.03, "hp_pct": 0.05}, 
 		"b4": {"dmg_reduce_pct": 0.04, "hp_pct": 0.05, "cd_pct": 0.05}, 
@@ -4906,8 +4969,8 @@ const SET_DEFS139: = {
 	"radiant": {"name": "Radiant Dawn", "color": Color(1.0, 0.85, 0.45), 
 		"b2": {"hp_pct": 0.06, "heal_pct": 0.08}, 
 		"b4": {"atk_pct": 0.04, "dmg_reduce_pct": 0.03, "heal_pct": 0.12}, 
-		"desc": "2: HP +6%, heal +8% | 4: ATK +4%, damage diterima -3%, heal +12%", 
-		"desc_en": "2: HP +6%, healing +8% | 4: ATK +4%, damage taken -3%, healing +12%"}, 
+		"desc": "2: HP +6%, heal +8% | 4: ATK +4%, damage diterima -3%, heal +12% (total bonus heal maks +20%)", 
+		"desc_en": "2: HP +6%, healing +8% | 4: ATK +4%, damage taken -3%, healing +12% (total healing bonus cap +20%)"}, 
 }
 
 
@@ -4932,6 +4995,24 @@ const DROP_TABLE: = {
 const BOSS_DROP_WEIGHTS: = [70, 30, 0, 0]
 const BOSS_GEAR_CHANCE: = 0.12
 const POTION_HP_CHANCE: = 0.01
+# 3 potion HP (disetujui Zico 30 Des 2026, menggantikan Potion Pemula +
+# harga bertahap): Kecil 80 HP/5 silver, maks bawa 20, jual 0 terikat;
+# Sedang (potion_hp lama) 200 HP/30 silver, maks 50, jual 3;
+# Besar 500 HP/75 silver Lv25+, maks 20, jual 10.
+# Cooldown bersama 10 dtk untuk ketiganya + Elixir (manual & AUTO).
+const POTION_SMALL_KEY: = "potion_small"
+const POTION_LARGE_KEY: = "potion_large"
+const POTION_LARGE_MIN_LV: = 25
+const POTION_HEAL: = {"potion_small": 80.0, "potion_hp": 200.0,
+	"potion_large": 500.0}
+const POTION_MAX_STACK: = {"potion_small": 20, "potion_hp": 50,
+	"potion_large": 20}
+const POTION_CD: = 10.0
+# Keringanan damage monster biasa mengikuti level karakter agar
+# transisi Lv21 halus: -20% sampai Lv20, lalu -16/-12/-8/-4% di
+# Lv21-24, dan 0% mulai Lv25. Elite/boss, dungeon, dan cave tidak
+# berubah; HP/EXP/loot tidak berubah.
+const BEGINNER_ATK_MULT_BY_LV: = {21: 0.84, 22: 0.88, 23: 0.92, 24: 0.96}
 const POTION_SP_CHANCE: = 0.005
 const TONIC_CHANCE: = 0.0025
 const BOSS_ELIXIR_CHANCE: = 0.04
@@ -4962,7 +5043,9 @@ const BOSS_GOLD_CHANCE: = 0.08
 
 const REGION_PREFIX: = ["Verdant", "Ember", "Wyvern", "Moors", "Frost", "Umbra", "Solmira", "Witchwood", "Aether", "Drakemourn", "Thornspire", "Vhaldorn", "Ashkar", "Noctharne", "Morgath", "Sablemere", "Thalorion", "Vaelthrone", "Xalvorn", "Eryndal"]
 const ITEM_DEFS: = {
-	"potion_hp": {"name": "HP Potion", "cat": "potion", "icon": "item_potion_hp", "rarity": 0, "sell": 3, "desc": "Pulihkan HP besar. Slot AUTO di sebelah ATK meminumnya otomatis saat HP rendah."}, 
+	"potion_small": {"name": "Potion Kecil", "name_en": "Small HP Potion", "cat": "potion", "icon": "item_potion_small", "rarity": 0, "sell": 0, "bound": true, "desc": "Pulihkan 80 HP. Harga 5 silver di Mira, drop monster biasa 10% region Lv1-10, 5% Lv11-20, 3% Lv21+. Terikat, maks bawa 20, tidak bisa dijual/ditukar. Cooldown bersama 10 detik dengan potion HP lain.", "desc_en": "Restores 80 HP. 5 silver at Mira, drops from normal monsters 10% in Lv1-10 regions, 5% Lv11-20, 3% Lv21+. Bound, carry max 20, cannot be sold/traded. Shares a 10s cooldown with other HP potions."}, 
+	"potion_hp": {"name": "Potion Sedang", "name_en": "Medium HP Potion", "cat": "potion", "icon": "item_potion_hp", "rarity": 0, "sell": 3, "desc": "Pulihkan 200 HP. Harga 30 silver di Mira, drop monster biasa 1%. Maks bawa 50, jual 3 silver. Cooldown bersama 10 detik dengan potion HP lain."}, 
+	"potion_large": {"name": "Potion Besar", "name_en": "Large HP Potion", "cat": "potion", "icon": "item_potion_large", "rarity": 1, "sell": 10, "desc": "Pulihkan 500 HP. Khusus Lv25+: harga 75 silver di Mira, drop elite 2% dan boss 10%. Maks bawa 20, jual 10 silver. Cooldown bersama 10 detik dengan potion HP lain.", "desc_en": "Restores 500 HP. Lv25+ only: 75 silver at Mira, drops from elites 2% and bosses 10%. Carry max 20, sells for 10 silver. Shares a 10s cooldown with other HP potions."}, 
 	"potion_sp": {"name": "SP Potion", "cat": "potion", "icon": "item_potion_sp", "rarity": 0, "sell": 3, "desc": "Pulihkan SP untuk skill. Slot AUTO SP meminumnya otomatis saat SP rendah."}, 
 	"elixir": {"name": "Elixir Agung", "cat": "potion", "icon": "item_elixir", "rarity": 2, "sell": 18, "desc": "Pulihkan 45% HP dan SP sekaligus. Drop sangat langka, boss kadang menjatuhkannya."}, 
 	"tonic_atk": {"name": "Tonik Api", "cat": "potion", "icon": "item_tonic_atk", "rarity": 1, "sell": 7, "desc": "+6 ATK selama 60 detik."}, 
@@ -5968,7 +6051,9 @@ var dodge_t: = 0.0
 var item_stacks: = {}
 var auto_potion_on: = true
 var auto_sp_on: = true
-var auto_pot_cd: = 0.0
+var auto_pot_cd: = 0.0 # cooldown bersama potion HP + Elixir (10 dtk)
+var auto_sp_cd: = 0.0
+var potion_choice: = "potion_small"
 
 var lifesteal_window_t: = 0.0
 var lifesteal_healed_window: = 0.0
@@ -7008,6 +7093,11 @@ var codex_detail: Label
 var codex_count: Label
 var codex_query: = ""
 var mira_qty: Dictionary = {}
+var mira_cat: = "all"
+var mira_sel: = ""
+var mira_qty_n: = 1
+var mira_scroll_y: = 0
+var mira_grid_scroll: ScrollContainer
 
 
 var card_album21: = {}
@@ -7061,7 +7151,7 @@ const TEXT_PAIRS: = {
 	"CHANGE CLASS": ["GANTI CLASS", "CHANGE CLASS"], 
 	"SETTINGS": ["PENGATURAN", "SETTINGS"], 
 	"PILIH": ["PILIH", "SELECT"], 
-	"Dagger+Shield\nCepat +5% ATK\nAffinity Dagger\nMedium armor": ["Dagger+Shield\nCepat +5% ATK\nAffinity Dagger\nMedium armor", "Dagger+Shield\nFast +5% ATK\nAffinity Dagger\nMedium armor"], 
+	"Sword+Shield\nCepat +5% ATK\nAffinity Sword\nMedium armor": ["Sword+Shield\nCepat +5% ATK\nAffinity Sword\nMedium armor", "Sword+Shield\nFast +5% ATK\nAffinity Sword\nMedium armor"], 
 	"Bow jarak jauh\nCrit 20% x1.6\nAffinity Bow\nLight armor": ["Bow jarak jauh\nCrit 20% x1.6\nAffinity Bow\nLight armor", "Long-range Bow\nCrit 20% x1.6\nAffinity Bow\nLight armor"], 
 	"Greataxe AoE x1.35\n+12% HP +5% ATK\nAffinity Axe\nHeavy armor": ["Greataxe AoE x1.35\n+12% HP +5% ATK\nAffinity Axe\nHeavy armor", "Greataxe AoE x1.35\n+12% HP +5% ATK\nAffinity Axe\nHeavy armor"], 
 	"Staff jarak jauh\nSkill +25% dmg\nAffinity Staff\nRobe armor": ["Staff jarak jauh\nSkill +25% dmg\nAffinity Staff\nRobe armor", "Long-range Staff\nSkill +25% dmg\nAffinity Staff\nRobe armor"], 
@@ -7098,7 +7188,9 @@ const ITEM_NAME_EN: = {
 	"junk_wolf": "Torn Pelt", 
 }
 const ITEM_DESC_EN: = {
-	"potion_hp": "Restores a large amount of HP. The AUTO slot beside ATK drinks it automatically at low HP.", 
+	"potion_small": "Restores 80 HP. 5 silver at Mira, drops from normal monsters 10% in Lv1-10 regions, 5% Lv11-20, 3% Lv21+. Bound, carry max 20, cannot be sold/traded. Shares a 10s cooldown with other HP potions.",
+	"potion_hp": "Restores 200 HP. 30 silver at Mira, 1% drop from normal monsters. Carry max 50, sells for 3 silver. Shares a 10s cooldown with other HP potions.",
+	"potion_large": "Restores 500 HP. Lv25+ only: 75 silver at Mira, drops from elites 2% and bosses 10%. Carry max 20, sells for 10 silver. Shares a 10s cooldown with other HP potions.",
 	"potion_sp": "Restores SP for skills. The AUTO SP slot drinks it automatically at low SP.", 
 	"elixir": "Restores 70% HP and SP at once. Very rare drop; bosses sometimes drop it.", 
 	"tonic_atk": "+6 ATK for 60 seconds.", "tonic_def": "+4 DEF for 60 seconds.", 
@@ -7116,7 +7208,7 @@ const ITEM_DESC_EN: = {
 	"junk_boar": "Junk loot from Briarboar. Sell it to Mira for silver.", 
 	"junk_wolf": "Junk loot from Ember Wolf. Sell it to Mira for silver.", 
 }
-const GEAR_TYPE_ID: = {"dagger": "Belati", "bow": "Busur", "axe": "Kapak", "staff": "Tongkat", "mace": "Mace", "light": "Ringan", "medium": "Sedang", "heavy": "Berat", "robe": "Robe", "vestment": "Vestment", "accessory": "Accessory", "shoes": "Sepatu", "hat": "Topi"}
+const GEAR_TYPE_ID: = {"crossbow": "Crossbow", "spear": "Tombak", "twin_axe": "Kapak Kembar", "kusarigama": "Kusarigama", "sword": "Pedang", "holy_sword": "Pedang Suci", "dagger": "Belati", "bow": "Busur", "axe": "Kapak", "staff": "Tongkat", "mace": "Mace", "light": "Ringan", "medium": "Sedang", "heavy": "Berat", "robe": "Robe", "vestment": "Vestment", "accessory": "Accessory", "shoes": "Sepatu", "hat": "Topi"}
 
 
 const LIVESTOCK_PEN: = Rect2(-620, 1660, 340, 290)
@@ -12192,13 +12284,13 @@ func _ready() -> void :
 					AssetPaths.p("pet_%s_%s_walk%d" % [pet_key118, dirn8, f]), 
 					pet_sync118)
 	for gear_key in GEAR_DEFS:
-		_tex103("gear_" + gear_key, AssetPaths.p("gear_%s" % gear_key), qa_args)
+		_tex103("gear_" + gear_key, _icon_path("gear_" + gear_key), qa_args)
 
 	textures["ui_gold_ai"] = load("res://assets/ui/hud/ui_gold_ai.png")
 	textures["ui_silver_ai"] = load("res://assets/ui/hud/ui_silver_ai.png")
 	for item_key in ITEM_DEFS:
 		var icon_name: = str(ITEM_DEFS[item_key].icon)
-		_tex103(icon_name, AssetPaths.p(icon_name), qa_args)
+		_tex103(icon_name, _icon_path(icon_name), qa_args)
 
 	for rd36 in REGIONS:
 		for sp36 in rd36.mons:
@@ -39482,7 +39574,7 @@ func _resident_claim(key: String) -> bool:
 	if _resident_progress(rd) < int(rd.need):
 		return false
 	var item_key: = str(rd.get("item", ""))
-	if item_key != "" and _stack_count(item_key) <= 0 and _used_slots() >= inv_capacity:
+	if item_key != "" and not _bag_can_fit_stack(item_key, int(rd.get("item_n", 1))):
 
 		_bag_full_notify("%s belum bisa masuk - kosongkan tas lalu klaim lagi" % _stack_name(item_key), 
 			"%s cannot fit yet - free bag space, then claim again" % _stack_name(item_key))
@@ -39741,7 +39833,7 @@ func _lala_claim() -> int:
 	var q: = _lala_ensure()
 	if not _lala_complete():
 		return 0
-	if not _bag_can_fit_stack(str(q.item)):
+	if not _bag_can_fit_stack(str(q.item), int(q.n)):
 		_bag_full_notify("Hadiah quest Lala belum diambil - kosongkan tas dulu", 
 			"Lala's quest reward not claimed yet - free bag space first")
 		return 1
@@ -39761,13 +39853,13 @@ func _lala_claim() -> int:
 
 const ELDER_QUEST_KILLS: = 30
 const ELDER_QUEST_CORES: = 2
-const EXCLUSIVE_WEAPON_BY_TYPE: = {"dagger": "dagger_solis", 
+const EXCLUSIVE_WEAPON_BY_TYPE: = {"crossbow": "crossbow_zephyr", "spear": "spear_solis", "twin_axe": "twin_axe_magma", "kusarigama": "kusarigama_solis", "sword": "sword_solis", "holy_sword": "holy_sword_solis", "dagger": "dagger_solis", 
 	"bow": "bow_zephyr", "axe": "axe_magma", 
 	"staff": "staff_solis", "mace": "mace_solis"}
 
 func _exclusive_weapon_key() -> String:
 	return str(EXCLUSIVE_WEAPON_BY_TYPE.get(
-		str(AFFINITY[class_key][0]), "dagger_solis"))
+		str(_affinity()[0]), "dagger_solis"))
 
 func _elder_quest_state() -> int:
 	return int(elder_quest.get("state", 0))
@@ -39812,6 +39904,7 @@ func _elder_quest_advance() -> bool:
 			_consume_boss_cores(ELDER_QUEST_CORES)
 			var item: = _roll_item(_exclusive_weapon_key(), 0.35)
 			item["locked"] = true
+			item["exclusive_job"] = _eff_class()
 			elder_quest = {"state": 3, "base": int(elder_quest.get("base", 0))}
 			_add_item(item)
 			_sfx("quest", -3.0)
@@ -40069,7 +40162,7 @@ func _story_on_kill21(m: Dictionary, is_boss: bool) -> void :
 	_refresh_ui()
 
 func _story_grant21(ch: Dictionary) -> bool:
-	if str(ch.item) != "" and not _bag_can_fit_stack(str(ch.item)):
+	if str(ch.item) != "" and not _bag_can_fit_stack(str(ch.item), int(ch.item_n)):
 		_bag_full_notify("Reward quest cerita belum masuk - kosongkan tas dulu", 
 			"Story quest reward cannot fit yet - free bag space first")
 		return false
@@ -50734,6 +50827,12 @@ func _apply_region(idx: int) -> void :
 
 
 		kind.atk = roundf(_bal_atk(mlvl) * atk_ratio * ((1.0 if region_idx <= 1 else 1.25) if is_elite98 else (1.2 if is_boss else 1.0)) * float(rd.get("atk_mult", 1.0)))
+		if not is_boss and not dungeon_active and not cave_active:
+			# Monster biasa saja; besar keringanan mengikuti level
+			# karakter (lihat _beginner_atk_mult). HP/EXP/loot tidak
+			# berubah, jadi kecepatan farming tidak bertambah, dan
+			# karakter Lv25+ menerima damage penuh di semua region.
+			kind.atk = roundf(float(kind.atk) * _beginner_atk_mult())
 
 
 		kind.exp = maxi(1, int(round(_bal_exp(mlvl) * exp_ratio * (8.0 if is_elite98 else (12.0 if is_boss else 1.0)) * float(rd.get("exp_mult", 1.0)))))
@@ -51837,7 +51936,7 @@ func _btn_icon169f(b: Button, icon_key: String, isz: = 30.0) -> void :
 	_ensure_tex103(icon_key)
 	var tex: = _tex103_get(icon_key)
 	if tex == null:
-		tex = load(AssetPaths.p(icon_key))
+		tex = load(_icon_path(icon_key))
 	if tex == null:
 		return
 	var icon: = TextureRect.new()
@@ -57087,8 +57186,21 @@ func _build_ui() -> void :
 	auto_pot_btn = _action_btn("item_potion_hp", "HP POT", 
 		Vector2(432, VIEW.y - 50), Vector2(44, 46), 
 		Color(0.62, 0.18, 0.2, 0.95), ui)
-	auto_pot_btn.tooltip_text = "Auto HP Potion <40%"
-	auto_pot_btn.pressed.connect( func() -> void :
+	auto_pot_btn.tooltip_text = "HP Potion: tap drink selected, arrow change type"
+	auto_pot_btn.pressed.connect( func() -> void : _potion())
+	var pot_cycle_btn: = _btn("v", Vector2(22, 0), Vector2(22, 22), Color(0.2, 0.12, 0.05, 0.9), auto_pot_btn)
+	pot_cycle_btn.add_theme_font_size_override("font_size", 12)
+	pot_cycle_btn.tooltip_text = "Change potion type (80/200/500)"
+	pot_cycle_btn.pressed.connect( func() -> void :
+		var keys: = _potion_keys()
+		potion_choice = str(keys[(keys.find(potion_choice) + 1) % keys.size()])
+		_toast("%s dipilih (%d HP, stok %d)" % [_stack_name(potion_choice), int(POTION_HEAL[potion_choice]), _stack_count(potion_choice)], "%s selected (%d HP, stock %d)" % [_stack_name(potion_choice), int(POTION_HEAL[potion_choice]), _stack_count(potion_choice)])
+		_refresh_potion_btns169f()
+		_save_game())
+	var pot_auto_btn: = _btn("A", Vector2(0, 0), Vector2(22, 22), Color(0.12, 0.25, 0.12, 0.9), auto_pot_btn)
+	pot_auto_btn.add_theme_font_size_override("font_size", 12)
+	pot_auto_btn.tooltip_text = "AUTO potion on/off"
+	pot_auto_btn.pressed.connect( func() -> void :
 		auto_potion_on = not auto_potion_on
 		_refresh_potion_btns169f()
 		_refresh_bot_panel()
@@ -57203,8 +57315,9 @@ func _build_ui() -> void :
 		_set_auto(true, in_town)
 	_refresh_ui()
 
-func _bag_can_fit_stack(key: String) -> bool:
-
+func _bag_can_fit_stack(key: String, count: = 1) -> bool:
+	if POTION_MAX_STACK.has(key) and _stack_count(key) + count > int(POTION_MAX_STACK[key]):
+		return false
 	return _stack_count(key) > 0 or _used_slots() < inv_capacity
 
 
@@ -58186,12 +58299,14 @@ func _dodge() -> void :
 	dodge_vel = facing * 520.0
 
 func _build_shop(ui: CanvasLayer) -> void :
-	shop_panel = _panel(Vector2(252, 34), Vector2(340, 338), ui)
+	shop_panel = _panel(Vector2(252, 26), Vector2(340, 348), ui)
 	shop_panel.visible = false
-	var shop_title: = _label("Toko Mira - Emberfall Trading Post", Vector2(272, 44), 17, Color(1, 0.92, 0.7), ui)
+	var shop_title: = _label("Toko Mira - Emberfall Trading Post", Vector2(272, 36), 17, Color(1, 0.92, 0.7), ui)
 
 	var items: = [
-		["HP Potion  -  45 silver", func() -> void : _buy_silver(45, func() -> void : _add_stack("potion_hp", 1, true), "potion_hp")], 
+		["Potion Kecil (80 HP)  -  5 silver", func() -> void : _buy_silver(5, func() -> void : _add_stack(POTION_SMALL_KEY, 1, true), POTION_SMALL_KEY)],
+		["Potion Sedang (200 HP)  -  30 silver", func() -> void : _buy_silver(30, func() -> void : _add_stack("potion_hp", 1, true), "potion_hp")],
+		["Potion Besar (500 HP, Lv25+)  -  75 silver", func() -> void : _buy_silver(75, func() -> void : _add_stack(POTION_LARGE_KEY, 1, true), POTION_LARGE_KEY)],
 		["Wooden Arrows x5  -  1 silver (0.2 each)", func() -> void : _buy_silver(_arrow_bundle_cost("arrow", 5), func() -> void : _add_stack("arrow", 5, true), "arrow")], 
 		["Wooden Arrows x100  -  20 silver (0.2 each)", func() -> void : _buy_silver(_arrow_bundle_cost("arrow", 100), func() -> void : _add_stack("arrow", 100, true), "arrow")], 
 		["Ember Arrows x50  -  60 silver", func() -> void : _buy_silver(_arrow_bundle_cost("arrow_ember", 50), func() -> void : _add_stack("arrow_ember", 50, true), "arrow_ember")], 
@@ -58200,17 +58315,17 @@ func _build_shop(ui: CanvasLayer) -> void :
 	]
 
 	var shop_ui: Array = [shop_title]
-	var shop_icons21: = ["item_potion_hp", "item_arrow", "item_arrow", "item_arrow_ember", "item_dungeon_key", "item_pet_treat"]
+	var shop_icons21: = ["item_potion_small", "item_potion_hp", "item_potion_large", "item_arrow", "item_arrow", "item_arrow_ember", "item_dungeon_key", "item_pet_treat"]
 	for i in range(items.size()):
-		var b: = _btn(items[i][0], Vector2(276, 80 + i * 43), Vector2(292, 38), Color(0.24, 0.3, 0.44, 0.97), ui)
+		var b: = _btn(items[i][0], Vector2(276, 68 + i * 34), Vector2(292, 30), Color(0.24, 0.3, 0.44, 0.97), ui)
 		b.add_theme_font_size_override("font_size", 11)
 		b.clip_text = false
 		b.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		_btn_icon169f(b, shop_icons21[i], 26.0)
-		b.size = Vector2(292, 38)
+		b.size = Vector2(292, 30)
 		b.pressed.connect(items[i][1])
 		shop_ui.append(b)
-	var close: = _btn("Tutup", Vector2(367, 340), Vector2(110, 28), Color(0.55, 0.25, 0.25, 0.97), ui)
+	var close: = _btn("Tutup", Vector2(367, 342), Vector2(110, 26), Color(0.55, 0.25, 0.25, 0.97), ui)
 	close.pressed.connect( func() -> void : _set_shop(false))
 	shop_ui.append(close)
 	shop_panel.set_meta("ui", shop_ui)
@@ -58679,7 +58794,7 @@ func _npc_action(idx: int) -> void :
 				elif guild_ration:
 					_refresh_dialog("Ransum guild sudah kamu ambil. Kembali lagi nanti ya!", "You already claimed the guild ration. Come back later!")
 				else:
-					if not _bag_can_fit_stack("potion_hp"):
+					if not _bag_can_fit_stack("potion_hp", 2) or not _bag_can_fit_stack("potion_sp", 1) or (_stack_count("potion_hp") <= 0 and _stack_count("potion_sp") <= 0 and _used_slots() + 2 > inv_capacity):
 						_bag_full_notify("Ransum belum diambil - kosongkan tas dulu", 
 							"Ration not claimed yet - free bag space first")
 						_refresh_dialog("Tasmu penuh! Kosongkan dulu, ransum guild tetap kutahan untukmu.", "Your bag is full! Free some space first; I will hold your guild ration.")
@@ -59126,8 +59241,8 @@ func _random_set_piece139() -> Dictionary:
 	var sk: String = str(set_keys[rng.randi() % set_keys.size()])
 	var key: = ""
 	match want_slot:
-		"weapon": key = "%s_set_%s" % [str(AFFINITY[class_key][0]), sk]
-		"armor": key = "armor_%s_set_%s" % [str(AFFINITY[class_key][1]), sk]
+		"weapon": key = "%s_set_%s" % [str(_affinity()[0]), sk]
+		"armor": key = "armor_%s_set_%s" % [str(_affinity()[1]), sk]
 		"hat": key = "hat_set_%s" % sk
 		"shoes": key = "shoes_set_%s" % sk
 	return _roll_item(key, 0.25)
@@ -59583,6 +59698,38 @@ func _toggle_steppe_cave() -> void :
 	_refresh_ui()
 	_save_game()
 
+func _potion_keys() -> Array:
+	return [POTION_SMALL_KEY, "potion_hp", POTION_LARGE_KEY]
+
+func _potion_usable(key: String) -> bool:
+	if key == POTION_LARGE_KEY and lv < POTION_LARGE_MIN_LV:
+		return false
+	return _stack_count(key) > 0 and not _stack_locked(key)
+
+func _auto_potion_key() -> String:
+	# AUTO: HP<55% Kecil, <35% Sedang, <20% Besar (Lv25+);
+	# stok jenis itu habis -> naik ke jenis berikutnya yang ada.
+	var frac: = hp / _hp_max_total()
+	var want: = ""
+	if frac < 0.20 and lv >= POTION_LARGE_MIN_LV:
+		want = POTION_LARGE_KEY
+	elif frac < 0.35:
+		want = "potion_hp"
+	elif frac < 0.55:
+		want = POTION_SMALL_KEY
+	if want == "":
+		return ""
+	var keys: = _potion_keys()
+	for i in range(keys.find(want), keys.size()):
+		if _potion_usable(str(keys[i])):
+			return str(keys[i])
+	return ""
+
+func _beginner_atk_mult() -> float:
+	if lv <= 20:
+		return 0.80
+	return float(BEGINNER_ATK_MULT_BY_LV.get(lv, 1.0))
+
 func _gain_exp(amount: int) -> void :
 
 
@@ -59626,9 +59773,14 @@ func _gain_job_exp(amount: int) -> void :
 
 
 func _set_shop(open: bool) -> void :
-	shop_panel.visible = open
+	# Panel toko lama pensiun: semua jalur membuka layar Toko Mira
+	# gaya INVENTORY. shop_panel tetap dibangun tersembunyi karena
+	# banyak QA lama mereferensikannya, tapi tidak pernah tampil.
+	shop_panel.visible = false
 	for c in shop_panel.get_meta("ui"):
-		c.visible = open
+		c.visible = false
+	if open:
+		_toggle_market_panel(true, "buy")
 
 func _arrow_unit_price(key: String) -> float:
 
@@ -59640,9 +59792,15 @@ func _arrow_bundle_cost(key: String, n: int) -> int:
 
 	return int(round(_arrow_unit_price(key) * float(n)))
 
-func _buy_silver(cost: int, apply: Callable, stack_key: = "") -> void :
+func _buy_silver(cost: int, apply: Callable, stack_key: = "", stack_count: = 1) -> void :
 
-	if stack_key != "" and not _bag_can_fit_stack(stack_key):
+	if POTION_MAX_STACK.has(stack_key) and _stack_count(stack_key) + stack_count > int(POTION_MAX_STACK[stack_key]):
+		_toast("Stok %s maks %d" % [_stack_name(stack_key), int(POTION_MAX_STACK[stack_key])], "%s stock max %d" % [_stack_name(stack_key), int(POTION_MAX_STACK[stack_key])])
+		return
+	if stack_key == POTION_LARGE_KEY and lv < POTION_LARGE_MIN_LV:
+		_toast("Potion Besar khusus Lv25+", "Large HP Potion is Lv25+ only")
+		return
+	if stack_key != "" and not _bag_can_fit_stack(stack_key, stack_count):
 		_bag_full_notify("%s belum bisa masuk - silvermu aman" % _stack_name(stack_key), 
 			"%s cannot fit yet - your silver is safe" % _stack_name(stack_key))
 		return
@@ -59758,11 +59916,21 @@ func _render_chat() -> void :
 func _refresh_potion_btns169f() -> void :
 
 	if auto_pot_btn:
+		var pot_icon: TextureRect = auto_pot_btn.get_meta("icon")
+		if pot_icon:
+			pot_icon.texture = _stack_icon(potion_choice)
+			# Ikon di depan tombol v/A (mouse ignore, ketukan
+			# v/A tetap jalan), label tetap paling depan.
+			auto_pot_btn.move_child(pot_icon, -1)
 		var lab_hp: Label = auto_pot_btn.get_meta("label")
+		if lab_hp:
+			auto_pot_btn.move_child(lab_hp, -1)
 		lab_hp.add_theme_font_size_override("font_size", 8)
-		lab_hp.text = "HP x%d" % _stack_count("potion_hp") if auto_potion_on else "HP OFF"
-		auto_pot_btn.modulate = Color.WHITE if auto_potion_on\
-		and _stack_count("potion_hp") > 0 else Color(0.45, 0.45, 0.5)
+		if auto_pot_cd > 0.0:
+			lab_hp.text = "CD %ds" % int(ceil(auto_pot_cd))
+		else:
+			lab_hp.text = "%d x%d%s" % [int(POTION_HEAL.get(potion_choice, 80)), _stack_count(potion_choice), "" if auto_potion_on else " OFF"]
+		auto_pot_btn.modulate = Color.WHITE if _stack_count(potion_choice) > 0 else Color(0.45, 0.45, 0.5)
 	if auto_sp_btn:
 		var lab_sp: Label = auto_sp_btn.get_meta("label")
 		lab_sp.add_theme_font_size_override("font_size", 8)
@@ -59791,8 +59959,8 @@ func _refresh_ui() -> void :
 	if hp_label:
 		hp_label.text = "HP %d / %d" % [int(hp), int(_hp_max_total())]
 	if hp_regen_badge:
-		var regen_rate44: = _card_fx("regen") + (_passive_bonus("hp_regen") \
-			if _eff_class() in ["healer", "paladin"] else 0.0)
+		var regen_rate44: = minf(_card_fx("regen") + (_passive_bonus("hp_regen") \
+			if _eff_class() in ["healer", "paladin"] else 0.0), _hp_max_total() * LIFESTEAL_HP_PER_SEC_CAP)
 		var regen_on45: bool = regen_rate44 > 0.0
 		if hp_regen_badge.visible != regen_on45:
 			hp_regen_badge.visible = regen_on45
@@ -62351,6 +62519,136 @@ func _job_display_name(cls: = "") -> String:
 func _adv_can_unlock(cls: String) -> bool:
 	return _job_level(cls) >= ADV_REQ_JLV
 
+const PALADIN_WEAPON_MAP: = {"mace_novice": "holy_sword_novice",
+	"mace_dawn": "holy_sword_dawn",
+	"mace_radiant": "holy_sword_radiant",
+	"mace_solis": "holy_sword_solis",
+	"mace_set_bloodlord": "holy_sword_set_bloodlord",
+	"mace_set_frostbound": "holy_sword_set_frostbound",
+	"mace_set_stormcaller": "holy_sword_set_stormcaller",
+	"mace_set_radiant": "holy_sword_set_radiant"}
+
+func _paladin_weapon_form(to_paladin: bool) -> void :
+	# Senjata terpasang + preset job healer + eksklusif di tas
+	# mengikuti bentuk aktif, stat/refine/enchant/card persis.
+	# Tier/set lain di tas tidak disentuh (bisa dipakai bentuk
+	# lain atau dijual). Armor vestment sama, tidak diubah.
+	var fwd: Dictionary = PALADIN_WEAPON_MAP
+	var rev: = {}
+	for k in fwd:
+		rev[fwd[k]] = k
+	var wmap: Dictionary = fwd if to_paladin else rev
+	# holy_sword_solis khusus Paladin: arah balik ke mace
+	# hanya untuk eksklusif yang ditandai klaim Paladin.
+	if class_key == "healer" and wmap.has(
+			str(equipped["weapon"].get("key", "")))\
+			and (to_paladin or str(equipped["weapon"].get(
+			"key", "")) != "holy_sword_solis" or str(equipped["weapon"].get(
+			"exclusive_job", "")) == "paladin"):
+		if to_paladin and str(equipped["weapon"]["key"]) == "mace_solis":
+			equipped["weapon"]["exclusive_job"] = "paladin"
+		equipped["weapon"]["key"] = wmap[
+			str(equipped["weapon"]["key"])]
+	if job_gear138.has("healer"):
+		var hw2: Dictionary = job_gear138["healer"].get("weapon", {})
+		if wmap.has(str(hw2.get("key", "")))\
+				and (to_paladin or str(hw2.get("key", "")) != "holy_sword_solis"\
+				or str(hw2.get("exclusive_job", "")) == "paladin"):
+			if to_paladin and str(hw2["key"]) == "mace_solis":
+				hw2["exclusive_job"] = "paladin"
+			hw2["key"] = wmap[str(hw2["key"])]
+			job_gear138["healer"]["weapon"] = hw2
+	for it2 in inventory:
+		if to_paladin and str(it2.get("key", "")) == "mace_solis":
+			it2["key"] = "holy_sword_solis"
+			it2["exclusive_job"] = "paladin"
+		elif not to_paladin and str(it2.get("key", "")) == "holy_sword_solis"\
+				and str(it2.get("exclusive_job", "")) == "paladin":
+			it2["key"] = "mace_solis"
+	_sync_job_gear138()
+
+const SHADOWBLADE_WEAPON_MAP: = {"dagger_bronze": "kusarigama_bronze",
+	"dagger_ember": "kusarigama_ember", "dagger_frost": "kusarigama_frost",
+	"dagger_solis": "kusarigama_solis",
+	"dagger_set_bloodlord": "kusarigama_set_bloodlord",
+	"dagger_set_frostbound": "kusarigama_set_frostbound",
+	"dagger_set_stormcaller": "kusarigama_set_stormcaller",
+	"dagger_set_radiant": "kusarigama_set_radiant"}
+
+func _shadowblade_weapon_form(to_shadow: bool) -> void :
+	var fwd: Dictionary = SHADOWBLADE_WEAPON_MAP
+	var rev: = {}
+	for k in fwd:
+		rev[fwd[k]] = k
+	var wmap: Dictionary = fwd if to_shadow else rev
+	if class_key == "assassin" and wmap.has(
+			str(equipped["weapon"].get("key", "")))\
+			and (to_shadow or str(equipped["weapon"].get(
+			"key", "")) != "kusarigama_solis" or str(equipped["weapon"].get(
+			"exclusive_job", "")) == "shadowblade"):
+		if to_shadow and str(equipped["weapon"]["key"]) == "dagger_solis":
+			equipped["weapon"]["exclusive_job"] = "shadowblade"
+		equipped["weapon"]["key"] = wmap[
+			str(equipped["weapon"]["key"])]
+	if job_gear138.has("assassin"):
+		var aw: Dictionary = job_gear138["assassin"].get("weapon", {})
+		if wmap.has(str(aw.get("key", "")))\
+				and (to_shadow or str(aw.get("key", "")) != "kusarigama_solis"\
+				or str(aw.get("exclusive_job", "")) == "shadowblade"):
+			if to_shadow and str(aw["key"]) == "dagger_solis":
+				aw["exclusive_job"] = "shadowblade"
+			aw["key"] = wmap[str(aw["key"])]
+			job_gear138["assassin"]["weapon"] = aw
+	for it3 in inventory:
+		if to_shadow and str(it3.get("key", "")) == "dagger_solis":
+			it3["key"] = "kusarigama_solis"
+			it3["exclusive_job"] = "shadowblade"
+		elif not to_shadow and str(it3.get("key", "")) == "kusarigama_solis"\
+				and str(it3.get("exclusive_job", "")) == "shadowblade":
+			it3["key"] = "dagger_solis"
+	_sync_job_gear138()
+
+const RANGER_WEAPON_MAP: = {"bow_wood": "crossbow_wood", "bow_ember": "crossbow_ember", "bow_frost": "crossbow_frost", "bow_zephyr": "crossbow_zephyr", "bow_set_bloodlord": "crossbow_set_bloodlord", "bow_set_frostbound": "crossbow_set_frostbound", "bow_set_stormcaller": "crossbow_set_stormcaller", "bow_set_radiant": "crossbow_set_radiant"}
+const DRAGOON_WEAPON_MAP: = {"sword_bronze": "spear_bronze", "sword_ember": "spear_ember", "sword_frost": "spear_frost", "sword_solis": "spear_solis", "sword_set_bloodlord": "spear_set_bloodlord", "sword_set_frostbound": "spear_set_frostbound", "sword_set_stormcaller": "spear_set_stormcaller", "sword_set_radiant": "spear_set_radiant"}
+const BERSERKER_WEAPON_MAP: = {"axe_stone": "twin_axe_stone", "axe_ember": "twin_axe_ember", "axe_frost": "twin_axe_frost", "axe_magma": "twin_axe_magma", "axe_set_bloodlord": "twin_axe_set_bloodlord", "axe_set_frostbound": "twin_axe_set_frostbound", "axe_set_stormcaller": "twin_axe_set_stormcaller", "axe_set_radiant": "twin_axe_set_radiant"}
+
+func _adv_weapon_form(cls: String, adv_key: String, to_adv: bool, fwd: Dictionary, excl_old: String, excl_new: String) -> void :
+	var rev: = {}
+	for k in fwd:
+		rev[fwd[k]] = k
+	var wmap: Dictionary = fwd if to_adv else rev
+	var targets: Array = []
+	if class_key == cls and not equipped["weapon"].is_empty():
+		targets.append(equipped["weapon"])
+	if job_gear138.has(cls):
+		var pw: Dictionary = job_gear138[cls].get("weapon", {})
+		if not pw.is_empty() and not targets.has(pw):
+			targets.append(pw)
+	for w in targets:
+		var wk: = str(w.get("key", ""))
+		if wmap.has(wk) and (to_adv or wk != excl_new or str(w.get("exclusive_job", "")) == adv_key):
+			if to_adv and wk == excl_old:
+				w["exclusive_job"] = adv_key
+			w["key"] = wmap[wk]
+	if job_gear138.has(cls) and not targets.is_empty():
+		job_gear138[cls]["weapon"] = targets[targets.size() - 1]
+	for it4 in inventory:
+		if to_adv and str(it4.get("key", "")) == excl_old:
+			it4["key"] = excl_new
+			it4["exclusive_job"] = adv_key
+		elif not to_adv and str(it4.get("key", "")) == excl_new and str(it4.get("exclusive_job", "")) == adv_key:
+			it4["key"] = excl_old
+	_sync_job_gear138()
+
+func _ranger_weapon_form(to_adv: bool) -> void :
+	_adv_weapon_form("huntress", "ranger", to_adv, RANGER_WEAPON_MAP, "bow_zephyr", "crossbow_zephyr")
+
+func _dragoon_weapon_form(to_adv: bool) -> void :
+	_adv_weapon_form("hunter", "dragoon", to_adv, DRAGOON_WEAPON_MAP, "sword_solis", "spear_solis")
+
+func _berserker_weapon_form(to_adv: bool) -> void :
+	_adv_weapon_form("barbarian", "berserker", to_adv, BERSERKER_WEAPON_MAP, "axe_magma", "twin_axe_magma")
+
 func _toggle_adv(cls: String) -> void :
 
 	if cls not in CLASSES:
@@ -62366,6 +62664,16 @@ func _toggle_adv(cls: String) -> void :
 			return
 		adv_unlocked[cls] = true
 	adv_active[cls] = not bool(adv_active.get(cls, false))
+	if cls == "healer":
+		_paladin_weapon_form(bool(adv_active[cls]))
+	if cls == "assassin":
+		_shadowblade_weapon_form(bool(adv_active[cls]))
+	if cls == "huntress":
+		_ranger_weapon_form(bool(adv_active[cls]))
+	if cls == "hunter":
+		_dragoon_weapon_form(bool(adv_active[cls]))
+	if cls == "barbarian":
+		_berserker_weapon_form(bool(adv_active[cls]))
 	_clear_spirits114()
 	var old_cls138: = class_key
 	class_key = cls
@@ -62404,13 +62712,13 @@ func _set_class(cls: String) -> void :
 	player_tex_key = ""
 	if face_ref:
 		_set_face_portrait5()
-	var desc_id: String = {"hunter": "Dagger + shield, tebas cepat (+5% ATK)", 
+	var desc_id: String = {"hunter": "Sword + shield, tebas cepat (+5% ATK)", 
 		"huntress": "Bow jarak jauh, crit 20% x1.6", 
 		"barbarian": "Greataxe lambat, damage besar + AoE", 
 		"mage": "Staff sihir jarak jauh, skill +25%", 
 		"assassin": "Twin dagger cepat, crit 25% x1.8", 
 		"healer": "Mace suci jarak jauh, bisa heal HP"}[class_key]
-	var desc_en: String = {"hunter": "Dagger + shield, fast slashes (+5% ATK)", 
+	var desc_en: String = {"hunter": "Sword + shield, fast slashes (+5% ATK)", 
 		"huntress": "Ranged bow, 20% crit x1.6", 
 		"barbarian": "Slow greataxe, big AoE damage", 
 		"mage": "Ranged magic staff, +25% skill", 
@@ -63389,7 +63697,7 @@ func _hp_watchdog() -> void :
 func _heal_player(frac: float) -> int:
 
 	var amount: = int(_hp_max_total() * frac
-		* (1.0 + _passive_bonus("heal_pct") + _set_bonus139("heal_pct")))
+		* (1.0 + minf(0.20, _passive_bonus("heal_pct") + _set_bonus139("heal_pct"))))
 	_hp_gain(float(amount), "skill_heal_saint")
 	_float_text(player_pos + Vector2(0, -104), "+%d HP" % amount, 
 		_elem_color162("heal"), 27)
@@ -63530,7 +63838,7 @@ func _use_skill(idx: int) -> void :
 			_start_signature_cast(m, def, idx, arrow_mult)
 		"heal":
 
-			var healed: = _heal_player(minf(0.3, float(def.mult) * power))
+			var healed: = _heal_player(minf(0.22, float(def.mult) * power))
 			_sfx("heal", -5.0)
 			# Saint base: efek heal lama mati, sheet Radiant
 			# Heal saja. Paladin: aegis visual saja, tanpa
@@ -65180,7 +65488,8 @@ func _pal_smite(m: Dictionary, dmg: int, crit: bool) -> void:
 	# Holy Sword Smite megah: pedang cahaya raksasa jatuh
 	# dari langit ke target; impact = kilatan + retakan
 	# salib + percikan emas + guncangan ringan, damage +
-	# heal 2% (rebalance) mendarat bersama impact. Damage/
+	# damage mendarat bersama impact (heal tempelan
+	# dihapus rebalance HP regen). Damage/
 	# cooldown tidak berubah.
 	facing = (m.pos - player_pos).normalized()
 	atk_anim_max = 0.55
@@ -65203,7 +65512,6 @@ func _pal_smite(m: Dictionary, dmg: int, crit: bool) -> void:
 		_pal_sparks(tc, 16, 0.55)
 		_pal_shards(ground + Vector2(0, -20), 8, 70.0)
 		shake_t = maxf(shake_t, 0.2)
-		_heal_player(minf(0.04, 0.02 * _skill_power(0)))
 		_damage_monster(m, dmg, cast_color, "skill", crit))
 
 func _pal_judgment(m: Dictionary, def: Dictionary,
@@ -65214,14 +65522,13 @@ func _pal_judgment(m: Dictionary, def: Dictionary,
 	# menyapu sampai batas radius. Pusat = posisi pemain,
 	# radius_eff = 240 x (1+3% x (level skill-1)), rumus
 	# sama persis hitungan damage lama; damage instan +
-	# heal 6% sekali per cast (rebalance).
+	# tanpa heal tempelan (rebalance HP regen).
 	var center: = player_pos
 	var radius_eff: = float(def.radius) \
 		* (1.0 + 0.03 * float(_job_skill_level(2) - 1))
 	_sfx("boom", -4.0, 1.05)
 	_sfx("slash", -5.0, 0.85)
 	shake_t = maxf(shake_t, 0.24)
-	_heal_player(minf(0.096, 0.06 * power))
 	_glow_disc110(center + Vector2(0, -30), PAL_GOLD,
 		84.0, 0.5, 0.7, 46)
 	# Lingkaran suci di tanah, radius = radius damage.
@@ -65590,8 +65897,6 @@ func _ranger_generic_aoe(idx: int, kind: String, m: Dictionary, def: Dictionary,
 		shake_t = maxf(shake_t, 0.3)
 	elif class_key == "hunter":
 		_slash_fx(Color(color, 0.85))
-	if _eff_class() in ["healer", "paladin"] and idx == 2:
-		_heal_player(minf(0.16, 0.1 * power))
 	if not _is_adv() and class_key not in ["huntress", "barbarian", "mage", "healer"]:
 		_real_boom119(center, color, radius_eff * 1.05, 
 			1.2, _style119(_eff_class()))
@@ -65809,20 +66114,17 @@ func _release_skill() -> void :
 				ctw113.tween_callback(chain113.queue_free)
 			_sfx("fireball", -4.0, 0.95)
 			# Saint base: boom/burst lama mati, sheet Holy
-			# Smite di target; projectile + heal 4% tetap.
+			# Smite di target; projectile tetap, tanpa heal.
 			if cast_kind != "healer":
 				_real_boom119(m.pos, cast_color, 150.0, 0.95, 
 					_style119(cast_kind))
 			_shoot(m, dmg, cast_color, 620.0, false, bool(roll[0]), "skill")
-			if cast_kind == "healer":
-				_heal_player(minf(0.08, 0.04 * _skill_power(0)))
 			if cast_kind != "healer":
 				_burst(player_pos + facing * 44.0 + Vector2(0, -52), cast_color, 24, 120.0, 0.5, -50.0)
 
 func _potion() -> void :
-
-
-	_use_consumable("potion_hp")
+	# Ketuk tombol potion = minum jenis terpilih (panah kecil mengganti).
+	_use_consumable(potion_choice)
 
 func _slash_fx(override: = Color.TRANSPARENT) -> void :
 	if _suppress_old_fx163():
@@ -66330,8 +66632,21 @@ func _kill_monster(m: Dictionary) -> void :
 			1, m.pos + Vector2(rng.randf_range(-46, 46), 44))
 
 
+	# Potion Kecil: monster biasa 10% region Lv1-10, 5% Lv11-20,
+	# 3% Lv21+ (region 5 level per region). Potion Besar: elite 2%,
+	# boss 10%. Drop yang tidak muat (maks bawa) tetap di tanah.
+	var small_chance: = 0.10 if region_idx <= 1 else (0.05 if region_idx <= 3 else 0.03)
+	if not is_boss and not dungeon_active and rng.randf() < small_chance:
+		_spawn_item_drop(POTION_SMALL_KEY, 1, m.pos + Vector2(rng.randf_range(-30, 30), 16))
+	if _elite_is11(m):
+		if rng.randf() < 0.02:
+			_spawn_item_drop(POTION_LARGE_KEY, 1, m.pos + Vector2(rng.randf_range(-30, 30), 16))
+	elif is_boss and rng.randf() < 0.10:
+		_spawn_item_drop(POTION_LARGE_KEY, 1, m.pos + Vector2(rng.randf_range(-30, 30), 16))
 	var pot_roll: = rng.randf()
-	if is_boss and pot_roll < BOSS_ELIXIR_CHANCE:
+	if false:
+		pass
+	elif is_boss and pot_roll < BOSS_ELIXIR_CHANCE:
 		_spawn_item_drop("elixir", 1, m.pos + Vector2(52, 30))
 	elif pot_roll < POTION_HP_CHANCE:
 		_spawn_item_drop("potion_hp", 1, m.pos + Vector2(rng.randf_range(-30, 30), 16))
@@ -66357,7 +66672,11 @@ func _kill_monster(m: Dictionary) -> void :
 			_chat("Drop", "CARD LANGKA drop dari %s! Socket ke gear di TAS (kategori Card)." % str(m.kind.get("name", tex_key)), 
 				"Drop", "RARE CARD dropped from %s! Socket it into gear in the BAG (Card category)." % str(m.kind.get("name", tex_key)))
 	if _card_fx("hp_kill") > 0.0:
-		_hp_gain(_card_fx("hp_kill"), "kartu_hp_kill")
+		# Cap gabungan regen+lifesteal+hp_kill 1,2% HP/dtk:
+		# satu jendela bersama lifesteal_healed_window.
+		var kill_room: = _hp_max_total() * LIFESTEAL_HP_PER_SEC_CAP - lifesteal_healed_window
+		if kill_room > 0.0:
+			lifesteal_healed_window += _hp_gain(minf(_card_fx("hp_kill"), kill_room), "kartu_hp_kill")
 	if _card_fx("sp_kill") > 0.0:
 		mp = minf(_mp_max_total(), mp + _card_fx("sp_kill"))
 
@@ -67587,16 +67906,19 @@ func _process(delta: float) -> void :
 		lifesteal_healed_window = 0.0
 
 	auto_pot_cd = maxf(0, auto_pot_cd - delta)
+	auto_sp_cd = maxf(0, auto_sp_cd - delta)
+	if auto_pot_cd > 0.0:
+		_refresh_potion_btns169f()
 	tonic_atk_t = maxf(0, tonic_atk_t - delta)
 	tonic_def_t = maxf(0, tonic_def_t - delta)
-	if auto_pot_cd <= 0 and zone == "forest":
-		if auto_potion_on and hp < _hp_max_total() * 0.4 and _stack_count("potion_hp") > 0 and not _stack_locked("potion_hp"):
-			if _use_consumable("potion_hp"):
-				auto_pot_cd = 8.0
-				_chat("AUTO", "HP rendah - HP Potion diminum otomatis dari tas.", "AUTO", "Low HP - HP Potion auto-drunk from your bag.")
-		elif auto_sp_on and mp < _mp_max_total() * 0.25 and _stack_count("potion_sp") > 0 and not _stack_locked("potion_sp"):
+	if zone == "forest":
+		var auto_pot_key: = _auto_potion_key() if auto_potion_on and auto_pot_cd <= 0 else ""
+		if auto_pot_key != "":
+			if _use_consumable(auto_pot_key):
+				_chat("AUTO", "HP rendah - %s diminum otomatis dari tas." % _stack_name(auto_pot_key), "AUTO", "Low HP - %s auto-drunk from your bag." % _stack_name(auto_pot_key))
+		elif auto_sp_cd <= 0 and auto_sp_on and mp < _mp_max_total() * 0.25 and _stack_count("potion_sp") > 0 and not _stack_locked("potion_sp"):
 			if _use_consumable("potion_sp"):
-				auto_pot_cd = 8.0
+				auto_sp_cd = 8.0
 				_chat("AUTO", "SP rendah - SP Potion diminum otomatis dari tas.", "AUTO", "Low SP - SP Potion auto-drunk from your bag.")
 	_bot171_tick(delta)
 	dodge_cd = maxf(0, dodge_cd - delta)
@@ -67685,11 +68007,19 @@ func _process(delta: float) -> void :
 	var hp_regen_aura: = _passive_bonus("hp_regen") \
 		if _eff_class() in ["healer", "paladin"] else 0.0
 	var hp_regen_rate: = hp_regen_card + hp_regen_aura
+	# Cap gabungan 1,2% HP maks/dtk untuk regen (card+aura)
+	# + lifesteal + hp_kill: rate efektif dibatasi sisa jendela.
+	var sustain_room: = _hp_max_total() * LIFESTEAL_HP_PER_SEC_CAP - lifesteal_healed_window
+	if sustain_room > 0.0:
+		hp_regen_rate = minf(hp_regen_rate, sustain_room / maxf(delta, 0.001))
+	else:
+		hp_regen_rate = 0.0
 	if hp_regen_rate > 0.0 and hp > 0.0 and hp < _hp_max_total():
 		var src_regen: = "hp_regen_kartu" if hp_regen_aura <= 0.0 \
 			else ("aura_saint" if hp_regen_card <= 0.0 else "hp_regen_kartu+aura_saint")
 		var before_regen: = hp
 		hp = minf(_hp_max_total(), hp + delta * hp_regen_rate)
+		lifesteal_healed_window += hp - before_regen
 		hp_logged_gain += hp - before_regen
 		hp_regen_log_acc += hp - before_regen
 		hp_regen_log_t += delta
@@ -69658,7 +69988,7 @@ func _drop_can_fit(d: Dictionary) -> bool:
 				return true
 			return _used_slots() < inv_capacity
 		"item":
-			return _bag_can_fit_stack(str(d.stack_key))
+			return _bag_can_fit_stack(str(d.stack_key), int(d.count))
 		_:
 			return true
 
@@ -71214,15 +71544,15 @@ func _card_fx_text(def: Dictionary) -> String:
 	var pct: = int(round(v * 100.0))
 	match str(def.get("fx", "")):
 		"burst": return _tr("Efek: 12%% peluang ledakan %s +%d%% damage", "Effect: 12%% chance %s burst +%d%% damage") % [str(def.element), pct]
-		"lifesteal": return _tr("Efek: lifesteal %.1f%% damage jadi HP (cap total 2,5%%)", "Effect: lifesteal %.1f%% of damage as HP (total cap 2.5%%)") % (v * 100.0)
+		"lifesteal": return _tr("Efek: lifesteal %.1f%% damage jadi HP (cap 2,5%%; regen+lifesteal maks 1,2%% HP/dtk)", "Effect: lifesteal %.1f%% of damage as HP (cap 2.5%%; regen+lifesteal max 1.2%% HP/s)") % (v * 100.0)
 		"slow": return _tr("Efek: 20%% peluang melambatkan monster %.1f dtk", "Effect: 20%% chance to slow monsters %.1fs") % v
 		"sp_drain": return _tr("Efek: menyerap SP %d%% dari damage", "Effect: drain SP equal to %d%% of damage") % pct
 		"critdmg": return _tr("Efek: damage kritis +%d%%", "Effect: critical damage +%d%%") % pct
 		"execute": return _tr("Efek: +%d%% damage ke monster HP di bawah 35%%", "Effect: +%d%% damage to monsters below 35%% HP") % pct
 		"thorns": return _tr("Efek: memantulkan %d%% damage diterima", "Effect: reflect %d%% of damage taken") % pct
-		"regen": return _tr("Efek: HP Regen +%.1f HP/detik", "Effect: HP Regen +%.1f HP/s") % v
+		"regen": return _tr("Efek: HP Regen +%.1f HP/detik (regen+lifesteal maks 1,2%% HP/dtk)", "Effect: HP Regen +%.1f HP/s (regen+lifesteal max 1.2%% HP/s)") % v
 		"reduce": return _tr("Efek: damage diterima -%d%%", "Effect: damage taken -%d%%") % pct
-		"hp_kill": return _tr("Efek: +%d HP tiap membunuh monster", "Effect: +%d HP on every kill") % int(v)
+		"hp_kill": return _tr("Efek: +%d HP tiap membunuh monster (masuk cap regen 1,2%% HP/dtk)", "Effect: +%d HP on every kill (counts toward 1.2%% HP/s regen cap)") % int(v)
 		"sp_regen": return _tr("Efek: regen %.1f SP/detik", "Effect: regenerate %.1f SP/s") % v
 		"dodge": return _tr("Efek: %d%% peluang menghindar total", "Effect: %d%% chance to fully dodge") % pct
 		"exp": return _tr("Efek: EXP +%d%%", "Effect: EXP +%d%%") % pct
@@ -71305,6 +71635,35 @@ func _stack_sell_silver(key: String) -> int:
 		v *= 1.0 + _card_fx("silver")
 	return maxi(1, int(round(v))) if v > 0.0 else 0
 
+func _icon_path(icon_name: String) -> String:
+	# Ikon 3 potion HP tidak ada di asset_paths.gd pack asal;
+	# file-nya masuk lewat override CI ke folder consumables.
+	if icon_name in ["item_potion_small", "item_potion_hp",
+			"item_potion_large"]:
+		return "res://assets/items/consumables/%s.png" % icon_name
+	if icon_name.begins_with("gear_holy_sword_"):
+		var hs_map: = {"gear_holy_sword_novice": "gear_sword_bronze",
+			"gear_holy_sword_dawn": "gear_sword_ember",
+			"gear_holy_sword_radiant": "gear_sword_frost",
+			"gear_holy_sword_solis": "gear_sword_solis",
+			"gear_holy_sword_set_bloodlord": "gear_sword_set_bloodlord",
+			"gear_holy_sword_set_frostbound": "gear_sword_set_frostbound",
+			"gear_holy_sword_set_stormcaller": "gear_sword_set_stormcaller",
+			"gear_holy_sword_set_radiant": "gear_sword_set_radiant"}
+		return "res://assets/items/gear/sword/%s.png" % str(
+			hs_map.get(icon_name, "gear_sword_bronze"))
+	if icon_name.begins_with("gear_sword_"):
+		return "res://assets/items/gear/sword/%s.png" % icon_name
+	if icon_name.begins_with("gear_kusarigama_"):
+		return "res://assets/items/gear/kusarigama/%s.png" % icon_name
+	if icon_name.begins_with("gear_crossbow_"):
+		return "res://assets/items/gear/crossbow/%s.png" % icon_name
+	if icon_name.begins_with("gear_spear_"):
+		return "res://assets/items/gear/spear/%s.png" % icon_name
+	if icon_name.begins_with("gear_twin_axe_"):
+		return "res://assets/items/gear/twin_axe/%s.png" % icon_name
+	return AssetPaths.p(icon_name)
+
 func _stack_icon(key: String) -> Texture2D:
 	var ik103: = str(_stack_def(key).get("icon", ""))
 	_ensure_tex103(ik103)
@@ -71319,6 +71678,10 @@ func _used_slots() -> int:
 
 func _add_stack(key: String, count: = 1, quiet: = false) -> bool:
 	if _stack_def(key).is_empty():
+		return false
+	if POTION_MAX_STACK.has(key) and _stack_count(key) + count > int(POTION_MAX_STACK[key]):
+		if not quiet:
+			_float_text(player_pos + Vector2(0, -96), _tr("%s penuh (maks %d)", "%s full (max %d)") % [_stack_name(key), int(POTION_MAX_STACK[key])], Color(1, 0.7, 0.6))
 		return false
 	if _stack_count(key) <= 0 and _used_slots() >= inv_capacity:
 
@@ -71388,13 +71751,20 @@ func _use_consumable(key: String) -> bool:
 	if _stack_count(key) <= 0:
 		_float_text(player_pos + Vector2(0, -80), _tr("%s habis! Beli di Mira", "%s is out! Buy from Mira") % _stack_name(key), Color(1, 0.7, 0.6))
 		return false
+	if key in _potion_keys() or key == "elixir":
+		if auto_pot_cd > 0.0:
+			_float_text(player_pos + Vector2(0, -80), _tr("Potion cooldown %d dtk", "Potion cooldown %ds") % int(ceil(auto_pot_cd)), Color(1, 0.7, 0.6))
+			return false
 	var heal: = 0.0
 	match key:
-		"potion_hp":
+		"potion_small", "potion_hp", "potion_large":
+			if key == POTION_LARGE_KEY and lv < POTION_LARGE_MIN_LV:
+				_float_text(player_pos + Vector2(0, -80), _tr("Potion Besar khusus Lv25+", "Large HP Potion is Lv25+ only"), Color(1, 0.7, 0.6))
+				return false
 			if hp >= _hp_max_total():
 				return false
-			heal = maxf(60.0 + lv * 3.0, _hp_max_total() * 0.2) * (1.0 + _card_fx("potion"))
-			_hp_gain(heal, "potion_hp")
+			heal = float(POTION_HEAL[key]) * (1.0 + _card_fx("potion"))
+			_hp_gain(heal, key)
 			_float_text(player_pos + Vector2(0, -80), "+%d HP" % int(heal), Color(0.5, 1, 0.55))
 		"potion_sp":
 			if mp >= _mp_max_total():
@@ -71417,7 +71787,8 @@ func _use_consumable(key: String) -> bool:
 			return false
 	_remove_stack(key, 1)
 	_sfx("potion", -6.0)
-	if key in ["potion_hp", "elixir"]:
+	if key in _potion_keys() or key == "elixir":
+		auto_pot_cd = POTION_CD
 		_sfx("heal", -9.0)
 	_burst(player_pos + Vector2(0, -40), Color(0.55, 1, 0.65), 14, 70.0, 0.55, -70.0)
 	_refresh_ui()
@@ -71463,7 +71834,7 @@ func _item_rarity(item: Dictionary) -> int:
 	return int(_gear_def(item).get("rarity", 0))
 
 func _is_affinity(item: Dictionary) -> bool:
-	return str(_gear_def(item).get("type", "")) in AFFINITY[class_key]
+	return str(_gear_def(item).get("type", "")) in _affinity()
 
 func _roll_item(key: String, bonus: = 0.0) -> Dictionary:
 	var def: Dictionary = GEAR_DEFS[key]
@@ -71985,11 +72356,18 @@ func _can_use_gear(item: Dictionary, cls: = "") -> bool:
 	if str(_gear_def(item).get("slot", "")) in ["accessory", "shoes", "hat"]:
 		return true
 	var use_cls: = class_key if cls == "" else cls
-	return str(_gear_def(item).get("type", "")) in AFFINITY.get(use_cls, [])
+	return str(_gear_def(item).get("type", "")) in _affinity(use_cls)
 
 func _gear_jobs_text(item: Dictionary) -> String:
 	if str(_gear_def(item).get("slot", "")) in ["accessory", "shoes", "hat"]:
 		return _tr("Semua job", "All jobs")
+	var gtype: = str(_gear_def(item).get("type", ""))
+	if gtype == "sword":
+		return "Swordmaster"
+	if gtype == "holy_sword":
+		return "Paladin"
+	if gtype == "mace":
+		return "Saint"
 	var jobs: Array = []
 	for cls in CLASSES:
 		if _can_use_gear(item, cls):
@@ -72083,7 +72461,7 @@ func _clean_gear_item138(it, slot_key: String) -> Dictionary:
 			"ench_lv": int(it.get("ench_lv", 0)), 
 			"card": str(it.get("card", "")), 
 			"locked": bool(it.get("locked", false)), 
-			"crafted": bool(it.get("crafted", false))}
+			"crafted": bool(it.get("crafted", false)), "exclusive_job": str(it.get("exclusive_job", ""))}
 	return {}
 
 func _unequip_incompatible(announce: = true) -> void :
@@ -73141,7 +73519,14 @@ func _send_mail171(title_id: String, title_en: String, silver_v: int,
 		"silver": silver_v, "item": item, "item_n": item_n, 
 		"claimed": false})
 	while mail171.size() > 30:
-		mail171.pop_front()
+		var claimed_idx: = -1
+		for mi in range(mail171.size()):
+			if bool(mail171[mi].get("claimed", false)):
+				claimed_idx = mi
+				break
+		if claimed_idx < 0:
+			break # jangan hapus reward belum diklaim
+		mail171.remove_at(claimed_idx)
 	_refresh_reward_badge171()
 
 func _ensure_welcome_mail171() -> void :
@@ -73191,8 +73576,7 @@ func _claim_mail171(mid: String) -> bool:
 		var item: = str(m171.item)
 		var item_n: = int(m171.item_n)
 
-		if item != "" and item_n > 0 and _stack_count(item) <= 0\
-		and _used_slots() >= inv_capacity:
+		if item != "" and item_n > 0 and not _bag_can_fit_stack(item, item_n):
 			_bag_full_notify("Bag penuh - kosongkan slot dulu untuk ambil reward Mail", 
 				"Bag full - free a slot first to claim the Mail reward")
 			return false
@@ -73321,7 +73705,7 @@ func _reward_card171(pos: Vector2, size_v: Vector2, icon_key: String,
 	_ensure_tex103(icon_key)
 	var tex: = _tex103_get(icon_key)
 	if tex == null:
-		tex = load(AssetPaths.p(icon_key))
+		tex = load(_icon_path(icon_key))
 	if tex != null:
 		_icon_rect169(reward_content171, tex, pos + Vector2(8, 8), 
 			Vector2(size_v.y - 16, size_v.y - 16))
@@ -75035,7 +75419,7 @@ func _ms_icon(icon_key: String, pos: Vector2, size_ref: Vector2) -> void :
 	_ensure_tex103(icon_key)
 	var tex: = _tex103_get(icon_key)
 	if tex == null:
-		tex = load(AssetPaths.p(icon_key))
+		tex = load(_icon_path(icon_key))
 	if tex == null:
 		return
 	var icon: = TextureRect.new()
@@ -75489,7 +75873,7 @@ func _fg_icon(icon_key: String, pos: Vector2, size_ref: Vector2) -> void :
 	_ensure_tex103(icon_key)
 	var tex: = _tex103_get(icon_key)
 	if tex == null:
-		tex = load(AssetPaths.p(icon_key))
+		tex = load(_icon_path(icon_key))
 	if tex == null:
 		return
 	var icon: = TextureRect.new()
@@ -76471,6 +76855,9 @@ func _close_misc() -> void :
 func _refresh_misc_screen() -> void :
 	if reward_dyn == null:
 		return
+	if reward_screen and misc_mode != "mirashop":
+		reward_screen.stat_label.position = Vector2(900, 24) * CLASS31_S
+		reward_screen.stat_label.size = Vector2(676, 56) * CLASS31_S
 	for c in reward_dyn.get_children():
 		reward_dyn.remove_child(c)
 		c.queue_free()
@@ -78748,8 +79135,11 @@ func _qa_bag_junk() -> void :
 
 func _mira_goods() -> Array:
 	# Barang + harga + jumlah per bundel sama persis panel lama.
-	return [
-		["HP Potion", "item_potion_hp", 30, "potion_hp", 1],
+	var goods: = []
+	goods.append_array([
+		[_tr("Potion Kecil (80 HP)", "Small HP Potion (80 HP)"), "item_potion_small", 5, POTION_SMALL_KEY, 1],
+		[_tr("Potion Sedang (200 HP)", "Medium HP Potion (200 HP)"), "item_potion_hp", 30, "potion_hp", 1],
+		[_tr("Potion Besar (500 HP, Lv25+)", "Large HP Potion (500 HP, Lv25+)"), "item_potion_large", 75, POTION_LARGE_KEY, 1],
 		["SP Potion", "item_potion_sp", 25, "potion_sp", 1],
 		[_tr("Elixir Agung", "Grand Elixir"), "item_elixir", 90,
 			"elixir", 1],
@@ -78763,191 +79153,163 @@ func _mira_goods() -> Array:
 			"arrow_ember", 50],
 		["Dungeon Key (Boss Dungeon)", "item_dungeon_key",
 			DUNGEON_KEY_PRICE, DUNGEON_KEY, 1],
-		["Pet Treat x5 (makanan pet)", "item_pet_treat",
+		[_tr("Pet Treat x5 (makanan pet)", "Pet Treat x5 (pet food)"), "item_pet_treat",
 			PET_TREAT_PRICE21 * 5, PET_TREAT_KEY21, 5],
-	]
+	])
+	return goods
 
-func _refresh_mirashop_screen(gold_c: Color) -> void :
-	var buying: bool = market_tab != "sell"
-	reward_screen.title_label.text = _tr("TOKO MIRA", "MIRA'S SHOP")
-	reward_screen.stat_label.text = _tr("Silver %s - Gold %s",
-		"Silver %s - Gold %s") % [_fmt_price(silver), _fmt_price(gold)]
-	# Tab kiri Shop/Sell + kartu info.
-	_rw_card(Vector2(24, 104), Vector2(320, 592))
-	for i in range(2):
-		var tab: String = ["buy", "sell"][i]
-		var sel: bool = buying == (i == 0)
-		var tb: = _rw_btn(_tr("Beli", "Shop") if i == 0
-			else _tr("Jual", "Sell"), Vector2(40, 120 + i * 76),
-			Vector2(288, 64),
-			Color(0.16, 0.13, 0.05, 0.95) if sel
-			else Color(0.05, 0.1, 0.2, 0.88),
-			gold_c if sel else Color(0.45, 0.55, 0.75, 0.55), 26)
-		tb.pressed.connect(func() -> void :
-			market_tab = tab
-			_refresh_misc_screen())
-	var info_text: String
+# --- TOKO MIRA gaya INVENTORY: tab Beli/Jual, kategori, grid ikon
+# scroll, panel detail kanan. Ketuk item hanya memilih; transaksi
+# hanya lewat tombol Beli/Jual di detail. Harga & isi dari
+# _mira_goods() tidak berubah; harga jual memakai nilai jual lama.
+
+func _mira_cat_of(key: String) -> String:
+	if key in ["potion_small", "potion_hp", "potion_large",
+			"potion_sp", "elixir"]:
+		return "potion"
+	if key in ["arrow", "arrow_ember"]:
+		return "arrow"
+	return "other"
+
+func _mira_entries(buying: bool) -> Array:
+	var out: Array = []
 	if buying:
-		info_text = _tr(
-			"Potion, panah & Dungeon Key.\n\nHP Potion x%d\nSP Potion x%d\nPanah x%d (%d)\nDungeon Key x%d (1 key / masuk)\n\nPilih jumlah dengan - / +, lalu BELI dan konfirmasi.",
-			"Potions, arrows & Dungeon Keys.\n\nHP Potions x%d\nSP Potions x%d\nArrows x%d (%d)\nDungeon Keys x%d (1 key / entry)\n\nPick a quantity with - / +, then BUY and confirm.") % [
-			_stack_count("potion_hp"), _stack_count("potion_sp"),
-			_stack_count("arrow"), _stack_count("arrow_ember"),
-			_stack_count(DUNGEON_KEY)]
-	else:
-		info_text = _tr(
-			"Mira membeli weapon/armor/accessory, material & junk.\n\nSemua jualan jadi silver; gold untuk fitur premium, tidak dari jualan.\n\nJual beli antar player: Pasar Antarplayer Rania!",
-			"Mira buys weapons/armor/accessories, materials & junk.\n\nEverything sells for silver; gold is for premium features, never from selling.\n\nPlayer trading: Rania's Player Market!")
-	var info: = _rw_label(info_text, Vector2(40, 288), Vector2(288, 392),
-		21, Color(0.92, 0.95, 1))
-	MenuScreen.wrap_label(info)
-	_rw_card(Vector2(368, 104), Vector2(1208, 592))
-	var list: = _sc_scroll(Vector2(384, 120), Vector2(1176, 560))
-	if buying:
-		_mira_buy_rows(list, gold_c)
-	else:
-		_mira_sell_rows(list, gold_c)
-
-func _mira_row(list: VBoxContainer, icon_key: String, title: String,
-		sub: String, border: Color) -> Button:
-	var row: = _sc_btn(list, "", Vector2.ZERO, Vector2(1160, 104),
-		Color(0.05, 0.1, 0.2, 0.88), border, 22)
-	_sc_icon(row, icon_key, Vector2(16, 12), Vector2(80, 80))
-	_sc_label(row, title, Vector2(112, 10), Vector2(560, 42), 26,
-		Color.WHITE)
-	var sub_l: = _sc_label(row, sub, Vector2(112, 54),
-		Vector2(560, 42), 21, Color(0.82, 0.89, 1),
-		HORIZONTAL_ALIGNMENT_LEFT, true)
-	sub_l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	return row
-
-func _mira_buy_rows(list: VBoxContainer, gold: Color) -> void :
-	for g in _mira_goods():
-		var gname: String = str(g[0])
-		var cost: int = int(g[2])
-		var gkey: String = str(g[3])
-		var per: int = int(g[4])
-		var qty: int = clampi(int(mira_qty.get(gname, 1)), 1, 99)
-		var total: int = cost * qty
-		var row: = _mira_row(list, str(g[1]), gname,
-			_tr("%d silver / bundel - punya x%d",
-				"%d silver / bundle - own x%d")
-			% [cost, _stack_count(gkey)],
-			RARITY_COLOR[clampi(_stack_rarity(gkey), 0, 3)])
-		var minus: = _sc_btn(row, "-", Vector2(688, 22),
-			Vector2(64, 60), Color(0.1, 0.18, 0.34, 0.97),
-			Color(0.45, 0.55, 0.75, 0.55), 30)
-		minus.disabled = qty <= 1
-		minus.pressed.connect(func() -> void :
-			mira_qty[gname] = clampi(qty - 1, 1, 99)
-			_refresh_misc_screen())
-		_sc_label(row, "x%d" % qty, Vector2(756, 22), Vector2(80, 60),
-			28, Color(1, 0.95, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
-		var plus: = _sc_btn(row, "+", Vector2(840, 22),
-			Vector2(64, 60), Color(0.1, 0.18, 0.34, 0.97),
-			Color(0.45, 0.55, 0.75, 0.55), 30)
-		plus.disabled = qty >= 99
-		plus.pressed.connect(func() -> void :
-			mira_qty[gname] = clampi(qty + 1, 1, 99)
-			_refresh_misc_screen())
-		var buy_b: = _sc_btn(row, _tr("BELI %s", "BUY %s")
-			% _fmt_price(total), Vector2(920, 22), Vector2(224, 60),
-			Color(0.08, 0.3, 0.18, 0.97), Color(0.45, 0.95, 0.62, 0.9), 24)
-		buy_b.disabled = silver < total
-		buy_b.pressed.connect(func() -> void :
-			_sc_confirm(_tr("BELI %s?", "BUY %s?") % gname.to_upper(),
-				_tr("Beli %s x%d bundel (%d item) seharga %s silver? Silvermu %s.",
-					"Buy %s x%d bundle(s) (%d items) for %s silver? Your silver: %s.")
-				% [gname, qty, per * qty, _fmt_price(total),
-					_fmt_price(silver)],
-				_tr("Ya, Beli", "Yes, Buy"),
-				func() -> void :
-					_buy_silver(total, func() -> void :
-						_add_stack(gkey, per * qty, true), gkey)
-					_refresh_misc_screen(), false))
-
-func _mira_sell_rows(list: VBoxContainer, gold: Color) -> void :
-	var entries: Array = []
-	for i in range(inventory.size()):
-		if not _gear_locked(inventory[i]):
-			entries.append({"kind": "gear", "idx": i})
-	for key in item_stacks:
-		if str(_stack_def(key).get("cat", "")) in ["material", "junk"] \
-				and not _stack_locked(str(key)):
-			entries.append({"kind": "stack", "key": key})
-	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var pa: = 0 if a.kind == "gear" else (
-			3 if str(_stack_def(str(a.key)).get("cat", "")) == "junk"
-			else 2)
-		var pb: = 0 if b.kind == "gear" else (
-			3 if str(_stack_def(str(b.key)).get("cat", "")) == "junk"
-			else 2)
-		if pa != pb:
-			return pa > pb
-		return _entry_value(a) > _entry_value(b))
+		for g in _mira_goods():
+			var key: String = str(g[3])
+			out.append({"id": "buy:%s:%d" % [key, int(g[4])],
+				"kind": "buy", "key": key, "cat": _mira_cat_of(key),
+				"icon": str(g[1]), "name": str(g[0]),
+				"desc": _stack_desc(key), "price": int(g[2]),
+				"per": int(g[4]), "owned": _stack_count(key),
+				"rarity": _stack_rarity(key)})
+		return out
 	var mark_t: = _mark_totals()
 	if int(mark_t[0]) > 0:
-		var mrow: = _mira_row(list, "ui_silver_ai",
-			_tr("Jual Terpilih (tandai di Bag)", "Sell Marked (mark in Bag)"),
-			_tr("%d item = %s", "%d items = %s")
-			% [int(mark_t[0]), _mark_total_text()],
-			Color(0.45, 0.95, 0.62, 0.9))
-		var msell: = _sc_btn(mrow, _tr("YAKIN?", "CONFIRM?")
-			if bag_sell_confirm else _tr("JUAL ALL", "SELL ALL"),
-			Vector2(920, 22), Vector2(224, 60),
-			Color(0.08, 0.3, 0.18, 0.97), Color(0.45, 0.95, 0.62, 0.9), 24)
-		msell.pressed.connect(func() -> void :
-			_sell_marked()
-			_refresh_misc_screen())
-	var jrow: = _mira_row(list, "ui_silver_ai",
-		_tr("Jual Semua JUNK + Common", "Sell All JUNK + Common"),
-		_tr("Bersihkan tas, panen silver", "Clean your bag, harvest silver"),
-		gold)
-	var jsell: = _sc_btn(jrow, _tr("JUAL ALL", "SELL ALL"),
-		Vector2(920, 22), Vector2(224, 60),
-		Color(0.38, 0.3, 0.08, 0.97), gold, 24)
-	jsell.pressed.connect(func() -> void :
-		_sell_junk_common()
-		_refresh_misc_screen())
-	if entries.is_empty():
-		_mira_row(list, "ui_bag_ai",
-			_tr("Tas kosong.", "Bag empty."),
-			_tr("Hunting monster untuk drop material/junk/gear!",
-				"Hunt monsters for material/junk/gear drops!"),
-			Color(0.45, 0.55, 0.75, 0.55))
-	for e in entries:
-		if e.kind == "gear":
-			var idx: int = int(e.idx)
-			var it: Dictionary = inventory[idx]
-			var grow: = _mira_row(list, "gear_" + str(it.key),
-				_item_name(it),
-				"%s - %d silver" % [_item_stat_text(it),
-					_item_sell_silver(it)],
-				RARITY_COLOR[_item_rarity(it)])
-			var gsell: = _sc_btn(grow, _tr("JUAL", "SELL"),
-				Vector2(920, 22), Vector2(224, 60),
-				Color(0.08, 0.3, 0.18, 0.97),
-				Color(0.45, 0.95, 0.62, 0.9), 24)
-			gsell.pressed.connect(func() -> void :
-				_sell_gear_at(idx)
-				_refresh_misc_screen())
-		else:
-			var skey: = str(e.key)
-			var cat: = str(_stack_def(skey).get("cat", ""))
-			var srow: = _mira_row(list,
-				str(_stack_def(skey).get("icon", "ui_bag_ai")),
-				"%s x%d%s" % [_stack_name(skey), _stack_count(skey),
-					" - JUNK" if cat == "junk" else ""],
-				"%d silver" % (_stack_sell_silver(skey)
-					* _stack_count(skey)),
-				Color(0.95, 0.82, 0.6) if cat == "junk"
-				else RARITY_COLOR[_stack_rarity(skey)])
-			var ssell: = _sc_btn(srow, _tr("JUAL", "SELL"),
-				Vector2(920, 22), Vector2(224, 60),
-				Color(0.08, 0.3, 0.18, 0.97),
-				Color(0.45, 0.95, 0.62, 0.9), 24)
-			ssell.pressed.connect(func() -> void :
-				var n: = _stack_count(skey)
+		out.append({"id": "sell:marked", "kind": "bulk_marked",
+			"key": "", "cat": "other", "icon": "ui_silver_ai",
+			"name": _tr("Jual Terpilih (tandai di Tas)",
+				"Sell Marked (mark in Bag)"),
+			"desc": _tr("%d item ditandai untuk dijual.",
+				"%d marked items to sell.") % int(mark_t[0]),
+			"price": int(mark_t[1]), "per": 1, "owned": int(mark_t[0]),
+			"rarity": 1})
+	var junk_n: = 0
+	var junk_total: = 0
+	for key in item_stacks:
+		if str(_stack_def(key).get("cat", "")) == "junk" \
+				and not _stack_locked(str(key)):
+			junk_n += _stack_count(str(key))
+			junk_total += _stack_sell_silver(str(key)) \
+				* _stack_count(str(key))
+	for it in inventory:
+		if _item_rarity(it) == 0 and not _gear_locked(it):
+			junk_n += 1
+			junk_total += _item_sell_silver(it)
+	if junk_n > 0:
+		out.append({"id": "sell:junkall", "kind": "bulk_junk",
+			"key": "", "cat": "other", "icon": "ui_silver_ai",
+			"name": _tr("Jual Semua JUNK + Common",
+				"Sell All JUNK + Common"),
+			"desc": _tr("Bersihkan tas, panen silver.",
+				"Clean your bag, harvest silver."),
+			"price": junk_total, "per": 1, "owned": junk_n, "rarity": 0})
+	for i in range(inventory.size()):
+		var it: Dictionary = inventory[i]
+		out.append({"id": "sell:gear:%d" % i, "kind": "gear",
+			"key": "", "idx": i, "cat": "other",
+			"icon": "gear_" + str(it.key), "name": _item_name(it),
+			"desc": _item_stat_text(it), "price": _item_sell_silver(it),
+			"per": 1, "owned": 1, "rarity": _item_rarity(it)})
+	for key in item_stacks:
+		var skey: = str(key)
+		var cat: = str(_stack_def(skey).get("cat", ""))
+		if cat not in ["material", "junk", "potion", "supply",
+				"special"]:
+			continue
+		out.append({"id": "sell:stack:" + skey, "kind": "stack",
+			"key": skey, "cat": _mira_cat_of(skey),
+			"icon": str(_stack_def(skey).get("icon", "ui_bag_ai")),
+			"name": _stack_name(skey), "desc": _stack_desc(skey),
+			"price": _stack_sell_silver(skey), "per": 1,
+			"owned": _stack_count(skey),
+			"rarity": _stack_rarity(skey)})
+	return out
+
+func _mira_max_qty(e: Dictionary, buying: bool) -> int:
+	if not buying:
+		return int(e.owned) if str(e.kind) == "stack" else 1
+	var price: int = int(e.price)
+	var room: = 99
+	# Stok terkini, bukan e.owned saat entri dibuat: transaksi
+	# beruntun tidak boleh melewati maks stok.
+	var owned_now: = _stack_count(str(e.key))
+	if POTION_MAX_STACK.has(str(e.key)):
+		room = int(floor(float(int(POTION_MAX_STACK[str(e.key)])
+			- owned_now) / float(maxi(1, int(e.per)))))
+	if owned_now <= 0 and _used_slots() >= inv_capacity:
+		room = 0
+	var afford: = int(floor(float(silver) / float(maxi(1, price))))
+	return maxi(0, mini(99, mini(room, afford)))
+
+func _mira_reason(e: Dictionary, buying: bool) -> String:
+	if buying:
+		if str(e.key) == POTION_LARGE_KEY and lv < POTION_LARGE_MIN_LV:
+			return _tr("Butuh Lv25 (kamu Lv%d)", "Requires Lv25 (you are Lv%d)") % lv
+		if POTION_MAX_STACK.has(str(e.key)) and _stack_count(str(e.key)) \
+				>= int(POTION_MAX_STACK[str(e.key)]):
+			return _tr("Stok penuh (maks %d)", "Stock full (max %d)") \
+				% int(POTION_MAX_STACK[str(e.key)])
+		if _stack_count(str(e.key)) <= 0 and _used_slots() >= inv_capacity:
+			return _tr("Tas penuh", "Bag full")
+		if silver < int(e.price):
+			return _tr("Silver kurang (%s/%s)", "Not enough silver (%s/%s)") \
+				% [_fmt_price(silver), _fmt_price(int(e.price))]
+		return ""
+	if str(e.kind) == "gear" and _gear_locked(inventory[int(e.idx)]):
+		return _tr("Terkunci - buka gembok di Tas", "Locked - unlock it in the Bag")
+	if str(e.kind) == "stack":
+		if bool(_stack_def(str(e.key)).get("bound", false)):
+			return _tr("Terikat - tidak bisa dijual", "Bound - cannot be sold")
+		if _stack_locked(str(e.key)):
+			return _tr("Terkunci - buka gembok di Tas", "Locked - unlock it in the Bag")
+		if str(_stack_def(str(e.key)).get("cat", "")) == "special" \
+				or int(e.price) <= 0:
+			return _tr("Tidak bisa dijual", "Cannot be sold")
+	if int(e.owned) <= 0:
+		return _tr("Stok habis", "Out of stock")
+	return ""
+
+func _mira_exec(e: Dictionary, buying: bool, qty: int) -> void:
+	var silver_before: = silver
+	if buying:
+		# Silver dipotong hanya sebanyak bundel yang benar-benar
+		# masuk: qty dibatasi ulang maks stok/tas/silver saat klik.
+		var actual: = mini(qty, _mira_max_qty(e, true))
+		if actual <= 0 or _mira_reason(e, true) != "":
+			_refresh_misc_screen()
+			return
+		var key: = str(e.key)
+		var n: = int(e.per) * actual
+		_buy_silver(int(e.price) * actual,
+			func() -> void: _add_stack(key, n, true), key, n)
+		print("MIRA_BUY key=", key, " bundles=", actual,
+			" items=", n, " silver ", silver_before, "->", silver,
+			" owned=", _stack_count(key))
+	else:
+		match str(e.kind):
+			"bulk_marked":
+				_sell_marked()
+			"bulk_junk":
+				_sell_junk_common()
+			"gear":
+				_sell_gear_at(int(e.idx))
+				mira_sel = ""
+			"stack":
+				var skey: = str(e.key)
+				var n: = mini(qty, _stack_count(skey))
+				if n <= 0 or _mira_reason(e, false) != "":
+					_refresh_misc_screen()
+					return
 				var v: = _stack_sell_silver(skey) * n
 				var nm: = _stack_name(skey)
 				_remove_stack(skey, n)
@@ -78956,8 +79318,282 @@ func _mira_sell_rows(list: VBoxContainer, gold: Color) -> void :
 				_toast("%s x%d dijual +%d silver" % [nm, n, v],
 					"%s x%d sold +%d silver" % [nm, n, v])
 				_refresh_ui()
-				_refresh_misc_screen()
-				_save_game())
+				_save_game()
+		print("MIRA_SELL id=", str(e.id), " silver ",
+			silver_before, "->", silver)
+	mira_qty_n = 1
+	_refresh_misc_screen()
+
+func _mira_icon(parent: Node, icon_key: String, pos: Vector2,
+		size_ref: Vector2) -> void:
+	# Ikon Kecil/Besar masuk lewat override CI; sebelum asetnya ada,
+	# pakai ikon Sedang dengan skala beda supaya sel tidak kosong.
+	_ensure_tex103(icon_key)
+	var tex: = _tex103_get(icon_key)
+	var scale_f: = 1.0
+	var fallback: = false
+	if tex == null and icon_key in ["item_potion_small",
+			"item_potion_large"]:
+		_ensure_tex103("item_potion_hp")
+		tex = _tex103_get("item_potion_hp")
+		scale_f = 0.68 if icon_key == "item_potion_small" else 1.18
+		fallback = true
+	if tex == null:
+		return
+	# Isi Kecil/Sedang di kanvas 96 baseline bawah (pusat y71/67,5),
+	# jadi di kotak toko tampak turun; geser naik ke tengah kotak.
+	# Besar pusatnya y48 (sudah tengah), tidak digeser.
+	var y_off: = 0.0
+	if not fallback:
+		if icon_key == "item_potion_small":
+			y_off = -23.0
+		elif icon_key == "item_potion_hp":
+			y_off = -19.5
+		y_off *= size_ref.y / 96.0
+	var sz: = size_ref * scale_f
+	var icon: = TextureRect.new()
+	icon.texture = tex
+	icon.position = (pos + (size_ref - sz) * 0.5
+		+ Vector2(0, y_off)) * CLASS31_S
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.custom_minimum_size = Vector2.ZERO
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(icon)
+	icon.size = sz * CLASS31_S
+	icon.set_deferred("size", sz * CLASS31_S)
+
+func _refresh_mirashop_screen(gold_c: Color) -> void:
+	var buying: bool = market_tab != "sell"
+	if mira_grid_scroll and is_instance_valid(mira_grid_scroll):
+		mira_scroll_y = mira_grid_scroll.scroll_vertical
+	reward_screen.title_label.text = _tr("TOKO MIRA", "MIRA'S SHOP")
+	reward_screen.stat_label.position = Vector2(880, 24) * CLASS31_S
+	reward_screen.stat_label.size = Vector2(604, 56) * CLASS31_S
+	reward_screen.stat_label.text = "Silver: %s" % _fmt_price(silver)
+	var close_b: = _rw_btn("X", Vector2(1504, 24), Vector2(56, 56),
+		Color(0.38, 0.14, 0.14, 0.97), Color(1.0, 0.55, 0.45, 0.9), 28)
+	close_b.tooltip_text = _tr("Tutup", "Close")
+	close_b.pressed.connect(func() -> void: _close_misc())
+	var grey_bg: = Color(0.16, 0.18, 0.22, 0.92)
+	var grey_bd: = Color(0.55, 0.58, 0.64, 0.9)
+	# Tab Beli | Jual (kolom kiri, pola kategori INVENTORY).
+	for i in range(2):
+		var tab: String = ["buy", "sell"][i]
+		var sel: bool = buying == (i == 0)
+		var tb: = _rw_btn(_tr("Beli", "Buy") if i == 0
+			else _tr("Jual", "Sell"),
+			Vector2(24 + i * 164, 104), Vector2(156, 64),
+			Color(0.42, 0.32, 0.1, 0.97) if sel
+			else Color(0.05, 0.1, 0.2, 0.88),
+			gold_c if sel else Color(0.45, 0.55, 0.75, 0.55), 26)
+		tb.pressed.connect(func() -> void:
+			market_tab = tab
+			mira_sel = ""
+			mira_qty_n = 1
+			mira_scroll_y = 0
+			_refresh_misc_screen())
+	# Kategori + hitungan.
+	var entries: = _mira_entries(buying)
+	var cats: = [["all", _tr("Semua", "All"), "ui_bag_ai"],
+		["potion", "Potion", "item_potion_hp"],
+		["arrow", _tr("Panah", "Arrows"), "item_arrow"],
+		["other", _tr("Lainnya", "Other"), "ui_silver_ai"]]
+	for ci in range(cats.size()):
+		var ckey: String = cats[ci][0]
+		var on: bool = mira_cat == ckey
+		var cnt: = 0
+		for e in entries:
+			if ckey == "all" or str(e.cat) == ckey:
+				cnt += 1
+		var cb: = _rw_btn("", Vector2(24, 184 + ci * 76),
+			Vector2(320, 64),
+			Color(0.42, 0.32, 0.1, 0.97) if on
+			else Color(0.05, 0.1, 0.2, 0.88),
+			gold_c if on else Color(0.45, 0.55, 0.75, 0.55), 24)
+		_rw_icon(str(cats[ci][2]), Vector2(40, 198 + ci * 76),
+			Vector2(36, 36))
+		_rw_label(str(cats[ci][1]), Vector2(88, 184 + ci * 76),
+			Vector2(180, 64), 24, Color(1, 0.96, 0.88))
+		_rw_label(str(cnt), Vector2(268, 184 + ci * 76),
+			Vector2(60, 64), 20, Color(0.82, 0.89, 1),
+			HORIZONTAL_ALIGNMENT_RIGHT)
+		cb.pressed.connect(func() -> void:
+			mira_cat = ckey
+			mira_sel = ""
+			mira_qty_n = 1
+			mira_scroll_y = 0
+			_refresh_misc_screen())
+	_rw_card(Vector2(24, 496), Vector2(320, 200))
+	var info: = _rw_label(_tr(
+		"Ketuk item untuk detail.\nTransaksi hanya lewat tombol Beli/Jual di kanan.",
+		"Tap an item for details.\nTransactions only via the Buy/Sell button on the right."),
+		Vector2(44, 516), Vector2(280, 160), 20, Color(0.92, 0.95, 1))
+	MenuScreen.wrap_label(info)
+	# Grid ikon scroll (sel 110, 6 kolom, pola grid INVENTORY).
+	var shown: Array = []
+	for e in entries:
+		if mira_cat == "all" or str(e.cat) == mira_cat:
+			shown.append(e)
+	var sel_e: Dictionary = {}
+	for e in shown:
+		if str(e.id) == mira_sel:
+			sel_e = e
+	if sel_e.is_empty() and not shown.is_empty():
+		sel_e = shown[0]
+		mira_sel = str(sel_e.id)
+	var scroll: = ScrollContainer.new()
+	scroll.position = Vector2(368, 104) * CLASS31_S
+	scroll.size = Vector2(744, 592) * CLASS31_S
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	MenuScreen.fix_scroll(scroll)
+	reward_dyn.add_child(scroll)
+	mira_grid_scroll = scroll
+	var grid: = GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation",
+		int(round(16.0 * CLASS31_S)))
+	grid.add_theme_constant_override("v_separation",
+		int(round(16.0 * CLASS31_S)))
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
+	if shown.is_empty():
+		_rw_label(_tr("Tidak ada item di kategori ini.",
+			"No items in this category."), Vector2(368, 340),
+			Vector2(744, 48), 24, Color(0.82, 0.88, 1),
+			HORIZONTAL_ALIGNMENT_CENTER)
+	for e in shown:
+		var is_sel: bool = str(e.id) == mira_sel
+		var border: Color = RARITY_COLOR[clampi(int(e.rarity), 0, 3)]
+		var cell: = _sc_btn(grid, "", Vector2.ZERO, Vector2(110, 110),
+			Color(0.05 + border.r * 0.08, 0.1 + border.g * 0.06,
+				0.2 + border.b * 0.06, 0.92),
+			Color(0.98, 0.8, 0.42) if is_sel else border, 16)
+		cell.clip_contents = true
+		cell.tooltip_text = str(e.name)
+		_mira_icon(cell, str(e.icon), Vector2(23, 8), Vector2(64, 64))
+		var price_lab: = _sc_label(cell,
+			_fmt_price(int(e.price)) if int(e.price) > 0 else "-",
+			Vector2(6, 80), Vector2(52, 24), 16,
+			Color(1, 0.9, 0.55))
+		price_lab.add_theme_color_override("font_shadow_color",
+			Color(0, 0, 0, 0.95))
+		price_lab.add_theme_constant_override("shadow_offset_x", 1)
+		price_lab.add_theme_constant_override("shadow_offset_y", 1)
+		var own_lab: = _sc_label(cell, "x%d" % int(e.owned),
+			Vector2(56, 80), Vector2(48, 24), 16, Color.WHITE,
+			HORIZONTAL_ALIGNMENT_RIGHT)
+		own_lab.add_theme_color_override("font_shadow_color",
+			Color(0, 0, 0, 0.95))
+		own_lab.add_theme_constant_override("shadow_offset_x", 1)
+		own_lab.add_theme_constant_override("shadow_offset_y", 1)
+		var show_lock: bool = (buying and str(e.key) == POTION_LARGE_KEY
+				and lv < POTION_LARGE_MIN_LV) \
+			or (not buying and _mira_reason(e, false) != "" \
+				and str(e.kind) in ["gear", "stack"])
+		if show_lock:
+			_c31_lock(cell, Vector2(6, 4))
+			if buying and str(e.key) == POTION_LARGE_KEY:
+				_sc_label(cell, "Lv25", Vector2(62, 4),
+					Vector2(44, 22), 15, Color(1, 0.85, 0.35),
+					HORIZONTAL_ALIGNMENT_RIGHT)
+		var eid: = str(e.id)
+		cell.pressed.connect(func() -> void:
+			mira_sel = eid
+			mira_qty_n = 1
+			_refresh_misc_screen())
+	scroll.set_deferred("scroll_vertical", mira_scroll_y)
+	# Panel detail kanan.
+	_rw_card(Vector2(1136, 104), Vector2(440, 592))
+	if sel_e.is_empty():
+		_rw_label(_tr("Pilih item di grid.", "Select an item in the grid."),
+			Vector2(1160, 340), Vector2(392, 48), 24,
+			Color(0.82, 0.88, 1), HORIZONTAL_ALIGNMENT_CENTER)
+		var off_b: = _rw_btn(_tr("Beli", "Buy") if buying
+			else _tr("Jual", "Sell"), Vector2(1160, 612),
+			Vector2(392, 64), grey_bg, grey_bd, 26)
+		off_b.disabled = true
+		return
+	var reason: = _mira_reason(sel_e, buying)
+	var max_q: = _mira_max_qty(sel_e, buying)
+	var qty: = clampi(mira_qty_n, 1, maxi(1, max_q))
+	mira_qty_n = qty
+	var dframe: = _rw_card(Vector2(1160, 128), Vector2(120, 120),
+		Color(0.03, 0.06, 0.12, 0.92),
+		RARITY_COLOR[clampi(int(sel_e.rarity), 0, 3)])
+	dframe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mira_icon(reward_dyn, str(sel_e.icon), Vector2(1172, 140), Vector2(96, 96))
+	var nm: = _rw_label(str(sel_e.name), Vector2(1304, 128),
+		Vector2(248, 76), 26, Color(1, 0.94, 0.78))
+	MenuScreen.wrap_label(nm)
+	_rw_label("%s - %s" % [_rarity_name(int(sel_e.rarity)),
+		{"potion": "Potion", "arrow": _tr("Panah", "Arrows"),
+		"other": _tr("Lainnya", "Other")}[str(sel_e.cat)]],
+		Vector2(1304, 208), Vector2(248, 36), 19, Color(1, 0.88, 0.62))
+	var desc: = _rw_label(str(sel_e.desc), Vector2(1160, 264),
+		Vector2(392, 128), 17, Color(0.92, 0.95, 1))
+	MenuScreen.wrap_label(desc)
+	desc.clip_text = true
+	desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var unit: = _tr("bundel", "bundle") if buying and int(sel_e.per) > 1 \
+		else _tr("pcs", "pc")
+	_rw_label(_tr("Harga: %s silver / %s", "Price: %s silver / %s")
+		% [_fmt_price(int(sel_e.price)), unit],
+		Vector2(1160, 404), Vector2(392, 36), 21, Color(1, 0.9, 0.55))
+	var max_txt: = str(int(POTION_MAX_STACK[str(sel_e.key)])) \
+		if POTION_MAX_STACK.has(str(sel_e.key)) else "-"
+	_rw_label(_tr("Stok saya: %d / maks %s", "My stock: %d / max %s")
+		% [int(sel_e.owned), max_txt],
+		Vector2(1160, 442), Vector2(392, 36), 21, Color(0.92, 0.95, 1))
+	# Pengatur jumlah - / + / Maks.
+	var qty_fixed: bool = str(sel_e.kind) in ["gear", "bulk_marked",
+		"bulk_junk"]
+	var minus: = _rw_btn("-", Vector2(1160, 486), Vector2(72, 56),
+		grey_bg if qty <= 1 or qty_fixed else Color(0.1, 0.18, 0.34, 0.97),
+		grey_bd if qty <= 1 or qty_fixed else Color(0.45, 0.55, 0.75, 0.55), 30)
+	minus.disabled = qty <= 1 or qty_fixed
+	minus.pressed.connect(func() -> void:
+		mira_qty_n = maxi(1, qty - 1)
+		_refresh_misc_screen())
+	_rw_label("x%d" % qty, Vector2(1240, 486), Vector2(96, 56), 28,
+		Color(1, 0.95, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+	var plus_off: bool = qty_fixed or qty >= maxi(1, max_q)
+	var plus: = _rw_btn("+", Vector2(1344, 486), Vector2(72, 56),
+		grey_bg if plus_off else Color(0.1, 0.18, 0.34, 0.97),
+		grey_bd if plus_off else Color(0.45, 0.55, 0.75, 0.55), 30)
+	plus.disabled = plus_off
+	plus.pressed.connect(func() -> void:
+		mira_qty_n = qty + 1
+		_refresh_misc_screen())
+	var maks_off: bool = qty_fixed or max_q <= 1 or qty >= max_q
+	var maks: = _rw_btn(_tr("Maks", "Max"), Vector2(1432, 486),
+		Vector2(120, 56),
+		grey_bg if maks_off else Color(0.1, 0.18, 0.34, 0.97),
+		grey_bd if maks_off else Color(0.45, 0.55, 0.75, 0.55), 22)
+	maks.disabled = maks_off
+	maks.pressed.connect(func() -> void:
+		mira_qty_n = maxi(1, max_q)
+		_refresh_misc_screen())
+	var total: int = int(sel_e.price) * qty
+	_rw_label(_tr("Total: %s silver", "Total: %s silver")
+		% _fmt_price(total), Vector2(1160, 550), Vector2(392, 36),
+		23, Color(1, 0.9, 0.55))
+	if reason != "":
+		_rw_label(reason, Vector2(1160, 580), Vector2(392, 30), 19,
+			Color(1, 0.62, 0.55), HORIZONTAL_ALIGNMENT_CENTER)
+	var act_text: = _tr("Beli", "Buy") if buying else _tr("Jual", "Sell")
+	if str(sel_e.kind) == "bulk_marked" and bag_sell_confirm:
+		act_text = _tr("Yakin? Jual", "Confirm Sell")
+	var act_off: bool = reason != ""
+	var act: = _rw_btn(act_text, Vector2(1160, 612), Vector2(392, 64),
+		grey_bg if act_off else Color(0.08, 0.3, 0.18, 0.97),
+		grey_bd if act_off else Color(0.45, 0.95, 0.62, 0.9), 26)
+	act.disabled = act_off
+	var sel_c: Dictionary = sel_e
+	act.pressed.connect(func() -> void:
+		_mira_exec(sel_c, buying, qty))
 
 func _shot_codex_boss_shop_ui() -> void :
 	await get_tree().create_timer(1.2).timeout
@@ -82793,12 +83429,12 @@ func _codex_entries(cat: String) -> Array:
 				out.append({"name": str(CLASS_NAME[cls]), 
 					"tex": "char_%s_down_idle" % cls, "rarity": 2, 
 					"group": _tr("Job Hero", "Hero Jobs"), 
-					"sub": "%s + %s" % [str(AFFINITY[cls][0]).capitalize(), 
-						str(AFFINITY[cls][1]).capitalize()], 
+					"sub": "%s + %s" % [str(AFFINITY[cls][0]).replace("_", " ").capitalize(), 
+						str(AFFINITY[cls][1]).replace("_", " ").capitalize()], 
 					"detail": _tr("Affinity %s + %s (+10%%). Skill: %s", 
 						"Affinity %s + %s (+10%%). Skills: %s") % [
-						str(AFFINITY[cls][0]).capitalize(), 
-						str(AFFINITY[cls][1]).capitalize(), 
+						str(AFFINITY[cls][0]).replace("_", " ").capitalize(), 
+						str(AFFINITY[cls][1]).replace("_", " ").capitalize(), 
 						", ".join(skills)]})
 			for cls in CLASSES:
 				var adv_key: String = ADV_OF[cls]
@@ -82815,8 +83451,8 @@ func _codex_entries(cat: String) -> Array:
 						"%s Advanced job of %s (Job Lv %d). Gear affinity %s + %s. Skills: %s") % [
 						str(ADV_DEFS[adv_key].desc_id if not _is_en() else ADV_DEFS[adv_key].desc), 
 						CLASS_NAME[cls], ADV_REQ_JLV, 
-						str(AFFINITY[cls][0]).capitalize(), 
-						str(AFFINITY[cls][1]).capitalize(), 
+						str(_affinity(cls, true)[0]).replace("_", " ").capitalize(), 
+						str(_affinity(cls, true)[1]).replace("_", " ").capitalize(), 
 						", ".join(askills)]})
 		"monster":
 			for ri in range(REGIONS.size()):
@@ -85690,6 +86326,10 @@ func _refresh_market_panel() -> void :
 			and reward_screen.visible:
 		_refresh_misc_screen()
 		return
+	if market_tab in ["buy", "sell"] and market_panel \
+			and market_panel.visible:
+		_toggle_market_panel(true, market_tab)
+		return
 	if forge_screen and forge_screen.visible:
 		_refresh_forge_screen()
 		return
@@ -85710,22 +86350,25 @@ func _refresh_market_panel() -> void :
 
 		market_info.text = _tr("TOKO MIRA\nPotion, panah\n& Dungeon Key\n\n%d silver\n%d gold (premium)\nHP Potion x%d\nSP Potion x%d\nPanah x%d (%d)\nDungeon Key x%d\n1 key / masuk\n\nTab Sell:\nweapon/material/\njunk. Player:\nPasar Rania!", 
 			"MIRA'S SHOP\nPotions, arrows\n& Dungeon Keys\n\n%d silver\n%d gold (premium)\nHP Potion x%d\nSP Potion x%d\nArrows x%d (%d)\nDungeon Key x%d\n1 key / entry\n\nSell tab:\nweapons/materials/\njunk. Players:\nRania Market!") % [silver, gold, _stack_count("potion_hp"), _stack_count("potion_sp"), _stack_count("arrow"), _stack_count("arrow_ember"), _stack_count(DUNGEON_KEY)]
-		var goods: = [
-			["HP Potion", "item_potion_hp", 30, "silver", func() -> void : _add_stack("potion_hp", 1, true), "potion_hp"], 
+		var goods: = []
+		goods.append_array([
+			[_tr("Potion Kecil (80 HP)", "Small HP Potion (80 HP)"), "item_potion_small", 5, "silver", func() -> void : _add_stack(POTION_SMALL_KEY, 1, true), POTION_SMALL_KEY],
+			[_tr("Potion Sedang (200 HP)", "Medium HP Potion (200 HP)"), "item_potion_hp", 30, "silver", func() -> void : _add_stack("potion_hp", 1, true), "potion_hp"],
+			[_tr("Potion Besar (500 HP, Lv25+)", "Large HP Potion (500 HP, Lv25+)"), "item_potion_large", 75, "silver", func() -> void : _add_stack(POTION_LARGE_KEY, 1, true), POTION_LARGE_KEY],
 			["SP Potion", "item_potion_sp", 25, "silver", func() -> void : _add_stack("potion_sp", 1, true), "potion_sp"], 
 			[_tr("Elixir Agung", "Grand Elixir"), "item_elixir", 90, "silver", func() -> void : _add_stack("elixir", 1, true), "elixir"], 
 			[_tr("Panah Kayu x5 (0,2/biji)", "Wooden Arrows x5 (0.2 each)"), "item_arrow", _arrow_bundle_cost("arrow", 5), "silver", func() -> void : _add_stack("arrow", 5, true), "arrow"], 
 			[_tr("Panah Kayu x100 (0,2/biji)", "Wooden Arrows x100 (0.2 each)"), "item_arrow", _arrow_bundle_cost("arrow", 100), "silver", func() -> void : _add_stack("arrow", 100, true), "arrow"], 
 			[_tr("Panah Bara x50 (+20% dmg)", "Ember Arrows x50 (+20% dmg)"), "item_arrow_ember", _arrow_bundle_cost("arrow_ember", 50), "silver", func() -> void : _add_stack("arrow_ember", 50, true), "arrow_ember"], 
 			["Dungeon Key (Boss Dungeon)", "item_dungeon_key", DUNGEON_KEY_PRICE, "silver", func() -> void : _add_stack(DUNGEON_KEY, 1, true), DUNGEON_KEY], 
-		["Pet Treat x5 (makanan pet)", "item_pet_treat", PET_TREAT_PRICE21 * 5, "silver", func() -> void : _add_stack(PET_TREAT_KEY21, 5, true), PET_TREAT_KEY21], 
-		]
+			["Pet Treat x5 (makanan pet)", "item_pet_treat", PET_TREAT_PRICE21 * 5, "silver", func() -> void : _add_stack(PET_TREAT_KEY21, 5, true), PET_TREAT_KEY21], 
+		])
 		for g in goods:
 			var cost: int = g[2]
 			var cur: String = g[3]
 			var apply: Callable = g[4]
 			var gkey: String = str(g[5])
-			_market_row(y, load(AssetPaths.p(g[1])), "%s\n%d %s" % [g[0], cost, cur], _tr("BELI", "BUY"), 
+			_market_row(y, load(_icon_path(str(g[1]))), "%s\n%d %s" % [g[0], cost, cur], _tr("BELI", "BUY"), 
 				func() -> void :
 					if cur == "silver":
 						_buy_silver(cost, apply, gkey)
@@ -86081,6 +86724,9 @@ func _market_list_entry(ent: Dictionary) -> void :
 		_toast("Listing penuh (maks 10) - tunggu pembeli / batalkan dulu", 
 			"Listings full (max 10) - wait for buyers / cancel first")
 		return
+	if str(ent.kind) != "gear" and bool(_stack_def(str(ent.key)).get("bound", false)):
+		_toast("Item terikat - tidak bisa dijual atau ditukar", "Bound item - cannot be sold or traded")
+		return
 	if (str(ent.kind) == "gear" and _gear_locked(inventory[int(ent.idx)]))\
 	or (str(ent.kind) != "gear" and _stack_locked(str(ent.key))):
 		_locked_toast()
@@ -86122,7 +86768,7 @@ func _market_cancel_listing(idx: int) -> void :
 	var li: Dictionary = my_market_listings[idx]
 
 	if (str(li.kind) == "gear" and _used_slots() >= inv_capacity)\
-	or (str(li.kind) != "gear" and not _bag_can_fit_stack(str(li.key))):
+	or (str(li.kind) != "gear" and not _bag_can_fit_stack(str(li.key), int(li.count))):
 		_bag_full_notify("Listing belum bisa dibatalkan - kosongkan tas dulu", 
 			"Listing cannot be cancelled yet - free bag space first")
 		return
@@ -86151,7 +86797,7 @@ func _market_buy_listing(idx: int) -> void :
 		return
 	if (str(li.get("kind", "gear")) == "gear" and _used_slots() >= inv_capacity)\
 	or (str(li.get("kind", "gear")) != "gear"\
-	and not _bag_can_fit_stack(str(li.key))):
+	and not _bag_can_fit_stack(str(li.key), int(li.count))):
 		_bag_full_notify("Belum bisa dibeli - silvermu aman", 
 			"Cannot buy yet - your silver is safe")
 		return
@@ -86219,8 +86865,8 @@ func _consume_boss_cores(count: int) -> void :
 
 func _craft_recipes() -> Array:
 
-	var wtype: String = AFFINITY[class_key][0]
-	var atype: String = AFFINITY[class_key][1]
+	var wtype: String = _affinity()[0]
+	var atype: String = _affinity()[1]
 	var recipes: Array = []
 	for rarity in [1, 2, 3]:
 		for key in GEAR_DEFS:
@@ -86253,8 +86899,8 @@ func _set_recipes139() -> Array:
 
 	var recipes: Array = []
 	for sk in SET_DEFS139:
-		var keys139: = ["%s_set_%s" % [str(AFFINITY[class_key][0]), sk], 
-			"armor_%s_set_%s" % [str(AFFINITY[class_key][1]), sk], 
+		var keys139: = ["%s_set_%s" % [str(_affinity()[0]), sk], 
+			"armor_%s_set_%s" % [str(_affinity()[1]), sk], 
 			"hat_set_%s" % sk, "shoes_set_%s" % sk]
 		for k139 in keys139:
 			recipes.append({"key": k139, "mats": 18, "cores": 2, "silver": 2500})
@@ -86425,7 +87071,7 @@ func _qa_forge() -> void :
 		inventory.remove_at(inventory.size() - 1)
 	if equipped["armor"].is_empty():
 		equipped["armor"] = _roll_item("armor_" + \
-		{"light": "emberweave", "medium": "emberleather", "heavy": "emberplate", "robe": "emberarcane_robe", "vestment": "dawn_vestment"}[AFFINITY[class_key][1]])
+		{"light": "emberweave", "medium": "emberleather", "heavy": "emberplate", "robe": "emberarcane_robe", "vestment": "dawn_vestment"}[_affinity()[1]])
 	var atk_before: = _weapon_atk()
 	_enchant_item("weapon", "flame")
 	_enchant_item("weapon", "flame")
@@ -86970,6 +87616,7 @@ func _locked_toast() -> void :
 
 func _markable_stack(key: String) -> bool:
 	return str(_stack_def(key).get("cat", "")) not in ["special", "supply"]\
+	and not bool(_stack_def(key).get("bound", false))\
 	and _stack_count(key) > 0
 
 func _prune_marks() -> void :
@@ -88682,6 +89329,9 @@ func _bag_sell_action() -> void :
 	if bag_selected_stack != "" and _stack_locked(bag_selected_stack):
 		_locked_toast()
 		return
+	if bag_selected_stack != "" and bool(_stack_def(bag_selected_stack).get("bound", false)):
+		_toast("Item terikat - tidak bisa dijual atau ditukar", "Bound item - cannot be sold or traded")
+		return
 	if bag_selected_stack != "" and str(_stack_def(bag_selected_stack).get("cat", "")) == "special":
 		_toast("Ascension Sigil tidak bisa dijual - simpan buat unlock Lv121-150", "Ascension Sigils cannot be sold - save them to unlock Lv121-150")
 		return
@@ -88723,12 +89373,13 @@ func _bag_sell_action() -> void :
 	_save_game()
 
 func _starter_gear() -> void :
-	equipped["weapon"] = {"key": "dagger_bronze", "atk": 5, "def": 0, "hp": 0}
+	equipped["weapon"] = {"key": "sword_bronze", "atk": 5, "def": 0, "hp": 0}
 	equipped["armor"] = {"key": "armor_leather", "atk": 0, "def": 4, "hp": 16}
 	equipped["accessory"] = {}
 	equipped["shoes"] = {}
 	equipped["hat"] = {}
 	inventory = [
+		{"key": "dagger_bronze", "atk": 5, "def": 0, "hp": 0}, 
 		{"key": "bow_wood", "atk": 5, "def": 0, "hp": 0}, 
 		{"key": "axe_stone", "atk": 6, "def": 0, "hp": 0}, 
 		{"key": "armor_cloth", "atk": 0, "def": 2, "hp": 10}, 
@@ -88755,6 +89406,7 @@ func _save_game() -> void :
 	cfg.set_value("player", "locked_stacks", locked_stacks)
 	cfg.set_value("player", "sell_mark_stacks", sell_mark_stacks)
 	cfg.set_value("player", "auto_potion_on", auto_potion_on)
+	cfg.set_value("player", "potion_choice", potion_choice)
 	cfg.set_value("player", "auto_sp_on", auto_sp_on)
 	cfg.set_value("player", "lv", lv)
 	cfg.set_value("player", "level_cap_tier", level_cap_tier)
@@ -88904,13 +89556,19 @@ func _load_game() -> void :
 	if active_pet not in owned_pets:
 		active_pet = str(owned_pets[0]) if not owned_pets.is_empty() else ""
 	auto_potion_on = bool(cfg.get_value("player", "auto_potion_on", true))
+	potion_choice = str(cfg.get_value("player", "potion_choice", "potion_small"))
+	if potion_choice not in ["potion_small", "potion_hp", "potion_large"]:
+		potion_choice = "potion_small"
 	auto_sp_on = bool(cfg.get_value("player", "auto_sp_on", true))
 	item_stacks = {}
 	var saved_stacks = cfg.get_value("player", "item_stacks", {}) if cfg.has_section_key("player", "item_stacks") else null
 	if saved_stacks is Dictionary:
 		for key in saved_stacks:
-			if not _stack_def(str(key)).is_empty() and int(saved_stacks[key]) > 0:
-				item_stacks[str(key)] = int(saved_stacks[key])
+			# Migrasi: stok Potion Pemula lokal (belum pernah tayang)
+			# menjadi Potion Kecil, tidak ada yang hangus.
+			var mkey: = "potion_small" if str(key) == "potion_beginner" else str(key)
+			if not _stack_def(mkey).is_empty() and int(saved_stacks[key]) > 0:
+				item_stacks[mkey] = int(item_stacks.get(mkey, 0)) + int(saved_stacks[key])
 
 
 
@@ -89040,7 +89698,7 @@ func _load_game() -> void :
 				"card": str(it.get("card", "")), 
 				"locked": bool(it.get("locked", false)), 
 				"sell_mark": bool(it.get("sell_mark", false)) and not bool(it.get("locked", false)), 
-				"crafted": bool(it.get("crafted", false))})
+				"crafted": bool(it.get("crafted", false)), "exclusive_job": str(it.get("exclusive_job", ""))})
 
 	locked_stacks = {}
 	var saved_locked = cfg.get_value("player", "locked_stacks", {})
@@ -89070,7 +89728,7 @@ func _load_game() -> void :
 				"ench_lv": int(it2.get("ench_lv", 0)), 
 				"card": str(it2.get("card", "")), 
 				"locked": bool(it2.get("locked", false)), 
-				"crafted": bool(it2.get("crafted", false))}
+				"crafted": bool(it2.get("crafted", false)), "exclusive_job": str(it2.get("exclusive_job", ""))}
 
 
 
@@ -89085,6 +89743,26 @@ func _load_game() -> void :
 					"armor": _clean_gear_item138(e138.get("armor", {}), "armor"), 
 					"seen": true}
 
+	# Migrasi sword (30 Des 2026): Swordmaster kini tipe sword.
+	# Dagger terpasang (termasuk preset job hunter) diganti sword
+	# setara, semua stat/refine/enchant/card dipertahankan persis.
+	# Dagger di tas tidak disentuh (senjata Assassin / bisa dijual).
+	var sword_map: = {"dagger_bronze": "sword_bronze",
+		"dagger_ember": "sword_ember", "dagger_frost": "sword_frost",
+		"dagger_solis": "sword_solis",
+		"dagger_set_bloodlord": "sword_set_bloodlord",
+		"dagger_set_frostbound": "sword_set_frostbound",
+		"dagger_set_stormcaller": "sword_set_stormcaller",
+		"dagger_set_radiant": "sword_set_radiant"}
+	if class_key == "hunter" and sword_map.has(
+			str(equipped["weapon"].get("key", ""))):
+		equipped["weapon"]["key"] = sword_map[
+			str(equipped["weapon"]["key"])]
+	if job_gear138.has("hunter"):
+		var hw: Dictionary = job_gear138["hunter"].get("weapon", {})
+		if sword_map.has(str(hw.get("key", ""))):
+			hw["key"] = sword_map[str(hw["key"])]
+			job_gear138["hunter"]["weapon"] = hw
 	_sync_job_gear138()
 	bot_collect = bool(cfg.get_value("bot", "collect", true))
 	bot_skill = bool(cfg.get_value("bot", "skill", true))
@@ -89158,6 +89836,13 @@ func _load_game() -> void :
 		if saved_adv_a is Dictionary and bool(saved_adv_a.get(cls, false))\
 		and bool(adv_unlocked.get(cls, false)):
 			adv_active[cls] = true
+	# Migrasi Paladin holy sword (30 Des 2026): save lama Paladin
+	# memakai mace; ubah ke holy sword setara. Saint sebaliknya.
+	_paladin_weapon_form(bool(adv_active.get("healer", false)))
+	_shadowblade_weapon_form(bool(adv_active.get("assassin", false)))
+	_ranger_weapon_form(bool(adv_active.get("huntress", false)))
+	_dragoon_weapon_form(bool(adv_active.get("hunter", false)))
+	_berserker_weapon_form(bool(adv_active.get("barbarian", false)))
 
 	daily_day171 = str(cfg.get_value("rewards171", "daily_day", ""))
 	daily_streak171 = clampi(int(cfg.get_value("rewards171", "daily_streak", 0)), 0, 9999)

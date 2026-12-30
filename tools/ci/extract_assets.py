@@ -312,6 +312,140 @@ def apply_paladin_frame_overrides(root, extract):
               f"{os.path.getsize(src)} bytes")
 
 
+
+# Ikon 3 potion HP (30 Des 2026): item_potion_small/hp/large
+# 96x96. Upload manual ke assets_override/items/consumables/
+# dengan nama persis. Menimpa ikon lama di
+# assets/items/consumables/; .import lama dihapus recover_images,
+# Godot import ulang. Tanpa upload, ikon Kecil/Besar kosong dan
+# Sedang memakai gambar lama (jangan rilis sebelum terverifikasi).
+POTION_ICON_OVERRIDES = ['item_potion_small.png',
+                         'item_potion_hp.png',
+                         'item_potion_large.png']
+
+POTION_ICON_IMPORTS = {
+    'item_potion_small.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://dusvfa5v2oreh"\npath="res://.godot/imported/item_potion_small.png-7ce02c0eb988eb5583b04ad95892b956.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/items/consumables/item_potion_small.png"\ndest_files=["res://.godot/imported/item_potion_small.png-7ce02c0eb988eb5583b04ad95892b956.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n',
+    'item_potion_hp.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://dnrebcq3kag7o"\npath="res://.godot/imported/item_potion_hp.png-177550e904c69f9079d8fb6ce32cbd1f.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/items/consumables/item_potion_hp.png"\ndest_files=["res://.godot/imported/item_potion_hp.png-177550e904c69f9079d8fb6ce32cbd1f.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n',
+    'item_potion_large.png': '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://b1umein1kvt6q"\npath="res://.godot/imported/item_potion_large.png-4d185324beb094493248af61f09c5991.ctex"\nmetadata={\n"vram_texture": false\n}\n\n[deps]\n\nsource_file="res://assets/items/consumables/item_potion_large.png"\ndest_files=["res://.godot/imported/item_potion_large.png-4d185324beb094493248af61f09c5991.ctex"]\n\n[params]\n\ncompress/mode=1\ncompress/high_quality=false\ncompress/high_quality_mode=0\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=0\ncompress/channel_pack=0\nmipmaps/generate=false\nmipmaps/limit=-1\nmipmaps/preserve_alpha_test_coverage=false\nmipmaps/alpha_test_threshold=0.5\nroughness/mode=0\nroughness/src_normal=""\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n',
+}
+
+def apply_potion_icon_overrides(root, extract):
+    dst_dir = os.path.join(extract, "assets", "items", "consumables")
+    for name in POTION_ICON_OVERRIDES:
+        src = os.path.join(root, "assets_override", "items",
+                           "consumables", name)
+        if not os.path.exists(src):
+            print(f"WARN potion icon override missing: {name}")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        with open(os.path.join(dst_dir, name + ".import"), "w") as f:
+            f.write(POTION_ICON_IMPORTS[name])
+        print(f"potion icon override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+
+# Ikon material elite/boss (30 Des 2026): 20 Boss Core per region
+# + Ember/Aegis Ore, siluet beda tiap jenis (sebelumnya recolor
+# bentuk hati/kepala naga yang sama). Upload manual nama persis ke
+# assets_override/items/boss_cores/ dan .../items/materials/.
+# Menimpa PNG pack asal; .import lama dihapus recover_images,
+# Godot import ulang. Tanpa upload, ikon lama tetap tampil.
+BOSS_MATERIAL_ICON_OVERRIDES = {
+    "boss_cores": ["mat_boss_core.png"] + [
+        "mat_boss_core_%d.png" % i for i in range(20)],
+    "materials": ["item_ember_ore.png", "item_aegis_ore.png"],
+}
+
+def apply_boss_material_icon_overrides(root, extract):
+    for sub, names in BOSS_MATERIAL_ICON_OVERRIDES.items():
+        dst_dir = os.path.join(extract, "assets", "items", sub)
+        for name in names:
+            src = os.path.join(root, "assets_override", "items",
+                               sub, name)
+            if not os.path.exists(src):
+                print(f"WARN boss material icon missing: {sub}/{name}")
+                continue
+            os.makedirs(dst_dir, exist_ok=True)
+            shutil.copy(src, os.path.join(dst_dir, name))
+            print(f"boss material icon override: {sub}/{name} "
+                  f"{os.path.getsize(src)} bytes")
+
+
+# Ikon sword Swordmaster (30 Des 2026): 8 PNG 80x80 tipe
+# senjata baru "sword" (sebelumnya Swordmaster berbagi dagger
+# Assassin). Upload manual nama persis ke
+# assets_override/items/gear/sword/. Masuk pack ke
+# assets/items/gear/sword/ (folder baru, tidak ada di pack asal);
+# .import dibuat CI. Tanpa upload, ikon sword kosong - jangan
+# rilis sebelum terverifikasi byte-per-byte.
+SWORD_ICON_OVERRIDES = [
+    'gear_sword_bronze.png', 'gear_sword_ember.png',
+    'gear_sword_frost.png', 'gear_sword_solis.png',
+    'gear_sword_set_bloodlord.png', 'gear_sword_set_frostbound.png',
+    'gear_sword_set_stormcaller.png', 'gear_sword_set_radiant.png']
+
+def apply_sword_icon_overrides(root, extract):
+    dst_dir = os.path.join(extract, "assets", "items", "gear", "sword")
+    for name in SWORD_ICON_OVERRIDES:
+        src = os.path.join(root, "assets_override", "items",
+                           "gear", "sword", name)
+        if not os.path.exists(src):
+            print(f"WARN sword icon missing: {name}")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        print(f"sword icon override: {name} "
+              f"{os.path.getsize(src)} bytes")
+
+
+# Ikon kusarigama Shadowblade (30 Des 2026): 8 PNG 80x80 tipe
+# senjata baru "kusarigama" (sebelumnya Shadowblade berbagi dagger
+# Assassin). Upload manual nama persis ke
+# assets_override/items/gear/kusarigama/. Masuk pack ke
+# assets/items/gear/kusarigama/; .import dibuat CI. Tanpa upload,
+# ikon kusarigama kosong - jangan rilis sebelum terverifikasi.
+KUSARIGAMA_ICON_OVERRIDES = [
+    'gear_kusarigama_bronze.png', 'gear_kusarigama_ember.png',
+    'gear_kusarigama_frost.png', 'gear_kusarigama_solis.png',
+    'gear_kusarigama_set_bloodlord.png',
+    'gear_kusarigama_set_frostbound.png',
+    'gear_kusarigama_set_stormcaller.png',
+    'gear_kusarigama_set_radiant.png']
+
+def apply_kusarigama_icon_overrides(root, extract):
+    dst_dir = os.path.join(extract, "assets", "items", "gear",
+                           "kusarigama")
+    for name in KUSARIGAMA_ICON_OVERRIDES:
+        src = os.path.join(root, "assets_override", "items",
+                           "gear", "kusarigama", name)
+        if not os.path.exists(src):
+            print(f"WARN kusarigama icon missing: {name}")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        print(f"kusarigama icon override: {name} "
+              f"{os.path.getsize(src)} bytes")
+
+
+# Ikon crossbow/spear/twin_axe (30 Des 2026): 24 PNG 80x80.
+# Upload manual ke assets_override/items/gear/<type>/ nama persis.
+RDB_ICON_OVERRIDES = {
+ 'crossbow': ['gear_crossbow_wood.png','gear_crossbow_ember.png','gear_crossbow_frost.png','gear_crossbow_zephyr.png','gear_crossbow_set_bloodlord.png','gear_crossbow_set_frostbound.png','gear_crossbow_set_stormcaller.png','gear_crossbow_set_radiant.png'],
+ 'spear': ['gear_spear_bronze.png','gear_spear_ember.png','gear_spear_frost.png','gear_spear_solis.png','gear_spear_set_bloodlord.png','gear_spear_set_frostbound.png','gear_spear_set_stormcaller.png','gear_spear_set_radiant.png'],
+ 'twin_axe': ['gear_twin_axe_stone.png','gear_twin_axe_ember.png','gear_twin_axe_frost.png','gear_twin_axe_magma.png','gear_twin_axe_set_bloodlord.png','gear_twin_axe_set_frostbound.png','gear_twin_axe_set_stormcaller.png','gear_twin_axe_set_radiant.png']}
+
+def apply_rdb_icon_overrides(root, extract):
+    for typ, names in RDB_ICON_OVERRIDES.items():
+        dst_dir = os.path.join(extract, "assets", "items", "gear", typ)
+        for name in names:
+            src = os.path.join(root, "assets_override", "items", "gear", typ, name)
+            if not os.path.exists(src):
+                print(f"WARN rdb icon missing: {name}")
+                continue
+            os.makedirs(dst_dir, exist_ok=True)
+            shutil.copy(src, os.path.join(dst_dir, name))
+            print(f"rdb icon override: {name} {os.path.getsize(src)} bytes")
+
 if __name__ == "__main__":
     extract_pack(PACK, EXTRACT)
     recover_images(EXTRACT)
@@ -319,4 +453,9 @@ if __name__ == "__main__":
     apply_title_override(ROOT, EXTRACT)
     apply_vfx_override(ROOT, EXTRACT)
     apply_paladin_frame_overrides(ROOT, EXTRACT)
+    apply_potion_icon_overrides(ROOT, EXTRACT)
+    apply_boss_material_icon_overrides(ROOT, EXTRACT)
+    apply_sword_icon_overrides(ROOT, EXTRACT)
+    apply_kusarigama_icon_overrides(ROOT, EXTRACT)
+    apply_rdb_icon_overrides(ROOT, EXTRACT)
     _derive_dive_layers(ROOT, EXTRACT)
