@@ -504,6 +504,24 @@ def apply_darkwraith_overrides(root, extract):
         print(f"darkwraith override applied: {name} "
               f"{os.path.getsize(src)} bytes")
 
+# Verdant tahap 1 (v3.24, 30 Des 2026): kolam hutan + 4 batu
+# pijakan upload manual ke assets_override/world/scenery/ nama
+# persis (daftar eksplisit 5) masuk ke assets/world/scenery/.
+VERDANT_SCENERY_OVERRIDES = ['verdant_forest_pond.png', 'verdant_stepping_stone_0.png', 'verdant_stepping_stone_1.png', 'verdant_stepping_stone_2.png', 'verdant_stepping_stone_3.png']
+
+def apply_verdant_scenery_overrides(root, extract):
+    dst_dir = os.path.join(extract, "assets", "world", "scenery")
+    for name in VERDANT_SCENERY_OVERRIDES:
+        src = os.path.join(root, "assets_override", "world",
+                           "scenery", name)
+        if not os.path.exists(src):
+            print(f"WARN verdant scenery override missing: {name}")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        print(f"verdant scenery override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+
 if __name__ == "__main__":
     extract_pack(PACK, EXTRACT)
     recover_images(EXTRACT)
@@ -518,4 +536,5 @@ if __name__ == "__main__":
     apply_rdb_icon_overrides(ROOT, EXTRACT)
     apply_shadowblade_overrides(ROOT, EXTRACT)
     apply_darkwraith_overrides(ROOT, EXTRACT)
+    apply_verdant_scenery_overrides(ROOT, EXTRACT)
     _derive_dive_layers(ROOT, EXTRACT)

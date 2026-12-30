@@ -50,7 +50,33 @@ const RIVER: = Rect2i(12, 3, 4, 47)
 const BRIDGES: = [
 	["bridge_north", Rect2i(11, 11, 6, 2)], 
 	["bridge_center", Rect2i(11, 24, 6, 2)], 
-	["bridge_south", Rect2i(11, 37, 6, 2)], 
+]
+
+# Penyeberangan batu pijakan sementara (prosedural di main.gd,
+# margin collision 28, lebih sempit dari jembatan 56).
+const STEPPING_STONES: = [Vector2(1856, 1478), Vector2(2192, 1478)]
+const CROSSING_MARGINS: = [56.0, 56.0, 28.0]
+
+# Tahap 1 (30 Des 2026): cerminan MAP_LAYOUTS[0] di main.gd.
+# Sungai meliuk landai + kolam rawa barat; jalan berkelok.
+const RIVER_POINTS: = [
+	Vector2(2030, -760), Vector2(1985, -560), Vector2(1995, -300), Vector2(2024, 22), 
+	Vector2(2065, 200), Vector2(2080, 400), Vector2(2050, 580), Vector2(2024, 750), 
+	Vector2(1985, 930), Vector2(1975, 1120), Vector2(2010, 1300), Vector2(2050, 1478), 
+	Vector2(2090, 1660), Vector2(2100, 1850), Vector2(2060, 2050), Vector2(2040, 2280), 
+]
+const POND_CENTER: = Vector2(1680, 1580)
+const POND_RADII: = Vector2(148, 102)
+const POND_CHANNEL_POINTS: = [
+	Vector2(1800, 1586), Vector2(1862, 1592), Vector2(1918, 1614), Vector2(1952, 1642), Vector2(1978, 1670), 
+]
+const POND_CHANNEL_HALF: = 26.0
+const PATH_POINTS: = [
+	[Vector2(1464, 750), Vector2(1580, 728), Vector2(1720, 742), Vector2(1856, 750)], 
+	[Vector2(2192, 750), Vector2(2420, 720), Vector2(2680, 742), Vector2(2960, 718), Vector2(3260, 744), Vector2(3560, 728), Vector2(3816, 750)], 
+	[Vector2(2640, -370), Vector2(2615, -80), Vector2(2660, 260), Vector2(2635, 560), Vector2(2680, 742), Vector2(2655, 1040), Vector2(2685, 1380), Vector2(2660, 1680), Vector2(2640, 1926)], 
+	[Vector2(1464, 750), Vector2(1525, 1010), Vector2(1495, 1280), Vector2(1545, 1540), Vector2(1570, 1780)], 
+	[Vector2(2660, 1680), Vector2(2960, 1590), Vector2(3260, 1620), Vector2(3440, 1450), Vector2(3550, 1250)], 
 ]
 
 
@@ -63,26 +89,26 @@ const PORTALS: = [
 
 
 const TRAILS: Array[Rect2i] = [
-	Rect2i(24, 5, 2, 41), 
 	Rect2i(4, 24, 7, 2), 
 	Rect2i(17, 24, 29, 2), 
-	Rect2i(5, 11, 2, 29), 
-	Rect2i(7, 11, 4, 2), 
-	Rect2i(7, 37, 4, 2), 
+	Rect2i(24, 5, 2, 41), 
+	Rect2i(5, 11, 2, 14), 
 	Rect2i(17, 11, 7, 2), 
-	Rect2i(17, 37, 7, 2), 
+	Rect2i(5, 26, 2, 18), 
+	Rect2i(24, 37, 12, 2), 
+	Rect2i(7, 11, 10, 2), 
 ]
 
 
 const ZONES: = [
-	{"id": "west_north", "species": "venom_slime", "lv": Vector2i(1, 2), "rect": Rect2i(2, 5, 9, 17), "count": 6}, 
-	{"id": "west_south", "species": "thornshroom", "lv": Vector2i(1, 3), "rect": Rect2i(2, 28, 9, 18), "count": 6}, 
-	{"id": "north_a", "species": "thornshroom", "lv": Vector2i(2, 3), "rect": Rect2i(17, 5, 14, 17), "count": 6}, 
-	{"id": "north_b", "species": "gloomrat", "lv": Vector2i(3, 4), "rect": Rect2i(31, 5, 16, 17), "count": 7}, 
-	{"id": "center", "species": "ember_hellhound", "lv": Vector2i(2, 3), "rect": Rect2i(17, 22, 14, 6), "count": 4}, 
-	{"id": "east_gate", "species": "briarboar", "lv": Vector2i(4, 5), "rect": Rect2i(31, 22, 16, 6), "count": 4}, 
-	{"id": "south_a", "species": "ember_wolf", "lv": Vector2i(3, 5), "rect": Rect2i(17, 28, 14, 18), "count": 6}, 
-	{"id": "south_b", "species": "ember_hellhound", "lv": Vector2i(3, 5), "rect": Rect2i(31, 28, 16, 18), "count": 7}, 
+	{"id": "rawa_barat", "species": "venom_slime", "lv": Vector2i(1, 2), "rect": Rect2i(2, 5, 9, 17), "count": 6}, 
+	{"id": "rawa_barat", "species": "thornshroom", "lv": Vector2i(1, 3), "rect": Rect2i(2, 28, 9, 18), "count": 6}, 
+	{"id": "tengah_utara", "species": "thornshroom", "lv": Vector2i(2, 3), "rect": Rect2i(17, 5, 14, 17), "count": 6}, 
+	{"id": "timur_laut", "species": "gloomrat", "lv": Vector2i(3, 4), "rect": Rect2i(31, 5, 16, 23), "count": 7}, 
+	{"id": "timur_laut", "species": "briarboar", "lv": Vector2i(4, 5), "rect": Rect2i(31, 5, 16, 23), "count": 4}, 
+	{"id": "tenggara", "species": "ember_hellhound", "lv": Vector2i(2, 3), "rect": Rect2i(17, 22, 14, 6), "count": 4}, 
+	{"id": "tenggara", "species": "ember_hellhound", "lv": Vector2i(3, 5), "rect": Rect2i(17, 28, 30, 18), "count": 7}, 
+	{"id": "tenggara", "species": "ember_wolf", "lv": Vector2i(3, 5), "rect": Rect2i(17, 28, 30, 18), "count": 6}, 
 ]
 
 const MIN_SPAWN_GAP: = 3.5

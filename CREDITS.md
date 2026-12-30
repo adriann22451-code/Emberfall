@@ -107,3 +107,11 @@ klaim sprite ini bebas hak komersial.
 ZIP dan dipakai apa adanya untuk ketiga summon Dark Legion.
 Nama generator dan izin penggunaan komersial belum dikonfirmasi;
 jangan klaim sprite ini bebas hak komersial.
+
+## Aset Verdant Forest tahap 1 (v3.24, 30 Des 2026)
+
+Kolam hutan `verdant_forest_pond.png` dan 4 batu pijakan
+`verdant_stepping_stone_0..3.png` dibuat dengan Muse Image
+atas permintaan Zico, lalu dibersihkan lokal. Izin penggunaan
+komersial Muse Image belum terkonfirmasi; jangan klaim aset
+ini bebas hak komersial.

@@ -3300,26 +3300,27 @@ const MAP_LAYOUTS: = [
 		"kind": "verdant_layout151", "seed": 150, 
 		"stream": true, "path_width": 112.0, 
 		"paths": [
-			[Vector2(2640, -370), Vector2(2640, 1926)], 
-			[Vector2(1464, 750), Vector2(1856, 750)], 
-			[Vector2(2192, 750), Vector2(3816, 750)], 
-			[Vector2(1576, -34), Vector2(1576, 1590)], 
-			[Vector2(1632, 22), Vector2(1856, 22)], 
-			[Vector2(1632, 1478), Vector2(1856, 1478)], 
-			[Vector2(2192, 22), Vector2(2584, 22)], 
-			[Vector2(2192, 1478), Vector2(2584, 1478)], 
+			[Vector2(1464, 750), Vector2(1580, 728), Vector2(1720, 742), Vector2(1856, 750)], 
+			[Vector2(2192, 750), Vector2(2420, 720), Vector2(2680, 742), Vector2(2960, 718), Vector2(3260, 744), Vector2(3560, 728), Vector2(3816, 750)], 
+			[Vector2(2640, -370), Vector2(2615, -80), Vector2(2660, 260), Vector2(2635, 560), Vector2(2680, 742), Vector2(2655, 1040), Vector2(2685, 1380), Vector2(2660, 1680), Vector2(2640, 1926)], 
+			[Vector2(1464, 750), Vector2(1525, 1010), Vector2(1495, 1280), Vector2(1545, 1540), Vector2(1570, 1780)], 
+			[Vector2(2660, 1680), Vector2(2960, 1590), Vector2(3260, 1620), Vector2(3440, 1450), Vector2(3550, 1250)], 
 		], 
 		"hazards": [
 			{"kind": "ribbon", "half": 112.0, "points": [
-				Vector2(1992, -760), Vector2(2062, -300), Vector2(2024, 22), Vector2(1976, 386), Vector2(2024, 750), Vector2(2072, 1114), Vector2(2024, 1478), Vector2(1980, 1850), Vector2(2048, 2280)]}, 
+				Vector2(2030, -760), Vector2(1985, -560), Vector2(1995, -300), Vector2(2024, 22), Vector2(2065, 200), Vector2(2080, 400), Vector2(2050, 580), Vector2(2024, 750), Vector2(1985, 930), Vector2(1975, 1120), Vector2(2010, 1300), Vector2(2050, 1478), Vector2(2090, 1660), Vector2(2100, 1850), Vector2(2060, 2050), Vector2(2040, 2280)]}, 
+			{"kind": "ellipse", "center": Vector2(1680, 1580), 
+				"radii": Vector2(148, 102)}, 
+			{"kind": "ribbon", "half": 26.0, "points": [
+				Vector2(1800, 1586), Vector2(1862, 1592), Vector2(1918, 1614), Vector2(1952, 1642), Vector2(1978, 1670)]}, 
 		], 
 		"crossings": [
-			[Vector2(1856, 22), Vector2(2192, 22)], 
-			[Vector2(1856, 750), Vector2(2192, 750)], 
-			[Vector2(1856, 1478), Vector2(2192, 1478)], 
+			[Vector2(1856, 22), Vector2(2192, 22), {"kind": "bridge", "margin": 56.0}], 
+			[Vector2(1856, 750), Vector2(2192, 750), {"kind": "bridge", "margin": 56.0}], 
+			[Vector2(1856, 1478), Vector2(2192, 1478), {"kind": "stones", "margin": 28.0}], 
 		], 
-		"ponds": [], 
-		"pond_scales": [], 
+		"ponds": [Vector2(1680, 1580)], 
+		"pond_scales": [0.75], 
 		"boss": Vector2(3550, 1250), 
 		"clearings": [[Vector2(3550, 1250), 120.0], 
 			[Vector2(3000, 300), 100.0]], 
@@ -3779,7 +3780,7 @@ const MAP_LAYOUTS: = [
 
 const REGIONS: = [
 	{"name": "Hutan Verdant", "lv": [1, 5], "element": "Alam", "biome": "verdant", 
-		"desc": "Sungai barat, 3 jembatan, trail tanah\nelite Terramorg", "color": Color(0.35, 0.85, 0.45), 
+		"desc": "Sungai barat, 2 jembatan + batu pijakan, trail tanah\nelite Terramorg", "color": Color(0.35, 0.85, 0.45), 
 		"ground": Color(0.16, 0.36, 0.24, 0.78), "patch1": Color(0.24, 0.44, 0.26, 0.55), 
 		"patch2": Color(0.42, 0.34, 0.2, 0.42), "path1": Color(0.45, 0.36, 0.23, 0.72), 
 		"path2": Color(0.54, 0.43, 0.28, 0.72), "tree_tint": Color(1, 1, 1), 
@@ -5772,7 +5773,7 @@ const TEX: = {
 	"witch_ruins": "res://assets/zones/witchwood/landmarks/witch_ruins.png", 
 	"witch_wisp": "res://assets/zones/witchwood/landmarks/witch_wisp.png", 
 	"witch_signpost": "res://assets/zones/witchwood/landmarks/witch_signpost.png", 
-	"rock": "res://assets/zones/verdant/props/env_rock.png", "pond": "res://assets/world/scenery/env_pond.png", 
+	"rock": "res://assets/zones/verdant/props/env_rock.png", "pond": "res://assets/world/scenery/env_pond.png", "verdant_pond": "res://assets/world/scenery/verdant_forest_pond.png", 
 	"bush": "res://assets/zones/verdant/props/env_bush.png", 
 "sign": "res://assets/world/scenery/env_sign.png", 
 
@@ -6135,6 +6136,8 @@ func _cam_zoom170() -> float:
 	return CAMERA_ZOOM_NEAR170 if cam_near170 else CAMERA_ZOOM
 
 func _view_rect74(margin: = 120.0) -> Rect2:
+	if shot_full151:
+		return Rect2(1100, -800, 3200, 3200)
 	var half: = VIEW / (_cam_zoom170() * 2.0) + Vector2(margin, margin)
 	return Rect2(camera.position - half, half * 2.0) if camera else Rect2(-2000, -2000, 6000, 6000)
 var language: = "en"
@@ -6143,6 +6146,7 @@ var settings_panel: PanelContainer
 var settings_ui: Array = []
 var settings_note: Label
 var cam_near170: = false
+var shot_full151: = false
 
 var story_cinema_seen2: = false
 var tutorial65_done: = false
@@ -6330,6 +6334,8 @@ var zone: = "town"
 var ground_ref: Node2D
 var pond_node: Node2D
 var pond_life_node: Node2D
+var verdant_pond_node: Node2D
+var verdant_pond_life_node: Node2D
 var grass_town_node: Node2D
 var grass_forest_node: Node2D
 var forest_stream_node: Node2D
@@ -7191,7 +7197,7 @@ const TEXT_PAIRS: = {
 }
 const REGION_NAME_EN: = ["Verdant Forest", "Ashdune Wastes", "Wyvern Steppe", "Cursed Moors", "Frostpeak Mountains", "Gloomfen Haunted Lake", "Ember Caldera", "Witchwood Hollow", "Aetherion Sky Ruins", "Drakemourn Graveyard", "Thornspire Highlands", "Vhaldorn Cathedral Ruins", "Ashkar Bastion Ruins", "Noctharne Royal Ruins", "Morgath Blighted Wilds", "Sablemere Drowned Court", "Thalorion Starfall Crater", "Vaelthrone Ashen Crown", "Xalvorn Abyssal Rift", "Eryndal Celestial Sanctum"]
 const REGION_ELEMENT_EN: = ["Nature", "Sand", "Savanna", "Curse", "Ice", "Dark", "Fire", "Arcane", "Lightning", "Bone", "Thorn", "Cathedral", "Iron", "Royal", "Blight", "Water", "Star", "Ash", "Abyss", "Celestial"]
-const REGION_DESC_EN: = ["West river, 3 bridges, dirt trails\nelite Terramorg", "Central oasis, cross+ring trails\nelite Dunemaw", "West river, 3 bridges, dirt trails\nelite Ignivar", "Altar hub, cross+ring mud trails\nelite Morvain, demon-tree cave", "Frozen lake, cannot be crossed, elite Thalassyr\nthin ring trail + 4 portal arms", "Haunted lake, elite Umbraath\nlamp-lit ring trail around the lake", "Closed lava ring, 4 stone bridges\ncross trails, elite Ignivaroth", "Violet rune circle, elite Elder Leshen\nteal lake southeast, cross trails", "Open sky ruins, elite Voltharion\nno roads, bridges or rivers", "Open bone graveyard, elite Ossivane\nno roads, rivers or bridges", "Open thorn highlands, elite Malachar\nno rivers, bridges or roads", "Open cathedral ruins, elite Malphas\nno rivers, bridges or roads", "Open iron bastion ruins, elite Varghul\nno rivers, bridges or roads", "Dark royal palace, central throne, elite Vaelgor\nprocession carpet + four palace wings", "Cursed heart tree, elite Vesskar\nspore crater + leviathan bones, no roads", "Drowned court, elite Queen Sableth\ntidal rotunda + S-shaped channel", "Starfall crater, elite King Thalorion\nstar core + diagonal impact scar", "Ashen crown, elite Emperor Vaelthrone\ncrown throne + southern ash fan", "Abyssal rift, elite Archon Xalvorn\nrift maw + branching vertical scar", "Celestial sanctum, elite Seraphon Eryndal\nsun throne + dawn wings"]
+const REGION_DESC_EN: = ["West river, 2 bridges + stepping stones, dirt trails\nelite Terramorg", "Central oasis, cross+ring trails\nelite Dunemaw", "West river, 3 bridges, dirt trails\nelite Ignivar", "Altar hub, cross+ring mud trails\nelite Morvain, demon-tree cave", "Frozen lake, cannot be crossed, elite Thalassyr\nthin ring trail + 4 portal arms", "Haunted lake, elite Umbraath\nlamp-lit ring trail around the lake", "Closed lava ring, 4 stone bridges\ncross trails, elite Ignivaroth", "Violet rune circle, elite Elder Leshen\nteal lake southeast, cross trails", "Open sky ruins, elite Voltharion\nno roads, bridges or rivers", "Open bone graveyard, elite Ossivane\nno roads, rivers or bridges", "Open thorn highlands, elite Malachar\nno rivers, bridges or roads", "Open cathedral ruins, elite Malphas\nno rivers, bridges or roads", "Open iron bastion ruins, elite Varghul\nno rivers, bridges or roads", "Dark royal palace, central throne, elite Vaelgor\nprocession carpet + four palace wings", "Cursed heart tree, elite Vesskar\nspore crater + leviathan bones, no roads", "Drowned court, elite Queen Sableth\ntidal rotunda + S-shaped channel", "Starfall crater, elite King Thalorion\nstar core + diagonal impact scar", "Ashen crown, elite Emperor Vaelthrone\ncrown throne + southern ash fan", "Abyssal rift, elite Archon Xalvorn\nrift maw + branching vertical scar", "Celestial sanctum, elite Seraphon Eryndal\nsun throne + dawn wings"]
 const RARITY_NAME_ID: = ["Biasa", "Langka", "Epik", "Legendaris"]
 const ITEM_NAME_EN: = {
 	"elixir": "Grand Elixir", "tonic_atk": "Fire Tonic", "tonic_def": "Shield Tonic", 
@@ -9153,11 +9159,25 @@ class Ground:
 			18: return xal_ground177
 			19: return ery_ground178
 			_: return ground_tex
-	func _path_ribbon(points: Array, rd: Dictionary, seed_v: float, 
-			width: = 56.0) -> void :
+	func _path_ribbon(points_in: Array, rd: Dictionary, seed_v: float, 
+			width: = 56.0, fade_end151: = false) -> void :
 
 
 
+		var points: Array = points_in
+		if main_ref and main_ref.region_idx == 0 and points_in.size() > 2:
+			points = []
+			for si151 in range(points_in.size() - 1):
+				var p0151: Vector2 = points_in[maxi(si151 - 1, 0)]
+				var p1151: Vector2 = points_in[si151]
+				var p2151: Vector2 = points_in[si151 + 1]
+				var p3151: Vector2 = points_in[mini(si151 + 2, points_in.size() - 1)]
+				for k151 in range(8):
+					var u151: = float(k151) / 8.0
+					var u2151: = u151 * u151
+					var u3151: = u2151 * u151
+					points.append(0.5 * ((2.0 * p1151) + (-p0151 + p2151) * u151 + (2.0 * p0151 - 5.0 * p1151 + 4.0 * p2151 - p3151) * u2151 + (-p0151 + 3.0 * p1151 - 3.0 * p2151 + p3151) * u3151))
+			points.append(points_in[points_in.size() - 1])
 		var pts: = PackedVector2Array()
 		var dists21: = PackedFloat32Array()
 		var dist_acc: = 0.0
@@ -9176,8 +9196,11 @@ class Ground:
 				var u: = float(k) / float(steps)
 				var d43: = dist_acc + seg_len * u
 				var env43: = sin(PI * clampf(d43 / maxf(total_len43, 1.0), 0.0, 1.0))
+				var wob_scale151: = 0.12 if main_ref\
+					and main_ref.region_idx == 0 else 1.0
 				var wob: = (sin(d43 * 0.0085 + seed_v) * 30.0
-					+ sin(d43 * 0.021 + seed_v * 2.3) * 9.0) * env43
+					+ sin(d43 * 0.021 + seed_v * 2.3) * 9.0)\
+					* env43 * wob_scale151
 				pts.append(a.lerp(b, u) + perp * wob)
 				dists21.append(dist_acc + seg_len * u)
 			dist_acc += seg_len
@@ -9226,7 +9249,33 @@ class Ground:
 					suvs14.append(pt14 / 224.0)
 			var sc14: = ptint14
 			sc14.a = float(layer[1])
-			draw_colored_polygon(strip14, sc14, suvs14, ptex14)
+			if fade_end151:
+				# Ujung cabang memudar bertahap ke rumput:
+				# alpha + lebar menyusut di 320 unit terakhir.
+				for qi151 in range(pts.size() - 1):
+					var dqa151: = dists21[qi151]
+					var dqb151: = dists21[qi151 + 1]
+					var fa151: = clampf((total_len43 - dqa151) / 320.0, 0.0, 1.0)
+					var fb151: = clampf((total_len43 - dqb151) / 320.0, 0.0, 1.0)
+					if fb151 <= 0.001:
+						continue
+					var wa151: = hw14 * (0.3 + 0.7 * fa151)
+					var wb151: = hw14 * (0.3 + 0.7 * fb151)
+					var da151: Vector2 = pts[mini(qi151 + 1, pts.size() - 1)] - pts[maxi(qi151 - 1, 0)]
+					var db151: Vector2 = pts[mini(qi151 + 2, pts.size() - 1)] - pts[qi151]
+					var pa151: = Vector2(-da151.y, da151.x).normalized() if da151.length() > 0.01 else Vector2.RIGHT
+					var pb151: = Vector2(-db151.y, db151.x).normalized() if db151.length() > 0.01 else Vector2.RIGHT
+					var quad151: = PackedVector2Array([
+						pts[qi151] + pa151 * wa151, pts[qi151 + 1] + pb151 * wb151,
+						pts[qi151 + 1] - pb151 * wb151, pts[qi151] - pa151 * wa151])
+					var quv151: = PackedVector2Array()
+					for qp151 in quad151:
+						quv151.append(qp151 / 224.0)
+					var qc151: = sc14
+					qc151.a *= fa151 * fa151 * (3.0 - 2.0 * fa151)
+					draw_colored_polygon(quad151, qc151, quv151, ptex14)
+			else:
+				draw_colored_polygon(strip14, sc14, suvs14, ptex14)
 
 		for i14 in range(pts.size()):
 			var d14: Vector2 = pts[mini(i14 + 1, pts.size() - 1)]\
@@ -9256,8 +9305,16 @@ class Ground:
 					if d151.length() > 0.01 else Vector2.RIGHT
 					rut151.append(pts[i151] + pp151 * side151\
 					* width * 0.22)
-				draw_polyline(rut151, Color(0.3, 0.22, 0.13, 0.35), 
-					7.0, true)
+				if fade_end151:
+					for ri151 in range(rut151.size() - 1):
+						var rf151: = clampf((total_len43 - dists21[ri151]) / 320.0, 0.0, 1.0)
+						if rf151 <= 0.001:
+							continue
+						draw_line(rut151[ri151], rut151[ri151 + 1], 
+							Color(0.3, 0.22, 0.13, 0.35 * rf151 * rf151), 7.0 * (0.3 + 0.7 * rf151), true)
+				else:
+					draw_polyline(rut151, Color(0.3, 0.22, 0.13, 0.35), 
+						7.0, true)
 			for i151 in range(0, pts.size(), 2):
 				var off151: = _noise1(seed_v + 31.0, i151)\
 				* width * 0.3
@@ -9801,16 +9858,21 @@ class Ground:
 			for pi in range(layout.paths.size()):
 				_path_ribbon(layout.paths[pi], rd, 
 					float(layout.seed) + pi * 13.7, 
-					float(layout.get("path_width", 56.0)))
+					float(layout.get("path_width", 56.0)), 
+					main_ref.region_idx == 0 and pi >= 3)
 			for pi43 in range(layout.paths.size()):
-				for pt43 in layout.paths[pi43]:
-					var jr43: = float(layout.get("path_width", 56.0)) * 0.62
+				for pti43 in range(layout.paths[pi43].size()):
+					if main_ref.region_idx == 0 and pi43 >= 3 \
+							and pti43 == layout.paths[pi43].size() - 1:
+						continue
+					var pt43: Vector2 = layout.paths[pi43][pti43]
+					var jr43: = float(layout.get("path_width", 56.0)) * (0.34 if main_ref.region_idx == 0 else 0.62)
 					draw_colored_polygon(_blob_pts(pt43, jr43, jr43 * 0.8, 
 						float(layout.seed) + pi43 * 3.7, 0.3), 
-						Color(rd.path1, 0.5))
+						Color(rd.path1, 0.28 if main_ref.region_idx == 0 else 0.5))
 					draw_colored_polygon(_blob_pts(pt43, jr43 * 0.66, 
 						jr43 * 0.52, float(layout.seed) + pi43 * 5.1, 0.34), 
-						Color(rd.path2, 0.42))
+						Color(rd.path2, 0.24 if main_ref.region_idx == 0 else 0.42))
 			if main_ref.region_idx == 3:
 				_cursed_trail154()
 			if main_ref.region_idx == 4:
@@ -10117,8 +10179,17 @@ class Minimap:
 				draw_arc(cp, rr, 0, TAU, 48, Color(hz_hi, 0.9), 
 					1.8 * wmul, true)
 		for cr in layout.crossings:
-			draw_line(_pt(cr[0], origin, span), _pt(cr[1], origin, span), 
-				Color(0.72, 0.55, 0.34, 0.95), 3.0 * wmul, true)
+			var cr_kind151: = str(cr[2].get("kind", "bridge"))\
+				if cr.size() > 2 and cr[2] is Dictionary else "bridge"
+			if cr_kind151 == "stones":
+				for si151 in range(7):
+					var sp151: = Vector2(cr[0]).lerp(Vector2(cr[1]), 
+						(float(si151) + 0.5) / 7.0)
+					draw_circle(_pt(sp151, origin, span), 2.0 * wmul, 
+						Color(0.62, 0.64, 0.6, 0.95))
+			else:
+				draw_line(_pt(cr[0], origin, span), _pt(cr[1], origin, span), 
+					Color(0.72, 0.55, 0.34, 0.95), 3.0 * wmul, true)
 	func _draw() -> void :
 		var title: = "EMBERFALL"
 		if main_ref.zone == "forest":
@@ -10409,11 +10480,12 @@ class PondLife:
 	var fish_tex: Array = []
 	var frog_sprite: Sprite2D
 	var frog_tex: Array = []
+	var compact151: = false
 	func _ready() -> void :
 		var lily: = Sprite2D.new()
 		lily.texture = load("res://assets/world/scenery/pond_lily.png")
 		lily.position = Vector2(-54, 20)
-		lily.scale = Vector2.ONE * 0.52
+		lily.scale = Vector2.ONE * (0.3 if compact151 else 0.52)
 		lily.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(lily)
 		for fd in FISH_DEFS:
@@ -10421,17 +10493,18 @@ class PondLife:
 				load(preload("res://scripts/asset_paths.gd").p(fd.tex[1]))])
 			var sp: = Sprite2D.new()
 			sp.texture = fish_tex[-1][0]
-			sp.scale = Vector2.ONE * 0.46
+			sp.scale = Vector2.ONE * (0.28 if compact151 else 0.46)
 			sp.modulate = Color(1, 1, 1, 0.96)
 			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			add_child(sp)
 			fish_sprites.append(sp)
-		frog_tex = [load("res://assets/world/scenery/pond_frog_sit.png"), 
-			load("res://assets/world/scenery/pond_frog_jump.png")]
-		frog_sprite = Sprite2D.new()
-		frog_sprite.texture = frog_tex[0]
-		frog_sprite.scale = Vector2.ONE * 0.48
-		frog_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if not compact151:
+			frog_tex = [load("res://assets/world/scenery/pond_frog_sit.png"), 
+				load("res://assets/world/scenery/pond_frog_jump.png")]
+			frog_sprite = Sprite2D.new()
+			frog_sprite.texture = frog_tex[0]
+			frog_sprite.scale = Vector2.ONE * 0.48
+			frog_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(frog_sprite)
 	func _process(_d: float) -> void :
 		queue_redraw()
@@ -10459,10 +10532,11 @@ class PondLife:
 				hop = sin(u * PI) * 17.0
 				hx = sin(u * PI) * 13.0
 				jumping = hop > 3.0
-		frog_sprite.texture = frog_tex[1] if jumping else frog_tex[0]
-		frog_sprite.position = Vector2(-54 + hx, 8 - hop)
-		var squash: = 1.0 + sin(t * 2.2) * 0.03
-		frog_sprite.scale = Vector2(0.48 * squash, 0.48 / squash)
+		if frog_sprite:
+			frog_sprite.texture = frog_tex[1] if jumping else frog_tex[0]
+			frog_sprite.position = Vector2(-54 + hx, 8 - hop)
+			var squash: = 1.0 + sin(t * 2.2) * 0.03
+			frog_sprite.scale = Vector2(0.48 * squash, 0.48 / squash)
 	func _draw() -> void :
 
 		var t: = Time.get_ticks_msec() * 0.001
@@ -10601,6 +10675,7 @@ class ForestStream:
 
 	var bridge_wood_tex: Texture2D = preload("res://assets/world/scenery/bridge_wood.png")
 	var bridge_stone_tex: Texture2D = preload("res://assets/world/scenery/bridge_stone.png")
+	var stepping_stone_tex: Array = [preload("res://assets/world/scenery/verdant_stepping_stone_0.png"), preload("res://assets/world/scenery/verdant_stepping_stone_1.png"), preload("res://assets/world/scenery/verdant_stepping_stone_2.png"), preload("res://assets/world/scenery/verdant_stepping_stone_3.png")]
 
 	var ember_lava_tex157: Texture2D = preload("res://assets/zones/volcano/props/ember_lava.png")
 
@@ -11041,7 +11116,7 @@ class ForestStream:
 							Color(0.65, 0.85, 1.0, 0.7))
 		elif kind == "ring":
 			_lava_ring92(hz.center, float(hz.radius), float(hz.half), t)
-	func _crossing(a: Vector2, b: Vector2, t: float) -> void :
+	func _crossing(a: Vector2, b: Vector2, t: float, kind151: = "bridge") -> void :
 
 
 
@@ -11051,6 +11126,26 @@ class ForestStream:
 			return
 		var dirv: = seg / length
 		var perp: = Vector2( - dirv.y, dirv.x)
+		if kind151 == "stones":
+			var stone_u151: = [0.07, 0.23, 0.40, 0.57, 0.74, 0.91]
+			var stone_r151: = [Vector2(27, 16), Vector2(36, 20), Vector2(24, 14), Vector2(38, 21), Vector2(29, 17), Vector2(34, 19)]
+			var stone_o151: = [-13.0, 9.0, -7.0, 12.0, -10.0, 6.0]
+			for si151 in range(stone_u151.size()):
+				var c151: Vector2 = a.lerp(b, float(stone_u151[si151])) + perp * float(stone_o151[si151])
+				var rr151: Vector2 = stone_r151[si151]
+				for rip151 in range(2):
+					var ru151: = fmod(t * 0.45 + si151 * 0.23 + rip151 * 0.5, 1.0)
+					var rp151: = PackedVector2Array()
+					for ai151 in range(25):
+						var aa151: = TAU * float(ai151) / 24.0
+						rp151.append(c151 + Vector2(cos(aa151) * (rr151.x + 5.0 + ru151 * 13.0), sin(aa151) * (rr151.y + 4.0 + ru151 * 7.0)))
+					draw_polyline(rp151, Color(0.82, 0.95, 0.96, 0.42 * (1.0 - ru151)), 1.8, true)
+				_blob(c151 + Vector2(3, 9), rr151.x + 5.0, rr151.y + 4.0, si151 * 1.7 + a.y * 0.01, Color(0.02, 0.07, 0.08, 0.38))
+				var stex151: Texture2D = stepping_stone_tex[si151 % 4]
+				var sw151: = rr151.x * 2.35
+				var sh151: = sw151 * float(stex151.get_height()) / float(stex151.get_width())
+				draw_texture_rect(stex151, Rect2(c151 - Vector2(sw151 * 0.5, sh151 * 0.62), Vector2(sw151, sh151)), false)
+			return
 		var half_h: = 34.0
 		var deck_col: = Color(0.55, 0.39, 0.24)
 		var edge_col: = Color(0.38, 0.26, 0.15)
@@ -11189,7 +11284,9 @@ class ForestStream:
 		for hz in layout.hazards:
 			_hazard_layers(hz, t)
 		for cr in layout.crossings:
-			_crossing(cr[0], cr[1], t)
+			var cr_kind151: = str(cr[2].get("kind", "bridge"))\
+				if cr.size() > 2 and cr[2] is Dictionary else "bridge"
+			_crossing(cr[0], cr[1], t, cr_kind151)
 
 class ForestAmbience:
 	extends Node2D
@@ -17063,9 +17160,10 @@ func _qa_river77() -> void :
 	var ok: = true
 	var log: Array = []
 	for i in range(REGIONS.size()):
-		ok = ok and MAP_LAYOUTS[i].ponds.is_empty()\
-		and MAP_LAYOUTS[i].pond_scales.is_empty()
-	log.append("ponds_all_empty=%s" % str(ok))
+		ok = ok and (MAP_LAYOUTS[i].ponds.size() == 1 if i == 0\
+			else MAP_LAYOUTS[i].ponds.is_empty())\
+		and MAP_LAYOUTS[i].pond_scales.size() == MAP_LAYOUTS[i].ponds.size()
+	log.append("ponds_verdant1_lain_kosong=%s" % str(ok))
 	zone = "forest"
 	for ri in [0, STEPPE_REGION]:
 		_apply_region(ri)
@@ -17104,7 +17202,8 @@ func _qa_clear78() -> void :
 	var total_clear: = 0
 	for i in range(MAP_LAYOUTS.size()):
 		total_clear += MAP_LAYOUTS[i].clearings.size() + 4
-		ok = ok and MAP_LAYOUTS[i].ponds.is_empty()
+		ok = ok and (MAP_LAYOUTS[i].ponds.size() == 1 if i == 0\
+			else MAP_LAYOUTS[i].ponds.is_empty())
 	var lens: Array = []
 	zone = "forest"
 	for ri in [0, STEPPE_REGION]:
@@ -17135,7 +17234,7 @@ func _qa_bridge79() -> void :
 		_apply_region(ri)
 		_apply_zone()
 		var lay: = _layout()
-		ok = ok and lay.ponds.is_empty()
+		ok = ok and (lay.ponds.size() == 1 if ri == 0 else lay.ponds.is_empty())
 		for cr in lay.crossings:
 			var ln: float = cr[0].distance_to(cr[1])
 			lens.append(int(ln))
@@ -18071,6 +18170,19 @@ func _qa_portals() -> void :
 
 	_apply_region(0)
 	zone = "forest"
+	if "--shot151-crossing" in OS.get_cmdline_user_args():
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots_lumi151/crossing"))
+		var fps_sum151: = 0.0
+		for cf151 in range(28):
+			player_pos = Vector2(lerpf(1820.0, 2230.0, float(cf151) / 27.0), 1478)
+			player_vel = Vector2.ZERO
+			_snap_camera()
+			await get_tree().create_timer(0.12).timeout
+			fps_sum151 += Engine.get_frames_per_second()
+			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://shots_lumi151/crossing/f%02d.png" % cf151))
+		print("CROSSING_FPS avg=%.1f" % (fps_sum151 / 28.0))
+		get_tree().quit(0)
+		return
 	player_pos = Vector2(1576, 750)
 	_apply_zone()
 	bot_map_mode = 3
@@ -20585,25 +20697,42 @@ func _qa_verdant151() -> void :
 	and VerdantForestLayout.MAP_H == 50\
 	and VerdantForestLayout.TRAIL_SCALE == 2\
 	and VerdantForestLayout.RIVER == Rect2i(12, 3, 4, 47)\
-	and VerdantForestLayout.BRIDGES.size() == 3\
+	and VerdantForestLayout.BRIDGES.size() == 2\
 	and VerdantForestLayout.PORTALS.size() == 4\
 	and VerdantForestLayout.TRAILS.size() == 8\
 	and VerdantForestLayout.ZONES.size() == 8
 	var lay151: = _layout()
+	var path_pts151: Array = []
+	for p151 in lay151.paths:
+		path_pts151.append(p151.size())
+	var zone_keys151: = {}
+	for s151 in _verdant_spawns():
+		zone_keys151[str(s151.get("zone", ""))] = true
+	print("VERDANT_RUNTIME crossings=%d (2 jembatan+1 batu) zona8=%d wilayah4=%d %s jalan=%d titik_jalan=%s titik_sungai=%d kolam=%d" % [lay151.crossings.size(), VerdantForestLayout.ZONES.size(), zone_keys151.size(), str(zone_keys151.keys()), lay151.paths.size(), str(path_pts151), lay151.hazards[0].points.size(), lay151.ponds.size()])
 	var river151: = _verdant_tile_rect(VerdantForestLayout.RIVER)
 	ok = ok and river151 == Rect2(1912, -482, 224, 2632)\
-	and lay151.hazards.size() == 1\
+	and lay151.hazards.size() == 3\
 	and float(lay151.hazards[0].half) == 112.0\
-	and lay151.hazards[0].points.size() == 9\
+	and lay151.hazards[0].points.size() == 16\
+	and lay151.hazards[0].points == VerdantForestLayout.RIVER_POINTS\
+	and lay151.paths == VerdantForestLayout.PATH_POINTS\
+	and Vector2(lay151.hazards[1].center) == VerdantForestLayout.POND_CENTER\
+	and Vector2(lay151.hazards[1].radii) == VerdantForestLayout.POND_RADII\
+	and lay151.hazards[2].points == VerdantForestLayout.POND_CHANNEL_POINTS\
+	and float(lay151.hazards[2].half) == VerdantForestLayout.POND_CHANNEL_HALF\
+	and _stream_block(Vector2(1962, 1652), 18) != Vector2(1962, 1652)\
+	and verdant_pond_node != null and verdant_pond_node.texture != null\
+	and verdant_pond_life_node == null\
+	and lay151.ponds.size() == 1\
 	and Vector2(lay151.hazards[0].points[0]).y < -650.0\
-	and Vector2(lay151.hazards[0].points[8]).y > 2170.0\
+	and Vector2(lay151.hazards[0].points[15]).y > 2170.0\
 	and float(lay151.path_width) == 112.0\
-	and lay151.paths.size() == 8
+	and lay151.paths.size() == 5
 	log.append("data_ok=%s sungai=%s trail=%d lebar=%.0f" % [str(ok), str(river151), 
 		lay151.paths.size(), float(lay151.path_width)])
 
 	var bridge_ok151: bool = lay151.crossings.size() == 3
-	for bi151 in range(3):
+	for bi151 in range(2):
 		var br151: Rect2i = VerdantForestLayout.BRIDGES[bi151][1]
 		var wr151: = _verdant_tile_rect(br151)
 		bridge_ok151 = bridge_ok151\
@@ -20614,8 +20743,24 @@ func _qa_verdant151() -> void :
 			wr151.end.x, wr151.get_center().y)\
 			and br151.position.x < VerdantForestLayout.RIVER.position.x\
 			and br151.end.x > VerdantForestLayout.RIVER.end.x
+	var stones151: Array = lay151.crossings[2]
+	bridge_ok151 = bridge_ok151\
+		and stones151[0] == Vector2(1856, 1478)\
+		and stones151[1] == Vector2(2192, 1478)\
+		and str(stones151[2].kind) == "stones"\
+		and float(stones151[2].margin) == 28.0\
+		and str(lay151.crossings[0][2].kind) == "bridge"\
+		and float(lay151.crossings[1][2].margin) == 56.0\
+		and VerdantForestLayout.STEPPING_STONES[0] == stones151[0]\
+		and VerdantForestLayout.STEPPING_STONES[1] == stones151[1]\
+		and _on_crossing_layout(Vector2(2050, 1478), lay151)\
+		and not _on_crossing_layout(Vector2(2050, 1478 + 40), lay151)\
+		and _on_crossing_layout(Vector2(2050, 750 + 40), lay151)\
+		and _stream_block(Vector2(2050, 1478), 18) == Vector2(2050, 1478)
+	bridge_ok151 = bridge_ok151 and _stream_block(Vector2(1680, 1580), 18) != Vector2(1680, 1580) and _stream_block(Vector2(1962, 1652), 18) != Vector2(1962, 1652) and _stream_block(Vector2(2050, 1478 + 60), 18) != Vector2(2050, 1478 + 60)
+	log.append("collision kolam/alur tertutup, batu terbuka, luar batu tertutup=%s" % str(bridge_ok151))
 	ok = ok and bridge_ok151
-	log.append("jembatan=3 cocok_file=%s" % str(bridge_ok151))
+	log.append("jembatan=2+batu=1 margin28 cocok_file=%s" % str(bridge_ok151))
 	var portal_ok151: = true
 	var portal_by_side151: = {}
 	for p151 in portals:
@@ -20679,9 +20824,14 @@ func _qa_verdant151() -> void :
 		and not _verdant_blocked(sp151.tile, 3.0, 1.0, 0.5, 1.0)\
 		and int(sp151.lvl) >= int(sp151.lv_min)\
 		and int(sp151.lvl) <= int(sp151.lv_max)
+	var zone_expect151: = {}
 	for z151 in VerdantForestLayout.ZONES:
+		zone_expect151[str(z151["id"])] = int(
+			zone_expect151.get(str(z151["id"]), 0)) + int(z151["count"])
+	spawn_ok151 = spawn_ok151 and zone_expect151.size() == 4
+	for zid151 in zone_expect151:
 		spawn_ok151 = spawn_ok151 and int(zone_count151.get(
-			str(z151["id"]), 0)) == int(z151["count"])
+			zid151, 0)) == int(zone_expect151[zid151])
 	var min_gap151: = INF
 	for i151 in range(spawns151.size()):
 		for j151 in range(i151 + 1, spawns151.size()):
@@ -20705,15 +20855,19 @@ func _qa_verdant151() -> void :
 			and int(mm151.lvl) == int(sp151.lvl)\
 			and str(mm151.get("verdant_zone151", "")) == str(sp151.zone)
 	ok = ok and spawn_ok151 and alive151 == 46
-	log.append("spawn=%d hidup=%d ok=%s zona=%s gap=%.2f" % [
+	var zone8_count151: = {}
+	for sp151 in spawns151:
+		var zk151: = "%s/%s Lv%d-%d" % [str(sp151.zone), str(sp151.species), int(sp151.lv_min), int(sp151.lv_max)]
+		zone8_count151[zk151] = int(zone8_count151.get(zk151, 0)) + 1
+	log.append("spawn=%d hidup=%d ok=%s wilayah4=%s zona8=%s gap=%.2f" % [
 		spawns151.size(), alive151, str(spawn_ok151), str(zone_count151), 
-		min_gap151])
+		str(zone8_count151), min_gap151])
 
 	log.append("elite_pre=%s/%d/%s/%s" % [str(monsters[41].kind.name), 
 		int(monsters[41].lvl), elite_state, 
 		str(monsters[41].alive)])
 	ok = ok and str(monsters[41].kind.name) == "Terramorg"\
-	and int(monsters[41].lvl) == 10\
+	and int(monsters[41].lvl) == 7\
 	and elite_state == "waiting"\
 	and not bool(monsters[41].alive)
 	elite_state = "warning"
@@ -20724,7 +20878,7 @@ func _qa_verdant151() -> void :
 	and bool(monsters[41].alive)\
 	and bool(monsters[41].node.visible)
 	ok = ok and elite_ok151
-	log.append("elite=Terramorg Lv10 aktif=%s pos=%s" % [
+	log.append("elite=Terramorg Lv7 aktif=%s pos=%s" % [
 		str(elite_ok151), str(elite_pos)])
 	_apply_region(0)
 	_apply_zone()
@@ -20770,10 +20924,12 @@ func _qa_verdant151() -> void :
 		and end151.distance_to(Vector2(2192, by151)) <= 40.0
 	var river_end151: = _qa_route151(Vector2(1856, 400), 
 		Vector2(2400, 400))
+	bridges_route151 = bridges_route151\
+		and _stream_block(Vector2(2050, 1100), 18) != Vector2(2050, 1100)
 	var route_ok151: bool = route_w151.distance_to(
 		Vector2(3704, 750)) <= 40.0\
 		and route_n151.distance_to(Vector2(2640, 1814)) <= 40.0\
-		and bridges_route151 and river_end151.x < 1912.0
+		and bridges_route151 and river_end151.x < 2050.0
 	ok = ok and route_ok151
 	log.append("rute_ok=%s barat_timur=%s utara_selatan=%s sungai_tutup_x=%.0f" % [str(route_ok151), 
 		str(route_w151), str(route_n151), river_end151.x])
@@ -20896,7 +21052,9 @@ func _shot151() -> void :
 		player.visible = false
 	if pet_node:
 		pet_node.visible = false
-	for si151 in range(centers151.size()):
+	var only_full151: = "--shot151-full" in OS.get_cmdline_user_args()
+	var only_hp151: = "--shot151-hp" in OS.get_cmdline_user_args()
+	for si151 in range(centers151.size() if not only_full151 and not only_hp151 else 0):
 		player_pos = centers151[si151]
 		player_vel = Vector2.ZERO
 		_snap_camera()
@@ -20904,6 +21062,23 @@ func _shot151() -> void :
 		get_viewport().get_texture().get_image().save_png(
 			ProjectSettings.globalize_path(
 			"res://shots_lumi151/%s.png" % names151[si151]))
+	# Peta penuh satu tangkapan (tanpa garis potong) + HP.
+	if not only_hp151:
+		shot_full151 = true
+		player_pos = Vector2(2640, 760)
+		player_vel = Vector2.ZERO
+		camera.position = Vector2(2640, 760)
+		camera.zoom = Vector2.ONE * 0.3
+		await get_tree().create_timer(0.9).timeout
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_lumi151/verdant-fullmap.png"))
+		shot_full151 = false
+		if only_full151:
+			print("SHOT151 done")
+			get_tree().quit(0)
+			return
+	camera.zoom = Vector2.ONE * CAMERA_ZOOM
 	for ch151 in get_children():
 		if ch151 is CanvasLayer:
 			ch151.visible = true
@@ -20911,6 +21086,14 @@ func _shot151() -> void :
 		player.visible = true
 	if pet_node:
 		pet_node.visible = true
+	for hp151 in ([] if only_full151 else [[Vector2(2024, 1478), "hp-batu"], [Vector2(1830, 1610), "hp-kolam"]]):
+		player_pos = hp151[0]
+		player_vel = Vector2.ZERO
+		_snap_camera()
+		await get_tree().create_timer(0.7).timeout
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_lumi151/%s.png" % hp151[1]))
 	player_pos = Vector2(1576, 750)
 	player_vel = Vector2.ZERO
 	_snap_camera()
@@ -40865,6 +41048,14 @@ func _build_world() -> void :
 	add_child(plife)
 	pond_life_node = plife
 
+	# Kolam hutan Verdant: aset sendiri (bukan env_pond desa),
+	# alur melengkung jadi bagian aset sampai menyentuh sungai.
+	var vpond: = _sprite("verdant_pond", Vector2(1738, 1585), 0.75, self)
+	vpond.z_index = -6
+	vpond.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	verdant_pond_node = vpond
+	verdant_pond_life_node = null
+
 	var gt: = GrassSway.new()
 	gt.area = Rect2(-720, -620, 2740, 2760)
 	gt.seed_v = 4242
@@ -42205,6 +42396,10 @@ func _apply_zone() -> void :
 		pond_node.visible = in_town
 	if pond_life_node:
 		pond_life_node.visible = in_town
+	if verdant_pond_node:
+		verdant_pond_node.visible = not in_town and region_idx == 0
+	if verdant_pond_life_node:
+		verdant_pond_life_node.visible = not in_town and region_idx == 0
 	if grass_town_node:
 		grass_town_node.visible = false
 	if grass_forest_node:
@@ -42436,21 +42631,49 @@ func _verdant_near(r151: Rect2i, p151: Vector2,
 	return Rect2(Vector2(r151.position) - pd151, 
 		Vector2(r151.size) + pd151 * 2.0).has_point(p151)
 
+func _verdant_seg_dist(p151: Vector2, a151: Vector2, 
+		b151: Vector2) -> float:
+	var ab151: = b151 - a151
+	var t151: = 0.0
+	if ab151.length_squared() > 0.0:
+		t151 = clampf((p151 - a151).dot(ab151) / ab151.length_squared(), 0.0, 1.0)
+	return p151.distance_to(a151 + ab151 * t151)
+
+func _verdant_poly_dist(w151: Vector2, pts151: Array) -> float:
+	var best151: = INF
+	for i151 in range(pts151.size() - 1):
+		best151 = minf(best151, _verdant_seg_dist(w151, 
+			Vector2(pts151[i151]), Vector2(pts151[i151 + 1])))
+	return best151
+
 func _verdant_blocked(p151: Vector2, portal_pad151: float, 
 		river_pad151: float, trail_pad151: float, 
 		bridge_pad151: = 2.0) -> bool:
-
-	if _verdant_near(VerdantForestLayout.RIVER, p151, 
-			river_pad151):
+	# Tahap 1: tolak berdasarkan jarak ke polyline sungai/jalan
+	# asli (bukan rect lurus), khusus Verdant.
+	var w151: = VERDANT_ORIGIN + p151 * 56.0
+	if _verdant_poly_dist(w151, VerdantForestLayout.RIVER_POINTS)\
+			< 112.0 + river_pad151 * 56.0:
 		return true
-	for b151 in VerdantForestLayout.BRIDGES:
-		if _verdant_near(b151[1], p151, bridge_pad151):
+	var pond_q151: = (w151 - VerdantForestLayout.POND_CENTER) / \
+		(VerdantForestLayout.POND_RADII + Vector2.ONE * river_pad151 * 56.0)
+	if pond_q151.length() < 1.0:
+		return true
+	if _verdant_poly_dist(w151, VerdantForestLayout.POND_CHANNEL_POINTS)\
+			< VerdantForestLayout.POND_CHANNEL_HALF + river_pad151 * 56.0:
+		return true
+	for path151 in VerdantForestLayout.PATH_POINTS:
+		if _verdant_poly_dist(w151, path151)\
+				< 56.0 + trail_pad151 * 56.0:
+			return true
+	for cr151 in MAP_LAYOUTS[0].crossings:
+		var cr_margin151: = float(cr151[2].get("margin", 56.0))\
+			if cr151.size() > 2 and cr151[2] is Dictionary else 56.0
+		if _verdant_seg_dist(w151, Vector2(cr151[0]), Vector2(cr151[1]))\
+				< cr_margin151 + bridge_pad151 * 56.0:
 			return true
 	for pt151 in VerdantForestLayout.PORTALS:
 		if _verdant_near(pt151[2], p151, portal_pad151):
-			return true
-	for t151 in VerdantForestLayout.TRAILS:
-		if _verdant_near(t151, p151, trail_pad151):
 			return true
 	return false
 
@@ -42509,7 +42732,8 @@ func _verdant_spawns() -> Array:
 				var tmp151: = cands151[i151]
 				cands151[i151] = cands151[j151]
 				cands151[j151] = tmp151
-			var got151: = int(got_zone151.get(str(z151["id"]), 0))
+			var zkey151: = "%s|%s|%d" % [str(z151["id"]), str(z151["species"]), (z151["lv"] as Vector2i).x]
+			var got151: = int(got_zone151.get(zkey151, 0))
 			var lv151: Vector2i = z151["lv"]
 			for p151 in cands151:
 				if got151 >= int(z151["count"]):
@@ -42529,7 +42753,7 @@ func _verdant_spawns() -> Array:
 						str(z151["species"])]), 
 					"lv_min": lv151.x, "lv_max": lv151.y, 
 					"lvl": mlvl151, "pass": pass151})
-			got_zone151[str(z151["id"])] = got151
+			got_zone151[zkey151] = got151
 	verdant_spawns151 = out151
 	return out151
 
@@ -42575,9 +42799,8 @@ func _verdant_decor() -> Array:
 
 func _verdant_on_trail(pos151: Vector2, 
 		pad_px151: = 0.0) -> bool:
-	var p151: = (pos151 - VERDANT_ORIGIN) / 56.0
-	for t151 in VerdantForestLayout.TRAILS:
-		if _verdant_near(t151, p151, pad_px151 / 56.0):
+	for path151 in VerdantForestLayout.PATH_POINTS:
+		if _polyline_dist(pos151, path151) < 56.0 + pad_px151:
 			return true
 	return false
 
@@ -48554,10 +48777,18 @@ func _polyline_dist(pos: Vector2, points: Array) -> float:
 		best = minf(best, _seg_dist(pos, points[i], points[i + 1]))
 	return best
 
+func _crossing_margin(cr: Array, margin: = 56.0) -> float:
+	# Margin per crossing: jembatan 56, batu pijakan 28.
+	# Margin pemanggil diskalakan proporsional (40 -> batu 20,
+	# 86 -> batu 43); crossing lama tanpa meta tetap margin penuh.
+	if cr.size() > 2 and cr[2] is Dictionary:
+		return margin * float(cr[2].get("margin", 56.0)) / 56.0
+	return margin
+
 func _on_crossing_layout(pos: Vector2, layout: Dictionary, 
 		margin: = 56.0) -> bool:
 	for cr in layout.crossings:
-		if _seg_dist(pos, cr[0], cr[1]) <= margin:
+		if _seg_dist(pos, cr[0], cr[1]) <= _crossing_margin(cr, margin):
 			return true
 	return false
 
@@ -51541,6 +51772,10 @@ func _apply_region_theme() -> void :
 		verdant_light14_node.visible = zone == "forest"
 	if verdant_life14_node:
 		verdant_life14_node.visible = zone == "forest" and region_idx == 0
+	if verdant_pond_node:
+		verdant_pond_node.visible = zone == "forest" and region_idx == 0
+	if verdant_pond_life_node:
+		verdant_pond_life_node.visible = zone == "forest" and region_idx == 0
 	if region_life14_node:
 		region_life14_node.set_region14(region_idx)
 		region_life14_node.visible = zone == "forest" and region_idx > 0
@@ -69532,8 +69767,9 @@ func _process(delta: float) -> void :
 	# bilah sinkron frame yang sama.
 	_venom_buff_tick(delta)
 
-	camera.zoom = Vector2.ONE * _cam_zoom170()
-	if wb_forced_id19 == "":
+	if not shot_full151:
+		camera.zoom = Vector2.ONE * _cam_zoom170()
+	if wb_forced_id19 == "" and not shot_full151:
 		camera.position = _snap_cam_pos(_clamp_camera_center(camera.position.lerp(_camera_target(), _exp_k(CAMERA_SMOOTH_RATE, delta))))
 
 	near_npc = {}
