@@ -483,6 +483,27 @@ def apply_shadowblade_overrides(root, extract):
               f"{os.path.getsize(src)} bytes")
 
 
+# Dark Legion wraith Necromancer (tahap 1 lokal, 30 Des 2026):
+# 25 PNG upload manual ke assets_override/characters/necromancer/
+# nama persis darkwraith_*.png (daftar eksplisit) masuk ke
+# assets/characters/necromancer/. Sprite tentara lama tidak disalin
+# ulang oleh handler ini; Godot mengimpor PNG baru dari pack hasil.
+DARKWRAITH_OVERRIDES = ['darkwraith_down_walk0.png', 'darkwraith_down_walk1.png', 'darkwraith_down_atk0.png', 'darkwraith_down_atk1.png', 'darkwraith_down_atk2.png', 'darkwraith_downright_walk0.png', 'darkwraith_downright_walk1.png', 'darkwraith_downright_atk0.png', 'darkwraith_downright_atk1.png', 'darkwraith_downright_atk2.png', 'darkwraith_side_walk0.png', 'darkwraith_side_walk1.png', 'darkwraith_side_atk0.png', 'darkwraith_side_atk1.png', 'darkwraith_side_atk2.png', 'darkwraith_up_walk0.png', 'darkwraith_up_walk1.png', 'darkwraith_up_atk0.png', 'darkwraith_up_atk1.png', 'darkwraith_up_atk2.png', 'darkwraith_upright_walk0.png', 'darkwraith_upright_walk1.png', 'darkwraith_upright_atk0.png', 'darkwraith_upright_atk1.png', 'darkwraith_upright_atk2.png']
+
+def apply_darkwraith_overrides(root, extract):
+    dst_dir = os.path.join(extract, "assets", "characters",
+                           "necromancer")
+    for name in DARKWRAITH_OVERRIDES:
+        src = os.path.join(root, "assets_override", "characters",
+                           "necromancer", name)
+        if not os.path.exists(src):
+            print(f"WARN darkwraith override missing: {name}")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        print(f"darkwraith override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+
 if __name__ == "__main__":
     extract_pack(PACK, EXTRACT)
     recover_images(EXTRACT)
@@ -496,4 +517,5 @@ if __name__ == "__main__":
     apply_kusarigama_icon_overrides(ROOT, EXTRACT)
     apply_rdb_icon_overrides(ROOT, EXTRACT)
     apply_shadowblade_overrides(ROOT, EXTRACT)
+    apply_darkwraith_overrides(ROOT, EXTRACT)
     _derive_dive_layers(ROOT, EXTRACT)

@@ -100,3 +100,10 @@ atas permintaan Zico pada 30 Des 2026 dari referensi sprite
 Shadowblade lama, lalu dipotong dan dibersihkan lokal. Izin
 penggunaan komersial Muse Image belum terkonfirmasi; jangan
 klaim sprite ini bebas hak komersial.
+
+## Sprite Dark Legion wraith Necromancer (tahap 1 lokal, 30 Des 2026)
+
+25 frame `darkwraith_{arah}_{frame}.png` dilampirkan Zico sebagai
+ZIP dan dipakai apa adanya untuk ketiga summon Dark Legion.
+Nama generator dan izin penggunaan komersial belum dikonfirmasi;
+jangan klaim sprite ini bebas hak komersial.

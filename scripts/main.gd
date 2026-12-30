@@ -62062,10 +62062,10 @@ func _adv_motif114(eff: String, idx: int, motif: String) -> void :
 	advfx114_motifs["%s_%d" % [eff, idx]] = motif
 
 
-func _darklegion115_tex(soldier: int, dirn: String, 
+func _darklegion115_tex(_soldier: int, dirn: String, 
 		frame: String) -> Texture2D:
-
-	var key: = "darklegion%d_%s_%s" % [soldier, dirn, frame]
+	# Ketiga tentara memakai satu desain arwah yang sama.
+	var key: = "darkwraith_%s_%s" % [dirn, frame]
 	if not textures.has(key):
 		textures[key] = load(AssetPaths.p(key))
 	return textures[key]
@@ -62110,15 +62110,8 @@ func _summon_spirits114(center: Vector2 = Vector2.INF) -> void :
 		node.modulate = Color(1, 1, 1, 0.0)
 		node.z_index = 42
 		add_child(node)
-		# Outline tipis 1-2 px mengikuti bentuk sprite:
-		# shader tepi saja (piksel luar siluet yang dekat
-		# piksel sprite), ungu pekat bukan pink/magenta.
-		# Tanpa salinan siluet solid.
-		var osh: = Shader.new()
-		osh.code = "shader_type canvas_item; void fragment(){ vec4 mod = COLOR; vec4 c = texture(TEXTURE, UV); vec3 lifted = pow(max(c.rgb, vec3(0.0)), vec3(0.26)) * 1.45 + vec3(0.07, 0.02, 0.12); vec3 tinted = mix(lifted, lifted * vec3(1.18, 0.72, 1.50) + vec3(0.10, 0.03, 0.20), 0.68); vec2 px = TEXTURE_PIXEL_SIZE * 4.0; float a = 0.0; a = max(a, texture(TEXTURE, UV + vec2(px.x, 0.0)).a); a = max(a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a); a = max(a, texture(TEXTURE, UV + vec2(0.0, px.y)).a); a = max(a, texture(TEXTURE, UV - vec2(0.0, px.y)).a); a = max(a, texture(TEXTURE, UV + px).a); a = max(a, texture(TEXTURE, UV - px).a); a = max(a, texture(TEXTURE, UV + vec2(px.x, -px.y)).a); a = max(a, texture(TEXTURE, UV + vec2(-px.x, px.y)).a); float edge = (1.0 - smoothstep(0.05, 0.35, c.a)) * smoothstep(0.20, 0.65, a); vec4 col = mix(vec4(tinted, c.a), vec4(0.82, 0.44, 1.0, 1.0), edge); COLOR = vec4(col.rgb * mod.rgb, max(c.a, edge) * mod.a); }"
-		var omat: = ShaderMaterial.new()
-		omat.shader = osh
-		node.material = omat
+		# Sprite arwah tampil apa adanya, tanpa shader tint
+		# tentara lama yang menggeser warna PNG.
 		# Aura ungu tipis di kaki.
 		var aura: = Polygon2D.new()
 		var apts: = PackedVector2Array()
@@ -62161,7 +62154,7 @@ func _summon_spirits114(center: Vector2 = Vector2.INF) -> void :
 		spirit114.append({"node": node, "pos": start, 
 			"soldier": k + 1, "atk_t": 0.85 + k * 0.38, 
 			"atk_anim": 0.0, "phase": float(k) * TAU / 3.0,
-			"dir": "down", "sector8": 2,
+			"dir": "down", "sector8": 2, "float_dist": 0.0,
 			"rise_t": delay + 0.67, "slot": k})
 	_float_text(player_pos + Vector2(0, -124), 
 		_tr("3 tentara kegelapan melindungi! 14 dtk", 
@@ -62208,57 +62201,66 @@ func _update_spirits114(delta: float) -> void :
 		sp114.pos = sp114.pos.move_toward(want, 225.0 * delta)
 		var vel115: Vector2 = (sp114.pos - before115) / maxf(delta, 0.001)
 		sp114.atk_anim = maxf(0.0, float(sp114.get("atk_anim", 0.0)) - delta)
+		var atk_t_before: = float(sp114.get("atk_t", 0.0))
+		var target_vec: Vector2 = target.pos - sp114.pos \
+			if not target.is_empty() else Vector2.ZERO
+		var target_in_range: = not target.is_empty() \
+			and target_vec.length() < 150.0
+		# atk0 hanya visual 0,14 dtk sebelum momen damage
+		# yang sudah ada; atk1 tepat pada frame damage.
+		var atk_windup: = target_in_range \
+			and float(sp114.atk_anim) <= 0.0 \
+			and atk_t_before <= 0.14 + delta \
+			and atk_t_before > delta
+		var atk_hit_frame: = target_in_range \
+			and atk_t_before <= delta
+		var attacking: = atk_windup or atk_hit_frame \
+			or float(sp114.atk_anim) > 0.0
 		var dir115: = str(sp114.get("dir", "down"))
-		if not target.is_empty() and float(sp114.atk_anim) > 0.0:
-			dir115 = "side"
+		if attacking and target_vec.length() > 0.01:
+			sp114["sector8"] = _hero_sector8(
+				target_vec.normalized(),
+				int(sp114.get("sector8", 2)))
+			dir115 = _hero_dir8_name(int(sp114["sector8"]))
 		elif vel115.length() > 24.0:
-
 			sp114["sector8"] = _hero_sector8(vel115.normalized(), 
 				int(sp114.get("sector8", 2)))
 			dir115 = _hero_dir8_name(int(sp114["sector8"]))
 		sp114.dir = dir115
-		sp114.node.position = sp114.pos + Vector2(0, -49)
-
-
+		var bob115: = 0.0
+		if float(sp114.get("rise_t", 0.0)) <= 0.0:
+			bob115 = sin(now114 * 2.4 \
+				+ float(sp114.phase)) * 3.0
+		sp114.node.position = sp114.pos \
+			+ Vector2(0, -49.0 + bob115)
 		var sp_move146: Vector2 = sp114.pos - before115
-		if not target.is_empty() and float(sp114.atk_anim) > 0.0:
-			sp_move146 = target.pos - sp114.pos
+		if attacking:
+			sp_move146 = target_vec
 		sp114.node.flip_h = _flip146(sp114, dir115, sp_move146, 
-			vel115.length() > 8.0 or float(sp114.atk_anim) > 0.0)
-		for ochild in sp114.node.get_children():
-			if ochild.name == "outline":
-				ochild.flip_h = sp114.node.flip_h
-		if float(sp114.atk_anim) > 0.0:
+			vel115.length() > 8.0 or attacking)
+		if atk_windup:
 			sp114.node.texture = _darklegion115_tex(
-				int(sp114.soldier), "side", "atk1")
-			for ochild2 in sp114.node.get_children():
-				if ochild2.name == "outline":
-					ochild2.texture = sp114.node.texture
+				int(sp114.soldier), dir115, "atk0")
+		elif atk_hit_frame or float(sp114.atk_anim) > 0.18:
+			sp114.node.texture = _darklegion115_tex(
+				int(sp114.soldier), dir115, "atk1")
+		elif float(sp114.atk_anim) > 0.0:
+			sp114.node.texture = _darklegion115_tex(
+				int(sp114.soldier), dir115, "atk2")
 		else:
-
-
-			sp114["stride140"] = float(sp114.get("stride140", 0.0))\
-			+ before115.distance_to(sp114.pos)\
-			/ (15.2 * clampf(vel115.length() / 110.0, 1.0, 1.8))
-			if vel115.length() > 24.0:
-				sp114.node.position.y -= absf(sin(
-					float(sp114["stride140"]) * PI * 0.5)) * (SIDE_BOB142 if dir115 in ["side", "downright", "upright"] else 0.55)
+			sp114["float_dist"] = float(
+				sp114.get("float_dist", 0.0)) \
+				+ before115.distance_to(sp114.pos)
 			var wf115: = 0
 			if vel115.length() > 24.0:
-
-				wf115 = int(float(sp114["stride140"])) % 4\
-				if dir115 in ["side", "downright", "upright"]\
-				else int(float(sp114["stride140"]) * 0.5) % 2
-
-
-			var fr115: = "idle" if vel115.length() <= 24.0\
-			and dir115 in ["downright", "upright"]\
-			else "walk%d" % wf115
+				wf115 = int(float(sp114["float_dist"]) / 42.0 \
+					+ float(sp114.get("slot", 0)) * 0.37) % 2
+			else:
+				# Diam tetap melayang, berganti lebih lambat.
+				wf115 = int((now114 + float(sp114.phase)) \
+					/ 0.55) % 2
 			sp114.node.texture = _darklegion115_tex(
-				int(sp114.soldier), dir115, fr115)
-			for ochild2 in sp114.node.get_children():
-				if ochild2.name == "outline":
-					ochild2.texture = sp114.node.texture
+				int(sp114.soldier), dir115, "walk%d" % wf115)
 		sp114.atk_t = float(sp114.atk_t) - delta
 		if not target.is_empty() and float(sp114.atk_t) <= 0.0\
 		and sp114.pos.distance_to(target.pos) < 150.0:
