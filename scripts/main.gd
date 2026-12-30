@@ -12326,6 +12326,11 @@ func _ready() -> void :
 	for f in range(8):
 		textures["vfx_explosion%d" % f] = load(
 			AssetPaths.p("vfx_explosion%d" % f))
+	# Rantai Shadowblade wajib diregistrasi: _tex103_get hanya
+	# mengambil antrean textures, entri AssetPaths saja tidak
+	# memuat tekstur (rantai tampil garis putih polos).
+	_tex103("vfx_sb_chain_tile", AssetPaths.p("vfx_sb_chain_tile"), true)
+	_tex103("vfx_sb_chain_tip", AssetPaths.p("vfx_sb_chain_tip"), true)
 	for node_id in ["power1", "power2", "power3", "skill1", "skill2", "ult", 
 			"vital1", "vital2", "swift1", "swift2"]:
 		_tex103("skill_" + node_id, AssetPaths.p("skill_%s" % node_id), qa_args)
@@ -64794,6 +64799,9 @@ func _sb_chain_texture() -> Texture2D:
 	if sb_chain_tex:
 		return sb_chain_tex
 	sb_chain_tex = _tex103_get("vfx_sb_chain_tile")
+	if not sb_chain_tex:
+		sb_chain_tex = load(AssetPaths.p("vfx_sb_chain_tile"))
+		textures["vfx_sb_chain_tile"] = sb_chain_tex
 	return sb_chain_tex
 
 func _sb_chain_dashed(a: Vector2, b: Vector2, sag: float) -> Line2D:
@@ -64905,6 +64913,9 @@ func _sb_weight(purple_trail: = false) -> Node2D:
 	root.add_child(trail)
 	if not sb_weight_tex:
 		sb_weight_tex = _tex103_get("vfx_sb_chain_tip")
+	if not sb_weight_tex:
+		sb_weight_tex = load(AssetPaths.p("vfx_sb_chain_tip"))
+		textures["vfx_sb_chain_tip"] = sb_weight_tex
 	var spr: = Sprite2D.new()
 	spr.texture = sb_weight_tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
