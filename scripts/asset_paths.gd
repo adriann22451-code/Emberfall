@@ -9630,6 +9630,8 @@ const PATHS: = {
 	"vael176_urn": "res://assets/zones/vaelthrone/props/vael176_urn.png", 
 	"vael176_vault": "res://assets/zones/vaelthrone/props/vael176_vault.png", 
 	"vael176_ventshrine": "res://assets/zones/vaelthrone/props/vael176_ventshrine.png", 
+	"vfx_sb_chain_tile": "res://assets/vfx/sb_chain_tile.png", 
+	"vfx_sb_chain_tip": "res://assets/vfx/sb_chain_tip.png", 
 	"vfx_arcane0": "res://assets/vfx/vfx_arcane0.png", 
 	"vfx_arcane1": "res://assets/vfx/vfx_arcane1.png", 
 	"vfx_arcane2": "res://assets/vfx/vfx_arcane2.png", 

@@ -92,3 +92,11 @@ bebas hak komersial.
 - Ikon 8 kusarigama Shadowblade (gear_kusarigama_*, 30 Des 2026): dibuat dengan Muse Image dari referensi ikon sword; izin penggunaan komersial belum terkonfirmasi.
 
 - Ikon 8 crossbow Ranger, 8 spear Dragoon, 8 twin axes Berserker (30 Des 2026): dibuat dengan Muse Image; izin penggunaan komersial belum terkonfirmasi.
+
+## Sprite Shadowblade (v3.21 lokal, belum tayang)
+
+40 frame idle/walk/attack Shadowblade dibuat dengan Muse Image
+atas permintaan Zico pada 30 Des 2026 dari referensi sprite
+Shadowblade lama, lalu dipotong dan dibersihkan lokal. Izin
+penggunaan komersial Muse Image belum terkonfirmasi; jangan
+klaim sprite ini bebas hak komersial.

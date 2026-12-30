@@ -446,6 +446,43 @@ def apply_rdb_icon_overrides(root, extract):
             shutil.copy(src, os.path.join(dst_dir, name))
             print(f"rdb icon override: {name} {os.path.getsize(src)} bytes")
 
+# Shadowblade sprite baru + rantai kusarigama (v3.21, 30 Des 2026):
+# 40 frame karakter upload manual ke
+# assets_override/characters/shadowblade/ nama persis
+# char_shadowblade_*.png (daftar eksplisit 40; file *_nosickle
+# lama di repo TIDAK disalin) menimpa assets/characters/shadowblade/.
+# 2 PNG rantai sb_chain_tile/tip upload manual ke
+# assets_override/vfx/ masuk assets/vfx/. .import lama dihapus
+# recover_images, Godot import ulang.
+SHADOWBLADE_FRAME_OVERRIDES = ['char_shadowblade_down_atk0.png', 'char_shadowblade_down_atk1.png', 'char_shadowblade_down_atk2.png', 'char_shadowblade_down_idle.png', 'char_shadowblade_down_walk0.png', 'char_shadowblade_down_walk1.png', 'char_shadowblade_down_walk2.png', 'char_shadowblade_down_walk3.png', 'char_shadowblade_downright_atk0.png', 'char_shadowblade_downright_atk1.png', 'char_shadowblade_downright_atk2.png', 'char_shadowblade_downright_idle.png', 'char_shadowblade_downright_walk0.png', 'char_shadowblade_downright_walk1.png', 'char_shadowblade_downright_walk2.png', 'char_shadowblade_downright_walk3.png', 'char_shadowblade_side_atk0.png', 'char_shadowblade_side_atk1.png', 'char_shadowblade_side_atk2.png', 'char_shadowblade_side_idle.png', 'char_shadowblade_side_walk0.png', 'char_shadowblade_side_walk1.png', 'char_shadowblade_side_walk2.png', 'char_shadowblade_side_walk3.png', 'char_shadowblade_up_atk0.png', 'char_shadowblade_up_atk1.png', 'char_shadowblade_up_atk2.png', 'char_shadowblade_up_idle.png', 'char_shadowblade_up_walk0.png', 'char_shadowblade_up_walk1.png', 'char_shadowblade_up_walk2.png', 'char_shadowblade_up_walk3.png', 'char_shadowblade_upright_atk0.png', 'char_shadowblade_upright_atk1.png', 'char_shadowblade_upright_atk2.png', 'char_shadowblade_upright_idle.png', 'char_shadowblade_upright_walk0.png', 'char_shadowblade_upright_walk1.png', 'char_shadowblade_upright_walk2.png', 'char_shadowblade_upright_walk3.png']
+
+SB_CHAIN_OVERRIDES = ['sb_chain_tile.png', 'sb_chain_tip.png']
+
+def apply_shadowblade_overrides(root, extract):
+    dst_dir = os.path.join(extract, "assets", "characters",
+                           "shadowblade")
+    for name in SHADOWBLADE_FRAME_OVERRIDES:
+        src = os.path.join(root, "assets_override", "characters",
+                           "shadowblade", name)
+        if not os.path.exists(src):
+            print(f"WARN shadowblade frame override missing: {name}")
+            continue
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(dst_dir, name))
+        print(f"shadowblade frame override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+    vfx_dir = os.path.join(extract, "assets", "vfx")
+    for name in SB_CHAIN_OVERRIDES:
+        src = os.path.join(root, "assets_override", "vfx", name)
+        if not os.path.exists(src):
+            print(f"WARN sb chain override missing: {name}")
+            continue
+        os.makedirs(vfx_dir, exist_ok=True)
+        shutil.copy(src, os.path.join(vfx_dir, name))
+        print(f"sb chain override applied: {name} "
+              f"{os.path.getsize(src)} bytes")
+
+
 if __name__ == "__main__":
     extract_pack(PACK, EXTRACT)
     recover_images(EXTRACT)
@@ -458,4 +495,5 @@ if __name__ == "__main__":
     apply_sword_icon_overrides(ROOT, EXTRACT)
     apply_kusarigama_icon_overrides(ROOT, EXTRACT)
     apply_rdb_icon_overrides(ROOT, EXTRACT)
+    apply_shadowblade_overrides(ROOT, EXTRACT)
     _derive_dive_layers(ROOT, EXTRACT)
