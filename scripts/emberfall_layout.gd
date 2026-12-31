@@ -50,8 +50,6 @@ const ROADS: Array[Rect2i] = [
 	Rect2i(1, 23, 48, 4), 
 	Rect2i(3, 10, 19, 2), 
 	Rect2i(28, 10, 19, 2), 
-	Rect2i(19, 41, 3, 2), 
-	Rect2i(28, 41, 5, 2), 
 ]
 
 

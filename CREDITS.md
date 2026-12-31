@@ -124,3 +124,11 @@ diedit lokal (saluran ditutup tepi berlumput). Tekstur sungai
 `river_water_seamless.png` dibuat lokal dari aset sungai asli
 `river_water_lumi77.png` (blend wrap seamless). Izin penggunaan
 komersial Muse Image belum terkonfirmasi; jangan klaim bebas hak komersial.
+
+## Aset desa v3.26 (31 Des 2026 - 1 Jan 2027)
+
+Gereja besar `city_chapel_big.png` dan rumah hewan `city_petstable.png`
+dibuat dengan Muse Image atas prompt Zico, di-key dan dibersihkan
+lokal. Tekstur jalan/tepi sungai Verdant dibuat lokal dari aset asli.
+`city_blacksmith.png` diedit lokal (asap bawaan dihapus). Izin
+penggunaan komersial Muse Image belum terkonfirmasi.

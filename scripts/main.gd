@@ -3001,19 +3001,20 @@ const CITY_ZONES: = [
 	[Rect2(1098, 1366, 784, 616), "training"]]
 
 
+# Cabang bata besar selatan kiri+kanan (314/818,1646) dihapus
+# 1 Jan 2027: sisa jalan lama di belakang rumah Nara.
 const CITY_MAIN_ROADS: = [Rect2(482, -482, 336, 2408), 
 	Rect2(-694, 638, 2688, 224), Rect2(-582, -90, 1064, 112), 
-	Rect2(818, -90, 1064, 112), Rect2(314, 1646, 168, 112), 
-	Rect2(818, 1646, 280, 112)]
+	Rect2(818, -90, 1064, 112)]
 const CITY_ALLEYS: = []
 const CITY_HOUSES: = [Vector2(-470, -146), Vector2(-190, -146), 
 	Vector2(90, -146), Vector2(370, -146), Vector2(930, -146), 
 	Vector2(1210, -146), Vector2(1490, -146), Vector2(1770, -146)]
 const CITY_HOUSE_SCALES: = [0.54, 0.54, 0.54, 0.54, 0.54, 0.54, 
 	0.54, 0.54]
-const CITY_SOUTH_POS: = [Vector2(426, 1926), Vector2(338, 1478), 
-	Vector2(962, 1478), Vector2(1238, 1142)]
-const CITY_SOUTH_SCALES: = [0.64, 0.56, 0.68, 0.64]
+const CITY_SOUTH_POS: = [Vector2(176, 1204), Vector2(338, 1478), 
+	Vector2(1052, 1478), Vector2(1238, 1142)]
+const CITY_SOUTH_SCALES: = [0.46, 0.56, 0.68, 0.64]
 const AUTOTILE_CELL: = 28.0
 const AUTOTILE_ORIGIN: = Vector2(-750, -650)
 const AUTOTILE16: = ["isolated", "end_n", "end_e", "corner_ne", 
@@ -3035,7 +3036,7 @@ const CITY_BLOCKS: = [Rect2(314, 414, 672, 672),
 
 
 const CITY_MAIN_POS: = [Vector2(336, 246), Vector2(964, 246), 
-	Vector2(1238, 1142), Vector2(338, 1478), Vector2(962, 1478)]
+	Vector2(1238, 1142), Vector2(338, 1478), Vector2(1052, 1478)]
 const CITY_MAIN_SCALES: = [0.62, 0.72, 0.64, 0.56, 0.68]
 
 const TERRACE_RECT: = Rect2(500, 620, 300, 220)
@@ -3310,7 +3311,7 @@ const MAP_LAYOUTS: = [
 			{"kind": "ribbon", "half": 112.0, "points": [
 				Vector2(2030, -760), Vector2(1985, -560), Vector2(1995, -300), Vector2(2024, 22), Vector2(2065, 200), Vector2(2080, 400), Vector2(2050, 580), Vector2(2024, 750), Vector2(1985, 930), Vector2(1975, 1120), Vector2(2010, 1300), Vector2(2050, 1478), Vector2(2090, 1660), Vector2(2100, 1850), Vector2(2060, 2050), Vector2(2040, 2280)]}, 
 			{"kind": "ellipse", "center": Vector2(1680, 1580), 
-				"radii": Vector2(148, 102)}, 
+				"radii": Vector2(182, 140)}, 
 		], 
 		"crossings": [
 			[Vector2(1856, 22), Vector2(2192, 22), {"kind": "bridge", "margin": 36.0}], 
@@ -5871,6 +5872,7 @@ const TEX: = {
 	"city_questhall": "res://assets/city/city_questhall.png", 
 	"city_bakery": "res://assets/city/city_bakery.png", 
 	"city_chapel": "res://assets/city/city_chapel.png", 
+	"city_chapel_big": "res://assets/city/city_chapel_big.png", 
 	"city_markethall": "res://assets/city/city_markethall.png", 
 }
 var textures: = {}
@@ -6939,12 +6941,19 @@ var market_sales21: Array = []
 var market_stalls21: Array = []
 var market_own_stall21: Dictionary = {}
 var plaza_flames22: Array = []
+var forge_flame31: Sprite2D
+var forge_glow31: Sprite2D
+var forge_smoke31: Node2D
+var forge_puffs31: Array = []
 var plaza_water22: Array = []
 var plaza_anim_t22: = 0.0
 var market_npc_t22: = 0.0
 var plaza_griffin22: Sprite2D
 var guild_sprite23: Sprite2D
 var guild_alpha23: = 1.0
+var building_fade31: Array = []
+var fade_rect_cache31: Dictionary = {}
+var forge_fade31: = 1.0
 var plaza_torches22: Array = []
 var market_stall_sprites22: = {}
 var wall_v_count22: = 0
@@ -7328,6 +7337,7 @@ class Ground:
 
 	var cobble_tex: Texture2D = preload("res://assets/city/ground/cobble_tileset_lumi70.png")
 	var ground_tex: Texture2D = preload("res://assets/city/ground/city_ground_lumi70.png")
+	var dirt_path_tex31: Texture2D = preload("res://assets/world/scenery/verdant_dirt_path_seamless.png")
 
 
 
@@ -7354,10 +7364,15 @@ class Ground:
 
 
 
+	# Setapak bata kecil (tekstur road_center, sama jalan depan
+	# gereja): jalan utama -> pintu rumah Nara dan rumah Oswald.
+	const BRICK_PATHS31: = [
+		[Vector2(560, 1882), Vector2(460, 1882), Vector2(350, 1882)], 
+		[Vector2(560, 1520), Vector2(455, 1520), Vector2(360, 1514)]]
 	const TOWN_PATHS22: = [
 		[Vector2(800, 1186), Vector2(1040, 1174), 
 			Vector2(1238, 1152)], 
-		[Vector2(1040, 1702), Vector2(1240, 1696), 
+		[Vector2(800, 1702), Vector2(1240, 1696), 
 			Vector2(1518, 1674)], 
 		[Vector2(1630, 700), Vector2(1630, 566), 
 			Vector2(1618, 502)], 
@@ -7371,7 +7386,9 @@ class Ground:
 		[Vector2(368, 258), Vector2(368, 356), 
 			Vector2(512, 356)], 
 		[Vector2(964, 258), Vector2(964, 356), 
-			Vector2(788, 356)]]
+			Vector2(788, 356)], 
+		[Vector2(800, 1510), Vector2(940, 1500), 
+			Vector2(1052, 1492)]]
 	var farm_crop_tex22: Array = [
 		preload("res://assets/city/farm/crop_sprout.png"), 
 		preload("res://assets/city/farm/crop_cabbage.png"), 
@@ -8702,6 +8719,12 @@ class Ground:
 				+ CITY_SOUTH_POS:
 					if pos22.distance_to(bp22) < 168.0:
 						blocked22 = true
+				# Bunga/detail tanah jangan menutupi pedagang pasar.
+				for st31 in [Vector2(-452, 634), Vector2(-224, 598),
+						Vector2(4, 634), Vector2(-452, 1246),
+						Vector2(-224, 1282), Vector2(4, 1246)]:
+					if pos22.distance_to(st31) < 110.0:
+						blocked22 = true
 				if blocked22:
 					continue
 				var kind22: = 0
@@ -8797,9 +8820,20 @@ class Ground:
 				Rect2( - gw22 / 2.0, - gh22 / 2.0, gw22, gh22), 
 				false, Color(1, 1, 1, 0.55))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	func _town_path22(points: Array, width: float) -> void :
-
-
+	func _town_path22(points: Array, width: float, fade_start31: = false, fade_end31: = false) -> void :
+		# Haluskan sudut (Chaikin 2x, ujung tetap) supaya satu
+		# jalur melengkung menyambung, bukan patahan/bercak.
+		var smooth22: Array = points.duplicate()
+		for _pass22 in range(2):
+			var next22: Array = [smooth22[0]]
+			for si22 in range(smooth22.size() - 1):
+				var pa22: Vector2 = smooth22[si22]
+				var pb22: Vector2 = smooth22[si22 + 1]
+				next22.append(pa22.lerp(pb22, 0.25))
+				next22.append(pa22.lerp(pb22, 0.75))
+			next22.append(smooth22[smooth22.size() - 1])
+			smooth22 = next22
+		points = smooth22
 		var pts22: = PackedVector2Array()
 		var dists22: = PackedFloat32Array()
 		var acc22: = 0.0
@@ -8807,7 +8841,7 @@ class Ground:
 			var a22: Vector2 = points[si22]
 			var b22: Vector2 = points[si22 + 1]
 			var seg22: = a22.distance_to(b22)
-			var steps22: = maxi(1, int(seg22 / 44.0))
+			var steps22: = maxi(1, int(seg22 / 26.0))
 			var perp22: = Vector2( - (b22 - a22).y, 
 				(b22 - a22).x).normalized()
 			for k22 in range(steps22):
@@ -8818,69 +8852,202 @@ class Ground:
 			acc22 += seg22
 		pts22.append(points[points.size() - 1])
 		dists22.append(acc22)
-		for layer22 in [[width + 52.0, 0.08], 
-				[width + 38.0, 0.16], [width + 26.0, 0.28], 
-				[width + 15.0, 0.44], [width + 6.0, 0.62], 
-				[width, 0.8], [width * 0.68, 0.92]]:
+		for layer22 in [[width + 46.0, 0.08], 
+				[width + 36.0, 0.16], [width + 27.0, 0.27], 
+				[width + 19.0, 0.40], [width + 12.0, 0.55], 
+				[width + 6.0, 0.72], [width + 2.0, 0.88], 
+				[width, 0.98], [width * 0.72, 1.0]]:
 			var hw22: float = float(layer22[0]) * 0.5
 			var strip22: = PackedVector2Array()
 			var uvs22: = PackedVector2Array()
+			var cols22: = PackedColorArray()
+			var cols_dirt22: = PackedColorArray()
 			for i22 in range(pts22.size()):
 				var d22: Vector2 = pts22[mini(i22 + 1, 
 					pts22.size() - 1)]\
 					- pts22[maxi(i22 - 1, 0)]
 				var pp22: = Vector2( - d22.y, d22.x).normalized()\
-				if d22.length() > 0.01 else Vector2.RIGHT
-				strip22.append(pts22[i22] + pp22 * hw22)
+					if d22.length() > 0.01 else Vector2.RIGHT
+				var fade22: = 1.0
+				if fade_start31:
+					var u22: = clampf(dists22[i22] / 150.0, 0.0, 1.0)
+					fade22 *= u22 * u22 * (3.0 - 2.0 * u22)
+				if fade_end31:
+					var u22b: = clampf((acc22 - dists22[i22]) / 150.0, 0.0, 1.0)
+					fade22 *= u22b * u22b * (3.0 - 2.0 * u22b)
+				strip22.append(pts22[i22] + pp22 * hw22 * (0.08 + 0.92 * fade22))
 				uvs22.append(strip22[-1] / 256.0)
+				cols22.append(Color(0.42, 0.32, 0.22, 
+					float(layer22[1]) * 0.95 * fade22))
+				cols_dirt22.append(Color(0.58, 0.48, 0.37, 
+					minf(1.0, float(layer22[1]) * 1.2) * fade22))
 			for i22 in range(pts22.size() - 1, -1, -1):
 				var d22: Vector2 = pts22[mini(i22 + 1, 
 					pts22.size() - 1)]\
 					- pts22[maxi(i22 - 1, 0)]
 				var pp22: = Vector2( - d22.y, d22.x).normalized()\
-				if d22.length() > 0.01 else Vector2.RIGHT
-				strip22.append(pts22[i22] - pp22 * hw22)
+					if d22.length() > 0.01 else Vector2.RIGHT
+				var fade22: = 1.0
+				if fade_start31:
+					var u22: = clampf(dists22[i22] / 150.0, 0.0, 1.0)
+					fade22 *= u22 * u22 * (3.0 - 2.0 * u22)
+				if fade_end31:
+					var u22b: = clampf((acc22 - dists22[i22]) / 150.0, 0.0, 1.0)
+					fade22 *= u22b * u22b * (3.0 - 2.0 * u22b)
+				strip22.append(pts22[i22] - pp22 * hw22 * (0.08 + 0.92 * fade22))
 				uvs22.append(strip22[-1] / 256.0)
-
-
-
-			draw_colored_polygon(strip22, 
-				Color(0.47, 0.37, 0.27, 
-					float(layer22[1]) * 0.72))
-			draw_colored_polygon(strip22, 
-				Color(0.62, 0.55, 0.46, float(layer22[1])), 
+				cols22.append(Color(0.42, 0.32, 0.22, 
+					float(layer22[1]) * 0.95 * fade22))
+				cols_dirt22.append(Color(0.58, 0.48, 0.37, 
+					minf(1.0, float(layer22[1]) * 1.2) * fade22))
+			draw_polygon(strip22, cols22)
+			draw_polygon(strip22, cols_dirt22, 
 				uvs22, dirt_tex22)
-
-
+			# Ujung membulat: memudar ke rumput di ujung bebas,
+			# penuh di ujung yang menyambung jalan batu/pintu.
 			var cap_dirs22: = [(pts22[0] - pts22[1]).normalized(), 
 				(pts22[pts22.size() - 1]
 					- pts22[pts22.size() - 2]).normalized()]
 			var cap_pts22: = [pts22[0], pts22[pts22.size() - 1]]
+			var cap_fade22: = [fade_start31, fade_end31]
 			for ci22 in range(2):
+				if not cap_fade22[ci22]:
+					continue
 				for cap22 in [[0.0, 1.0], [0.42, 0.84], 
 						[0.78, 0.58], [1.05, 0.32]]:
+					var ca22: float = float(layer22[1]) * 0.55
+					if cap_fade22[ci22]:
+						ca22 *= 1.0 - float(cap22[0]) * 0.85
 					draw_circle(cap_pts22[ci22]
 						+ cap_dirs22[ci22] * hw22
 						* float(cap22[0]), 
 						hw22 * float(cap22[1]), 
-						Color(0.47, 0.37, 0.27, 
-							float(layer22[1]) * 0.55))
+						Color(0.47, 0.37, 0.27, ca22))
+	func _brick_path31(points: Array, width: float) -> void :
+		# Setapak bata kecil: satu jalur menyambung jalan utama ->
+		# pintu, lebar seragam, tepi berumput pudar, ujung tidak kotak
+		# (kedua ujung masuk ke jalan utama / bawah bangunan).
+		var smooth31: Array = points.duplicate()
+		for _pass31 in range(2):
+			var next31: Array = [smooth31[0]]
+			for si31 in range(smooth31.size() - 1):
+				var pa31: Vector2 = smooth31[si31]
+				var pb31: Vector2 = smooth31[si31 + 1]
+				next31.append(pa31.lerp(pb31, 0.25))
+				next31.append(pa31.lerp(pb31, 0.75))
+			next31.append(smooth31[smooth31.size() - 1])
+			smooth31 = next31
+		var pts31: = PackedVector2Array()
+		for si31 in range(smooth31.size() - 1):
+			var a31: Vector2 = smooth31[si31]
+			var b31: Vector2 = smooth31[si31 + 1]
+			var steps31: = maxi(1, int(a31.distance_to(b31) / 22.0))
+			for k31 in range(steps31):
+				pts31.append(a31.lerp(b31,
+					float(k31) / float(steps31)))
+		pts31.append(smooth31[smooth31.size() - 1])
+		# Tepi pudar: lapisan bata makin lebar makin transparan.
+		# Digambar quad per segmen (ribbon poligon utuh gagal
+		# triangulasi di jalur ini).
+		for layer31 in [[width + 34.0, 0.16], [width + 22.0, 0.34],
+				[width + 12.0, 0.58], [width + 5.0, 0.82],
+				[width, 1.0]]:
+			var hw31: float = float(layer31[0]) * 0.5
+			for i31 in range(pts31.size() - 1):
+				var d31: Vector2 = pts31[i31 + 1] - pts31[i31]
+				var pp31: = Vector2(-d31.y, d31.x).normalized() \
+					if d31.length() > 0.01 else Vector2.RIGHT
+				var quad31: = PackedVector2Array([
+					pts31[i31] - pp31 * hw31,
+					pts31[i31 + 1] - pp31 * hw31,
+					pts31[i31 + 1] + pp31 * hw31,
+					pts31[i31] + pp31 * hw31])
+				var quv31: = PackedVector2Array()
+				for qp31 in quad31:
+					quv31.append(qp31 / 224.0)
+				draw_colored_polygon(quad31,
+					Color(1, 1, 1, float(layer31[1])),
+					quv31, road_center_tex22)
+		# Rumpun rumput asli tidak beraturan di kedua tepi.
+		var acc31: = 0.0
+		var tuft_i31: = 0
+		for i31 in range(pts31.size() - 1):
+			acc31 += pts31[i31].distance_to(pts31[i31 + 1])
+			if acc31 < 30.0:
+				continue
+			acc31 = 0.0
+			tuft_i31 += 1
+			var d31: Vector2 = pts31[i31 + 1] - pts31[i31]
+			var pp31: = Vector2(-d31.y, d31.x).normalized() \
+				if d31.length() > 0.01 else Vector2.RIGHT
+			for side31 in [-1.0, 1.0]:
+				var h31: = _grass_hash(tuft_i31 * 131
+					+ int(side31 * 17.0) + int(pts31[i31].y))
+				if h31 < 0.22:
+					continue
+				_draw_grass_tuft(pts31[i31]
+					+ pp31 * side31 * (width * 0.5 + 2.0),
+					d31.normalized(), pp31 * side31,
+					h31, _grass_hash(tuft_i31 * 57 + 3),
+					_grass_hash(tuft_i31 * 71 + 5),
+					_grass_hash(tuft_i31 * 83 + 7),
+					_grass_hash(tuft_i31 * 97 + 11), 0.85)
+	func _small_brick_rect31(r: Rect2, alpha31: = 1.0) -> void :
+		# Bata kecil: tekstur jalan timur air mancur (road_center),
+		# skala sama persis 224 unit per ubin, UV dunia agar sambungan
+		# antar-segmen tidak bergeser.
+		var pts31: = PackedVector2Array([r.position,
+			r.position + Vector2(r.size.x, 0), r.end,
+			r.position + Vector2(0, r.size.y)])
+		var uvs31: = PackedVector2Array()
+		for pt31 in pts31:
+			uvs31.append(pt31 / 224.0)
+		draw_colored_polygon(pts31, Color(1, 1, 1, alpha31), uvs31, road_center_tex22)
 	func _draw_roads_clean() -> void :
-
-
-
-
-		var roads: Array = [CITY_MAIN_ROADS[0], CITY_MAIN_ROADS[2], 
-			CITY_MAIN_ROADS[3], CITY_MAIN_ROADS[4], 
-			CITY_MAIN_ROADS[5], CITY_PLAZA]
-		for r in roads:
+		# Partisi tanpa tumpang tindih (lapisan bata besar lama dihapus
+		# dari area bata kecil, bukan ditimpa):
+		# - Bata kecil: poros gerbang utara-selatan (x482-818) kecuali
+		#   pita melintang utara, plus apron depan tangga altar
+		#   (plaza y1026-1086 selebar plaza).
+		# - Bata besar tetap: melintang depan rumah utara (y-90-22),
+		#   cabang selatan, dan sayap plaza barat/timur.
+		# Bingkai segmen bata kecil digambar sesudah bata besar sehingga
+		# cincinnya menjadi garis tepi batu rapi di persimpangan.
+		# Sayap barat/timur plaza kiri-kanan air mancur griffin kini
+		# bata kecil juga: seluruh plaza satu partisi bata kecil,
+		# tanpa garis sambungan di dalam plaza. Bata besar hanya
+		# melintang depan rumah utara + cabang selatan.
+		var large31: Array = [CITY_MAIN_ROADS[2], CITY_MAIN_ROADS[3]]
+		var small31: Array = [Rect2(482, -482, 336, 392),
+			Rect2(482, 22, 336, 392), Rect2(314, 414, 672, 672),
+			Rect2(482, 1086, 336, 840)]
+		var apron31: Array = []
+		for r in large31:
 			draw_rect(r.grow(9), Color(0.31, 0.28, 0.24))
-		for r in roads:
+		for r in large31:
 			draw_rect(r.grow(6), Color(0.72, 0.68, 0.59))
-		for r in roads:
+		for r in large31:
 			_cobble_rect(r, Color.WHITE)
-		for r in roads:
+		for r in small31:
+			draw_rect(r.grow(9), Color(0.31, 0.28, 0.24))
+		for r in small31:
+			draw_rect(r.grow(6), Color(0.72, 0.68, 0.59))
+		for r in small31:
+			_small_brick_rect31(r)
+		for r in apron31:
+			_small_brick_rect31(r)
+		for r in large31 + small31 + apron31:
 			_draw_grass_edge(r, CITY_MAIN_ROADS + [CITY_PLAZA])
+	func _brick_blend_north31() -> void :
+		# Haluskan sambungan bata besar melintang utara (y-90..22)
+		# dengan bata kecil poros utama: pita gradasi dua arah di
+		# kedua garis sambungan, tanpa garis tepi keras.
+		for edge_y31 in [-90.0, 22.0]:
+			for i31 in range(10):
+				var a31: = (1.0 - float(i31) / 10.0) * 0.85
+				var into_small31: = -1.0 if edge_y31 < 0.0 else 1.0
+				_cobble_rect(Rect2(482, edge_y31 + into_small31 * float(i31) * 4.0 - (0.0 if into_small31 > 0.0 else 4.0), 336, 4), Color(1, 1, 1, a31))
+				_small_brick_rect31(Rect2(482, edge_y31 - into_small31 * float(i31) * 4.0 - (4.0 if into_small31 > 0.0 else 0.0), 336, 4), a31)
 	func _grass_hash(n: int) -> float:
 
 		var v: = sin(float(n) * 12.9898) * 43758.5453
@@ -8970,35 +9137,8 @@ class Ground:
 
 
 
-		var y22: = -482.0
-		while y22 < 1926.0:
-			if y22 + 168.0 <= 414.0 or y22 >= 1086.0:
-				draw_texture_rect(road_center_tex22, 
-					Rect2(566, y22, 168, 168), false, 
-					Color(1, 1, 1, 0.38))
-			y22 += 168.0
-		var ey22: = -482.0
-		while ey22 < 1926.0:
-			if ey22 + 224.0 <= 414.0 or ey22 >= 1086.0:
-				draw_set_transform(Vector2(510, ey22 + 112), 
-					PI / 2.0, Vector2.ONE)
-				draw_texture_rect(road_edge_tex22, 
-					Rect2(-112, -28, 224, 56), false, 
-					Color(1, 1, 1, 0.92))
-				draw_set_transform(Vector2(790, ey22 + 112), 
-					- PI / 2.0, Vector2.ONE)
-				draw_texture_rect(road_edge_tex22, 
-					Rect2(-112, -28, 224, 56), false, 
-					Color(1, 1, 1, 0.92))
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			ey22 += 224.0
-
-
-
-
-
-
-
+		# Poros utara-selatan kini bata kecil penuh dari
+		# _draw_roads_clean; overlay center/edge lama dihapus.
 		for ew_seg22 in [[-814.0, 314.0], [986.0, 2114.0]]:
 			var ew_x22: float = ew_seg22[0]
 			while ew_x22 < ew_seg22[1]:
@@ -9255,6 +9395,50 @@ class Ground:
 
 
 
+		if main_ref and main_ref.region_idx == 0:
+			# Jalan Verdant: satu ribbon tekstur tanah seamless
+			# (kerikil + flek rumput di tepi tekstur), alpha memudar
+			# di kedua tepi menyatu ke rumput. Tanpa lapisan polos,
+			# tanpa garis kotak tile (UV v mengikuti jarak alur).
+			var cols31: = [-1.0, -0.82, -0.62, 0.62, 0.82, 1.0]
+			var col_a31: = [0.0, 0.55, 1.0, 1.0, 0.55, 0.0]
+			var col_u31: = [0.0, 0.09, 0.19, 0.81, 0.91, 1.0]
+			var half31: = width * 0.5 + 18.0
+			var rows31: Array = []
+			for i31 in range(pts.size()):
+				var d31: Vector2 = pts[mini(i31 + 1, pts.size() - 1)] - pts[maxi(i31 - 1, 0)]
+				var pp31: = Vector2(-d31.y, d31.x).normalized() if d31.length() > 0.01 else Vector2.RIGHT
+				var f31: = 1.0
+				if fade_end151:
+					f31 = clampf((total_len43 - dists21[i31]) / 320.0, 0.0, 1.0)
+				var row31: Array = []
+				for c31 in range(cols31.size()):
+					row31.append(pts[i31] + pp31 * cols31[c31] * half31 * (0.3 + 0.7 * f31))
+				rows31.append([row31, f31 * f31 * (3.0 - 2.0 * f31)])
+			for i31 in range(pts.size() - 1):
+				for c31 in range(cols31.size() - 1):
+					var quad31: = PackedVector2Array([rows31[i31][0][c31], rows31[i31][0][c31 + 1], rows31[i31 + 1][0][c31 + 1], rows31[i31][0][c31], rows31[i31 + 1][0][c31 + 1], rows31[i31 + 1][0][c31]])
+					var v031: = dists21[i31] / 220.0
+					var v131: = dists21[i31 + 1] / 220.0
+					var quv31: = PackedVector2Array([Vector2(col_u31[c31], v031), Vector2(col_u31[c31 + 1], v031), Vector2(col_u31[c31 + 1], v131), Vector2(col_u31[c31], v031), Vector2(col_u31[c31 + 1], v131), Vector2(col_u31[c31], v131)])
+					var tint31: = Color(0.94, 0.92, 0.88)
+					var cols_c31: = PackedColorArray()
+					for k31 in range(6):
+						var cc31: = tint31
+						var src31: = i31 if k31 in [0, 1, 3] else i31 + 1
+						var colsrc31: = c31 if k31 in [0, 3, 5] else c31 + 1
+						cc31.a = col_a31[colsrc31] * rows31[src31][1]
+						cols_c31.append(cc31)
+					draw_polygon(quad31, cols_c31, quv31, dirt_path_tex31)
+			# Rumpun rumput asli di tepi jalan (bergantian sisi).
+			for i31 in range(0, pts.size(), 3):
+				if rows31[i31][1] < 0.25:
+					continue
+				var side31: = -1.0 if (i31 / 3) % 2 == 0 else 1.0
+				var gp31: Vector2 = rows31[i31][0][0 if side31 < 0.0 else 5]
+				var gw31: = 30.0 + fmod(float(i31) * 7.0, 12.0)
+				draw_texture_rect(grass_edge_tex[i31 % 4], Rect2(gp31 - Vector2(gw31 * 0.5, gw31 * 0.82), Vector2(gw31, gw31 * 0.82)), false, Color(1, 1, 1, 0.92 * rows31[i31][1]))
+			return
 		var ptex14: = _path_tex14()
 		var ptint14: Color = Color(rd.path1).lerp(Color.WHITE, 0.42)
 		for layer in [[width + 30.0, 0.13], [width + 16.0, 0.26], 
@@ -9966,7 +10150,8 @@ class Ground:
 				var zr149: Rect2 = z149[0]
 				match str(z149[1]):
 					"plaza":
-						_cobble_rect(zr149, Color(1.1, 1.06, 0.98, 0.98))
+						# Lantai plaza digambar terpartisi bata
+						# kecil/besar di _draw_roads_clean.
 						_draw_rect_outline149(zr149)
 					"garden":
 
@@ -10027,11 +10212,21 @@ class Ground:
 
 
 			_town_ground_detail22()
+			var path_fade31: = [[false, false], [false, true], 
+				[true, true], [false, false], [false, false], 
+				[false, false]]
 			for pi22 in range(TOWN_PATHS22.size()):
-
-
-				_town_path22(TOWN_PATHS22[pi22], 
-					58.0 if pi22 >= 3 else 74.0)
+				if pi22 == 0 or pi22 == 1 or pi22 == 5:
+					# Setapak bata kecil selebar 2 hero ke
+					# pintu forge (0), arena latihan (1),
+					# dan gereja (5).
+					_brick_path31(TOWN_PATHS22[pi22], 96.0)
+				else:
+					_town_path22(TOWN_PATHS22[pi22], 64.0, 
+						bool(path_fade31[pi22][0]), 
+						bool(path_fade31[pi22][1]))
+			for bp31 in BRICK_PATHS31:
+				_brick_path31(bp31, 96.0)
 			_draw_roads_clean()
 
 
@@ -10052,11 +10247,11 @@ class Ground:
 
 
 
-			for bp2 in CITY_MAIN_POS.slice(2):
-				_dirt_patch(bp2, 118.0, 34.0, bp2.x * 0.01 + bp2.y * 0.02)
 
-
-
+			# Blend bata dulu, logo persimpangan (di
+			# _draw_plaza_megah22) digambar utuh di lapisan
+			# atas bata, sama seperti persimpangan selatan.
+			_brick_blend_north31()
 			_draw_landmark_plaza()
 			_draw_plaza_megah22()
 
@@ -10450,62 +10645,76 @@ class JoyDraw:
 
 class FountainFx:
 	extends Node2D
-
+	# Animasi air mancur griffin plaza (1 Jan 2027): permukaan
+	# berkilau goresan pendek (tanpa cincin lingkaran, revisi
+	# 1 Jan 2027), pancuran mengalir (dash bergerak di atas
+	# sprite spout), cipratan/busa
+	# di titik jatuh, kilau tipis. Ringan: ~60 draw call, hanya
+	# redraw saat hero di kota dan dekat plaza. Posisi node
+	# (650,800) di YSort: urutan gambar alami vs hero/griffin.
+	var main_ref: Node2D
+	const CENTER31: = Vector2(0, -69)
+	const STREAMS31: = [
+		[Vector2(-197, -87), Vector2(-231, -28)], 
+		[Vector2(197, -87), Vector2(231, -28)], 
+		[Vector2(-139, 27), Vector2(-179, 97)], 
+		[Vector2(139, 27), Vector2(179, 97)]]
 	func _process(_d: float) -> void :
+		if main_ref and (not main_ref.in_town
+				or main_ref.player_pos.distance_to(
+					Vector2(650, 800)) > 1150.0):
+			return
 		queue_redraw()
-	func _arc_stream(from: Vector2, to: Vector2, lift: float, t: float, phase: float) -> void :
-		var pts: = PackedVector2Array()
-		for i in range(17):
-			var u: = float(i) / 16.0
-			var p: = from.lerp(to, u)
-			p.y -= sin(u * PI) * lift
-			pts.append(p)
-		draw_polyline(pts, Color(0.62, 0.88, 1.0, 0.55), 3.0)
-		draw_polyline(pts, Color(0.92, 0.98, 1.0, 0.85), 1.4)
-		for k in range(3):
-			var u2: = fmod(t * 0.85 + phase + k * 0.33, 1.0)
-			var p2: = from.lerp(to, u2)
-			p2.y -= sin(u2 * PI) * lift
-			draw_circle(p2, 2.1, Color(0.95, 1.0, 1.0, 0.95))
-	func _ripple(center: Vector2, rx: float, ry: float, t: float, phase: float) -> void :
-		var u: = fmod(t * 0.45 + phase, 1.0)
-		var pts: = PackedVector2Array()
-		for i in range(33):
-			var a: = TAU * float(i) / 32.0
-			pts.append(center + Vector2(cos(a) * rx * (0.35 + u * 0.65), 
-				sin(a) * ry * (0.35 + u * 0.65)))
-		draw_polyline(pts, Color(0.85, 0.96, 1.0, 0.55 * (1.0 - u)), 1.8)
+	func _bez31(a: Vector2, b: Vector2, c: Vector2, u: float) -> Vector2:
+		return a.lerp(b, u).lerp(b.lerp(c, u), u)
 	func _draw() -> void :
 		var t: = Time.get_ticks_msec() * 0.001
-		var spout: = Vector2(0, -134)
-
-
-
-
-
-		_arc_stream(spout, Vector2(-17, -94), 15.0, t, 0.0)
-		_arc_stream(spout, Vector2(17, -94), 15.0, t, 0.5)
-		_arc_stream(Vector2(-15, -92), Vector2(-37, -54), 7.0, t, 0.25)
-		_arc_stream(Vector2(15, -92), Vector2(37, -54), 7.0, t, 0.75)
-		_arc_stream(Vector2(0, -96), Vector2(0, -50), 3.0, t, 0.4)
-
-		for sp in [Vector2(-37, -54), Vector2(0, -50), Vector2(37, -54)]:
-			for k in range(4):
-				var a: = - PI * 0.5 + (k - 1.5) * 0.55
-				var u: = fmod(t * 1.6 + k * 0.27 + sp.x * 0.01, 1.0)
-				var pp: Vector2 = sp + Vector2(cos(a), sin(a)) * u * 7.0
-				pp.y += u * u * 4.0
-				draw_circle(pp, 1.6, Color(0.92, 0.98, 1.0, 0.9 * (1.0 - u)))
-		_ripple(Vector2(0, -46), 47.0, 16.0, t, 0.0)
-		_ripple(Vector2(-30, -50), 19.0, 7.0, t, 0.45)
-		_ripple(Vector2(30, -50), 19.0, 7.0, t, 0.8)
-
-		for i in range(5):
-			var tw: = 0.5 + 0.5 * sin(t * 3.0 + i * 1.9)
-			var c: = Vector2(-36 + i * 18, -56 + (i % 2) * 13)
-			var r: = 2.0 + tw * 3.0
-			draw_line(c + Vector2( - r, 0), c + Vector2(r, 0), Color(1, 1, 1, 0.35 + tw * 0.5), 1.4)
-			draw_line(c + Vector2(0, - r), c + Vector2(0, r), Color(1, 1, 1, 0.35 + tw * 0.5), 1.4)
+		# Kilau air: goresan lurus pendek saja, TANPA cincin/lingkaran
+		# (revisi 1 Jan 2027: busur elips lama naik menyentuh pedestal
+		# dan patung griffin). Hanya di air depan/samping basin:
+		# sudut sin>0 (di bawah pusat), jauh dari badan patung.
+		for i in range(22):
+			var a: = 0.28 + fmod(float(i) * 0.618, 1.0) * (PI - 0.56)
+			var rr: = 155.0 + fmod(float(i) * 47.0, 100.0)
+			var c: = CENTER31 + Vector2(cos(a) * rr, sin(a) * rr * 0.74)
+			var tw: = 0.5 + 0.5 * sin(t * 2.2 + float(i) * 1.93)
+			var len31: = 7.0 + tw * 13.0
+			draw_line(c + Vector2(-len31, 0), c + Vector2(len31, 0),
+				Color(0.85, 0.96, 1.0, 0.10 + tw * 0.30), 2.0, true)
+		# Pancuran mengalir + cipratan/busa di titik jatuh.
+		for si in range(STREAMS31.size()):
+			var src: Vector2 = STREAMS31[si][0]
+			var land: Vector2 = STREAMS31[si][1]
+			var ctrl: = src.lerp(land, 0.22) + Vector2(0, -30)
+			var arc_pts: = PackedVector2Array()
+			for i in range(13):
+				arc_pts.append(_bez31(src, ctrl, land,
+					float(i) / 12.0))
+			draw_polyline(arc_pts, Color(0.70, 0.90, 1.0, 0.16), 5.0, true)
+			for k in range(6):
+				var u: = fmod(t * 0.85 + float(si) * 0.21
+					+ float(k) / 6.0, 1.0)
+				var seg: = PackedVector2Array()
+				for j in range(3):
+					seg.append(_bez31(src, ctrl, land,
+						minf(u + float(j) * 0.035, 1.0)))
+				draw_polyline(seg,
+					Color(0.93, 0.99, 1.0, 0.80), 3.2, true)
+			# Cipratan + busa di titik jatuh (tanpa cincin lingkaran).
+			for k in range(7):
+				var u3: = fmod(t * 1.5 + float(si) * 0.37
+					+ float(k) / 7.0, 1.0)
+				var ang: = -PI * 0.5 + (float(k) - 3.0) * 0.42
+				var pp: = land + Vector2(cos(ang), sin(ang)) * u3 * 15.0
+				pp.y += u3 * u3 * 9.0
+				draw_circle(pp, 2.4 - u3 * 1.1,
+					Color(0.95, 1.0, 1.0, 0.90 * (1.0 - u3)))
+			for k in range(5):
+				var bp: = land + Vector2((float(k) - 2.0) * 7.0,
+					sin(float(k) * 2.1 + float(si)) * 3.0)
+				var ba: = 0.35 + 0.30 * sin(t * 3.1 + float(k) * 1.7
+					+ float(si) * 2.3)
+				draw_circle(bp, 2.8, Color(1, 1, 1, ba))
 
 class PondLife:
 	extends Node2D
@@ -10595,6 +10804,191 @@ class PondLife:
 		var bu: = fmod(t * 0.5, 1.0)
 		draw_arc(Vector2(-42, -2 - bu * 9.0), 2.0 + bu * 2.0, 0, TAU, 16, 
 			Color(0.9, 0.98, 1.0, 0.65 * (1.0 - bu)), 1.2)
+
+const POND_SHADER31: = """
+shader_type canvas_item;
+// Riak + kilau hanya di piksel air (biru dominan); tengah lebih gelap
+// (kedalaman), bayangan tipis di bawah tepi air, pinggir luar aset
+// dipudarkan ke rumput supaya tidak seperti cincin tempelan.
+void fragment() {
+	vec2 uv = UV;
+	vec4 base = texture(TEXTURE, uv);
+	float water = smoothstep(0.22, 0.38, base.b - base.r)
+		* smoothstep(0.18, 0.32, base.b);
+	vec2 wob = vec2(
+		sin(uv.y * 90.0 + TIME * 1.7) + sin((uv.x + uv.y) * 55.0 - TIME * 1.1),
+		cos(uv.x * 80.0 - TIME * 1.3)) * 0.0016 * water;
+	vec4 col = texture(TEXTURE, uv + wob);
+	float w2 = smoothstep(0.22, 0.38, col.b - col.r)
+		* smoothstep(0.18, 0.32, col.b);
+	// kedalaman: pusat air uv(0.399,0.563) lebih gelap
+	vec2 dp = (uv - vec2(0.399, 0.563)) / vec2(0.255, 0.260);
+	float dr = length(dp);
+	col.rgb *= mix(0.88, 1.0, smoothstep(0.0, 0.85, dr)) * w2
+		+ (1.0 - w2);
+	// bayangan tipis di bawah tepi air (cincin dalam dekat batas)
+	float rim = smoothstep(0.72, 0.97, dr) * (1.0 - smoothstep(0.97, 1.08, dr));
+	col.rgb *= 1.0 - 0.22 * rim * w2;
+	// kilau bergerak: pita cahaya halus menyapu permukaan
+	float spark = sin((uv.x * 1.4 + uv.y) * 46.0 - TIME * 2.2)
+		* sin(uv.y * 70.0 + TIME * 1.6);
+	spark = smoothstep(0.86, 1.0, spark) * 0.35;
+	col.rgb += vec3(0.75, 0.92, 1.0) * spark * w2;
+	// pudarkan pinggir luar (bukan air) ke rumput map
+	vec2 ep = (uv - vec2(0.399, 0.5)) / vec2(0.399, 0.5);
+	float er = length(ep);
+	float fade = 1.0 - smoothstep(0.84, 1.0, er);
+	col.a *= mix(fade, 1.0, w2);
+	COLOR = col * COLOR;
+}
+"""
+
+class VerdantPondLife31:
+	extends Node2D
+	# Kehidupan kolam Verdant: ikan bayangan, riak, teratai/alang bergoyang,
+	# capung hinggap+terbang, kunang-kunang, rumpun rumput tepi tak beraturan.
+	# Semua aset asli (koi, lily, grass_edge), ringan: belasan sprite.
+	var fish: Array = []
+	var lilies: Array = []
+	var reeds: Array = []
+	var tufts: Array = []
+	var flies: Array = []
+	func _ready() -> void :
+		var r: = RandomNumberGenerator.new()
+		r.seed = 3131
+		# rumpun rumput asli tidak beraturan di pinggir luar kolam
+		var edge_tex: Array = []
+		for c31 in ["a", "b", "c", "d"]:
+			edge_tex.append(load("res://assets/city/ground/grass_edge_%s.png" % c31))
+		for i in range(30):
+			var ang: = TAU * float(i) / 30.0 + r.randf_range(-0.09, 0.09)
+			var rad: = r.randf_range(0.82, 1.14)
+			var sp: = Sprite2D.new()
+			sp.texture = edge_tex[i % 4]
+			sp.position = Vector2(cos(ang) * 215.0, sin(ang) * 158.0) * rad
+			var sc31: = r.randf_range(0.38, 0.78)
+			sp.scale = Vector2(sc31 * ( - 1.0 if r.randf() < 0.5 else 1.0), sc31)
+			sp.rotation = r.randf_range(-0.35, 0.35)
+			sp.modulate = Color(0.92, 1.0, 0.9, 0.96)
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(sp)
+			tufts.append({"sp": sp, "phase": r.randf_range(0, TAU),
+				"rot": sp.rotation})
+		# alang-alang: rumpun grass_edge ditarik tinggi, pangkal di tepi air
+		for rp in [Vector2(-138, -52), Vector2(-122, -66), Vector2(132, -58),
+				Vector2(118, 62), Vector2(-96, 74), Vector2(40, -88)]:
+			var rd: = Sprite2D.new()
+			rd.texture = edge_tex[randi() % 4]
+			rd.position = rp
+			rd.offset = Vector2(0, -26)
+			rd.scale = Vector2(0.5, 1.0)
+			rd.modulate = Color(0.62, 1.05, 0.6, 1.0)
+			rd.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(rd)
+			reeds.append({"sp": rd, "phase": r.randf_range(0, TAU)})
+		# teratai naik-turun pelan
+		var lily_tex: = load("res://assets/world/scenery/pond_lily.png")
+		for lp in [Vector2(-72, -18), Vector2(58, 28), Vector2(8, -48),
+				Vector2(-28, 44)]:
+			var li: = Sprite2D.new()
+			li.texture = lily_tex
+			li.position = lp
+			li.scale = Vector2.ONE * 0.42
+			li.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(li)
+			lilies.append({"sp": li, "base": lp,
+				"phase": r.randf_range(0, TAU)})
+		# 2 ikan bayangan (koi digelapkan, tembus cahaya)
+		for fd in [{"tex": "pond_koi_orange", "rx": 82.0, "ry": 42.0,
+				"speed": 0.30, "phase": 0.0},
+				{"tex": "pond_koi_white", "rx": 58.0, "ry": 30.0,
+				"speed": -0.38, "phase": 2.6}]:
+			var texs: = [load("res://assets/world/scenery/%s0.png" % fd.tex),
+				load("res://assets/world/scenery/%s1.png" % fd.tex)]
+			var fs: = Sprite2D.new()
+			fs.texture = texs[0]
+			fs.scale = Vector2.ONE * 0.5
+			fs.modulate = Color(0.04, 0.13, 0.18, 0.5)
+			fs.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(fs)
+			fish.append({"sp": fs, "tex": texs, "rx": fd.rx, "ry": fd.ry,
+				"speed": fd.speed, "phase": fd.phase})
+		for i in range(8):
+			flies.append({"phase": r.randf_range(0, TAU),
+				"rad": r.randf_range(120.0, 230.0),
+				"speed": r.randf_range(0.05, 0.12) * (1.0 if i % 2 == 0 else -1.0),
+				"bob": r.randf_range(0.6, 1.4)})
+	func _process(_d: float) -> void :
+		if not visible:
+			return
+		var t: = Time.get_ticks_msec() * 0.001
+		for f in fish:
+			var a: float = t * float(f.speed) + f.phase
+			var pos: Vector2 = Vector2(cos(a) * float(f.rx), sin(a) * float(f.ry) + 6.0)
+			var dir: Vector2 = Vector2( - sin(a) * float(f.rx), cos(a) * float(f.ry))
+			if f.speed < 0:
+				dir = - dir
+			f.sp.position = pos
+			f.sp.rotation = dir.angle() + sin(t * 5.0 + f.phase * 3.0) * 0.08
+			f.sp.texture = f.tex[int(t * 4.0 + float(f.phase)) % 2]
+		for li in lilies:
+			li.sp.position = li.base + Vector2(sin(t * 0.5 + li.phase) * 2.0,
+				sin(t * 0.9 + li.phase) * 2.5)
+			li.sp.rotation = sin(t * 0.4 + li.phase) * 0.06
+		for rd in reeds:
+			rd.sp.rotation = sin(t * 1.1 + rd.phase) * 0.05
+		for tf in tufts:
+			tf.sp.rotation = tf.rot + sin(t * 0.9 + tf.phase) * 0.02
+		queue_redraw()
+	func _dragonfly_pos(t: float) -> Vector2:
+		var cycle: = fmod(t, 10.0)
+		var perch: = Vector2(-128, -96)
+		if cycle < 3.2:
+			return perch
+		var u: = (cycle - 3.2) / 6.8
+		var fly: = Vector2(sin(u * TAU * 2.0) * 105.0,
+			sin(u * TAU * 3.0 + 1.0) * 52.0 - 18.0)
+		var blend: = smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.88, 1.0, u))
+		return perch.lerp(fly, blend)
+	func _draw() -> void :
+		var t: = Time.get_ticks_msec() * 0.001
+		# riak sesekali di dekat ikan + titik acak tetap
+		for f in fish:
+			var ru: float = fmod(t * 0.22 + float(f.phase), 1.0)
+			if ru < 0.55:
+				var k: = ru / 0.55
+				draw_arc(f.sp.position, 6.0 + k * 22.0, 0, TAU, 28,
+					Color(0.85, 0.96, 1.0, 0.32 * (1.0 - k)), 1.5)
+		for rp in [Vector2(-40, 10), Vector2(76, -30), Vector2(18, 58)]:
+			var ru2: = fmod(t * 0.16 + rp.x * 0.01, 1.0)
+			if ru2 < 0.5:
+				var k2: = ru2 / 0.5
+				draw_arc(rp, 4.0 + k2 * 16.0, 0, TAU, 24,
+					Color(0.85, 0.96, 1.0, 0.26 * (1.0 - k2)), 1.3)
+		# capung: badan ramping + sayap berkepak (diam saat hinggap)
+		var dp: = _dragonfly_pos(t)
+		var dp2: = _dragonfly_pos(t + 0.05)
+		var dang: float = (dp2 - dp).angle() if dp2.distance_to(dp) > 0.4 else -0.5
+		var perched: bool = fmod(t, 10.0) < 3.2
+		var flap: float = 0.25 if perched else 0.55 + 0.45 * sin(t * 42.0)
+		var fwd: Vector2 = Vector2(cos(dang), sin(dang))
+		var side: Vector2 = Vector2( - fwd.y, fwd.x)
+		for sgn in [1.0, -1.0]:
+			var wingtip: Vector2 = dp + side * 13.0 * sgn * flap - fwd * 2.0
+			draw_line(dp, wingtip, Color(0.85, 0.95, 1.0, 0.55), 3.0)
+			draw_line(dp - fwd * 3.0, dp + side * 10.0 * sgn * flap - fwd * 6.0,
+				Color(0.85, 0.95, 1.0, 0.4), 2.4)
+		draw_line(dp - fwd * 11.0, dp + fwd * 7.0,
+			Color(0.1, 0.45, 0.55, 0.95), 3.2)
+		draw_circle(dp + fwd * 8.0, 2.6, Color(0.08, 0.3, 0.4, 0.95))
+		# kunang-kunang berdenyut mengelilingi kolam
+		for fl in flies:
+			var a2: float = t * float(fl.speed) + float(fl.phase)
+			var pos2: Vector2 = Vector2(cos(a2) * float(fl.rad),
+				sin(a2) * float(fl.rad) * 0.62 + sin(t * float(fl.bob) + float(fl.phase)) * 12.0 - 14.0)
+			var pulse: float = 0.5 + 0.5 * sin(t * 2.4 + float(fl.phase) * 3.0)
+			draw_circle(pos2, 5.5, Color(0.85, 1.0, 0.45, 0.13 * pulse))
+			draw_circle(pos2, 2.2, Color(0.92, 1.0, 0.55, 0.75 * pulse))
 
 class GrassSway:
 	extends Node2D
@@ -10731,6 +11125,7 @@ class ForestStream:
 
 	var river_tex: Texture2D = preload("res://assets/world/scenery/river_water_lumi77.png")
 	var river_tex_seamless: Texture2D = preload("res://assets/world/scenery/river_water_seamless.png")
+	var river_bank_tex31: Texture2D = preload("res://assets/world/scenery/verdant_river_bank.png")
 	var grass_edge_tex: Array = [preload("res://assets/city/ground/grass_edge_a.png"), preload("res://assets/city/ground/grass_edge_b.png"), preload("res://assets/city/ground/grass_edge_c.png"), preload("res://assets/city/ground/grass_edge_d.png")]
 	var rock_tex: Texture2D = preload("res://assets/zones/verdant/props/env_rock.png")
 	var lamp_tex: Texture2D = preload("res://assets/world/scenery/env_lamp_ai.png")
@@ -11022,14 +11417,56 @@ class ForestStream:
 				var pulse: = 0.35 + 0.3 * sin(t * 3.2 + k3 * 2.3)
 				draw_circle(ep, 3.4, Color(1.0, 0.52, 0.14, pulse))
 				draw_circle(ep2, 3.4, Color(1.0, 0.52, 0.14, pulse))
+	func _river_bank31(points: Array, half: float) -> void :
+		var samples: = _sample_smooth(points, 23.0)
+		# Kolom melintang: offset x (half+34), u tekstur non-linear
+		# supaya zona rumput->lumpur tampil di pita terlihat, alpha
+		# 0 di tepi luar menyatu ke rumput map.
+		var offs31: = [-1.0, -0.9, -0.767, -0.4, 0.0, 0.4, 0.767, 0.9, 1.0]
+		var us31: = [0.0, 0.14, 0.36, 0.46, 0.5, 0.54, 0.64, 0.86, 1.0]
+		var alphas31: = [0.0, 0.85, 1.0, 1.0, 1.0, 1.0, 1.0, 0.85, 0.0]
+		var reach31: = half + 34.0
+		var dist31: = 0.0
+		var prev31: Array = []
+		var prev_v31: = 0.0
+		var prev_c31: = Vector2.ZERO
+		for i31 in range(samples.size()):
+			var c31: Vector2 = samples[i31][0]
+			var perp31: Vector2 = samples[i31][1]
+			if i31 > 0:
+				dist31 += c31.distance_to(prev_c31)
+			var row31: Array = []
+			for k31 in range(offs31.size()):
+				row31.append(c31 + perp31 * offs31[k31] * reach31)
+			var v31: = dist31 / 300.0
+			if not prev31.is_empty():
+				for k31 in range(offs31.size() - 1):
+					var quad31: = PackedVector2Array([prev31[k31], prev31[k31 + 1], row31[k31 + 1], prev31[k31], row31[k31 + 1], row31[k31]])
+					var quv31: = PackedVector2Array([Vector2(us31[k31], prev_v31), Vector2(us31[k31 + 1], prev_v31), Vector2(us31[k31 + 1], v31), Vector2(us31[k31], prev_v31), Vector2(us31[k31 + 1], v31), Vector2(us31[k31], v31)])
+					var tint31: = Color(0.9, 0.94, 0.86)
+					var cols31: = PackedColorArray()
+					for j31 in range(6):
+						var cc31: = tint31
+						cc31.a = alphas31[k31 if j31 in [0, 3, 5] else k31 + 1]
+						cols31.append(cc31)
+					draw_polygon(quad31, cols31, quv31, river_bank_tex31)
+			prev31 = row31
+			prev_v31 = v31
+			prev_c31 = c31
 	func _hazard_layers(hz: Dictionary, t: float) -> void :
 		var kind: = str(hz.kind)
 		if kind == "ribbon":
 			var half: = float(hz.half)
-			_ribbon(hz.points, half + 20.0, Color(0.08, 0.16, 0.1, 0.2), 1.0)
-			_ribbon(hz.points, half + 12.0, Color(bank, 0.5), 2.0)
-			_ribbon(hz.points, half + 7.0, Color(bank, 0.88), 3.0)
-			_ribbon(hz.points, half + 2.0, Color(water, 0.6), 4.0)
+			if style == "verdant":
+				# Satu tepian bertekstur (rumput -> lumpur berlumut ->
+				# tepi basah) menyatu ke rumput (alpha tepi) dan ke air
+				# (tertutup ribbon air). Pita polos sungai lama dihapus.
+				_river_bank31(hz.points, half)
+			else:
+				_ribbon(hz.points, half + 20.0, Color(0.08, 0.16, 0.1, 0.2), 1.0)
+				_ribbon(hz.points, half + 12.0, Color(bank, 0.5), 2.0)
+				_ribbon(hz.points, half + 7.0, Color(bank, 0.88), 3.0)
+				_ribbon(hz.points, half + 2.0, Color(water, 0.6), 4.0)
 			if style in ["verdant", "steppe"]:
 
 				_river_textured(hz.points, half, t)
@@ -12259,6 +12696,8 @@ class FenceSeg:
 				return
 			var hl2: = length / 2.0
 			var hh: = 58.0 if kind == "h" else 46.0
+			if flip_wall:
+				draw_set_transform(Vector2.ZERO, 0, Vector2(-1, 1))
 			draw_rect(Rect2( - hl2, - hh, length, hh), Color(0.62, 0.63, 0.66))
 			for row in range(4):
 				var ry: = - hh + 8.0 + row * (hh - 12.0) / 3.0
@@ -12277,6 +12716,7 @@ class FenceSeg:
 			if lantern:
 				draw_circle(Vector2(0, - hh - 20), 10.0, Color(1, 0.8, 0.4, 0.22))
 				draw_rect(Rect2(-4, - hh - 28, 8, 12), Color(1, 0.84, 0.45))
+			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 			return
 
 
@@ -20881,8 +21321,8 @@ func _qa_city150() -> void :
 	and EmberfallLayout.MAP_W == 50\
 	and EmberfallLayout.MAP_H == 50\
 	and EmberfallLayout.ROAD_SCALE == 2
-	var roads_ok150: = EmberfallLayout.ROADS.size() == 6\
-	and CITY_MAIN_ROADS.size() == 6
+	var roads_ok150: = EmberfallLayout.ROADS.size() == 4\
+	and CITY_MAIN_ROADS.size() == 4
 	for i150 in range(EmberfallLayout.ROADS.size()):
 		var tr150: Rect2i = EmberfallLayout.ROADS[i150]
 		var wr150: = Rect2(CITY_ORIGIN + Vector2(tr150.position) * 56.0, 
@@ -20967,7 +21407,7 @@ func _qa_city150() -> void :
 	and CITY_HOUSES.size() == 8\
 	and statue150 == Rect2i(23, 23, 4, 4)\
 	and CITY_MAIN_POS[1] == Vector2(964, 246)\
-	and CITY_MAIN_POS[4] == Vector2(962, 1478)\
+	and CITY_MAIN_POS[4] == Vector2(1052, 1478)\
 	and TERRACE_RECT.get_center().x == 650.0\
 	and STAIR_RECT.get_center().x == 650.0
 	log.append("bangunan=18 rumah=8 di_jalan=%d tumpang=%d patung=%s" % [
@@ -20991,7 +21431,7 @@ func _qa_city150() -> void :
 	and EmberfallLayout.NPC_SPAWNS["plaza"] == Vector2i(25, 28)\
 	and EmberfallLayout.NPC_SPAWNS["south_gate"] == Vector2i(25, 44)\
 	and Vector2(keys150["dimas"].home) == Vector2(964, 302)\
-	and Vector2(keys150["elder"].home) == Vector2(962, 1530)
+	and Vector2(keys150["elder"].home) == Vector2(1052, 1556)
 	log.append("npc_inti=%d warga=%d spawn=%d" % [core150.size(), warga150, 
 		EmberfallLayout.NPC_SPAWNS.size()])
 	ok = ok and str(keys150["bram"].name) == "Gareth"\
@@ -21144,7 +21584,7 @@ func _qa_verdant151() -> void :
 	and _stream_block(Vector2(1962, 1652), 18) == Vector2(1962, 1652)\
 	and _stream_block(Vector2(1680, 1580), 18) != Vector2(1680, 1580)\
 	and verdant_pond_node != null and verdant_pond_node.texture != null\
-	and verdant_pond_life_node == null\
+	and verdant_pond_life_node != null\
 	and lay151.ponds.size() == 1\
 	and Vector2(lay151.hazards[0].points[0]).y < -650.0\
 	and Vector2(lay151.hazards[0].points[15]).y > 2170.0\
@@ -21176,7 +21616,8 @@ func _qa_verdant151() -> void :
 		and VerdantForestLayout.STEPPING_STONES[0] == stones151[0]\
 		and VerdantForestLayout.STEPPING_STONES[1] == stones151[1]\
 		and _on_crossing_layout(Vector2(2050, 1380), lay151)\
-		and not _on_crossing_layout(Vector2(2050, 1380 + 40), lay151)\
+		and _on_crossing_layout(Vector2(2050, 1380 + 40), lay151)\
+	and not _on_crossing_layout(Vector2(2050, 1380 + 60), lay151)\
 		and _stream_block(Vector2(1900, 1435), 18) == Vector2(1900, 1435)\
 		and not _on_crossing_layout(Vector2(2050, 750 + 40), lay151)\
 		and _on_crossing_layout(Vector2(2050, 750 + 30), lay151)\
@@ -21448,6 +21889,7 @@ func _qa_verdant151() -> void :
 	print("VERDANT151_QA ", "PASS" if ok else "FAIL", " | ", 
 		" | ".join(log))
 	get_tree().quit(0 if ok else 1)
+
 
 func _shot151() -> void :
 
@@ -33315,7 +33757,7 @@ func _qa_plaza22() -> void :
 
 
 
-	var access_ok23: bool = ground_ref.TOWN_PATHS22.size() == 5\
+	var access_ok23: bool = ground_ref.TOWN_PATHS22.size() == 6\
 \
 \
 	and ground_ref.TOWN_PATHS22[3][0] == Vector2(368, 258)\
@@ -33356,7 +33798,7 @@ func _qa_plaza22() -> void :
 				and Vector2(w23.home).distance_to(Vector2(368, 302)) > 300.0\
 				and Vector2(w23.home).distance_to(Vector2(964, 302)) > 300.0
 	ok = ok and access_ok23
-	log22.append("akses_mira_guild_bebas=%s setapak=5 setapak_pintu_jalan_utama=true mira_guild_utara3tile=true tamsin_jasper_jauh_pintu=true" % str(access_ok23))
+	log22.append("akses_mira_guild_bebas=%s setapak=6 setapak_pintu_jalan_utama=true mira_guild_utara3tile=true tamsin_jasper_jauh_pintu=true" % str(access_ok23))
 
 
 	var guild_fade_ok23: bool = guild_sprite23 != null
@@ -33486,7 +33928,7 @@ func _qa_plaza22() -> void :
 	var detail22: Array = ground_ref._town_detail_spots22()\
 	if ground_ref else []
 	var detail_ok22: bool = detail22.size() > 80\
-	and ground_ref.TOWN_PATHS22.size() == 5\
+	and ground_ref.TOWN_PATHS22.size() == 6\
 	and ground_ref.FARM_PLOTS22[0].position.y\
 	- float(_market_stall_defs21()[4].pos.y) >= 72.0
 	for sp22 in detail22:
@@ -36451,9 +36893,10 @@ func _qa_emberfall5() -> void :
 
 
 
-	var scales_ok: bool = CITY_HOUSE_SCALES.all(
-		func(v): return is_equal_approx(float(v), 0.54))\
-		and CITY_SOUTH_SCALES == [0.64, 0.56, 0.68, 0.64]\
+	var scales_ok: bool = CITY_HOUSE_SCALES[3] == 0.54\
+	and CITY_HOUSE_SCALES.filter(
+		func(v): return is_equal_approx(float(v), 0.54)).size() == 8\
+		and CITY_SOUTH_SCALES == [0.46, 0.56, 0.68, 0.64]\
 		and CITY_MAIN_SCALES == [0.62, 0.72, 0.64, 0.56, 0.68]
 	var settings_ok: bool = _settings_acts4() == \
 	["story", "server", "camera", "lang_en", "lang_id"]
@@ -41498,7 +41941,7 @@ func _build_world() -> void :
 		["city_guild", CITY_MAIN_POS[1], "GUILD", CITY_MAIN_SCALES[1], 84.0], 
 		["city_blacksmith", CITY_MAIN_POS[2], "FORGE", CITY_MAIN_SCALES[2], 84.0], 
 		["city_bakery", CITY_MAIN_POS[3], "BAKERY", CITY_MAIN_SCALES[3], 72.0], 
-		["city_chapel", CITY_MAIN_POS[4], "CHAPEL", CITY_MAIN_SCALES[4], 72.0], 
+		["city_chapel_big", CITY_MAIN_POS[4], "CHAPEL", CITY_MAIN_SCALES[4], 84.0], 
 	]
 	var building_centers: Array = []
 	for h in houses:
@@ -41511,14 +41954,100 @@ func _build_world() -> void :
 		_ground_shadow(h[1], s.texture.get_width() * float(h[3]) * 0.38)
 		var hw2: float = s.texture.get_width() * float(h[3]) * 0.4
 		var hh2: = clampf(float(h[4]) * 0.48, 20.0, 38.0)
+		if str(h[0]) == "city_chapel_big":
+			# Gereja besar: collision mengikuti alas + tangga.
+			hw2 = 118.0
+			hh2 = 42.0
 		obstacles.append({"pos": h[1] + Vector2(0, - hh2 + 4.0), 
 			"r": hw2, "half": Vector2(hw2, hh2), "zone": "town"})
 		building_centers.append(h[1])
+		_register_building_fade31(s, h[1], str(h[0]))
 
+	# Rumah hewan Nara: aset dari Zico (city_petstable.png).
+	# Tempat lama (170,1560) sempit: koridor kebun-bakery hanya
+	# ~57px. Lokasi: garis dasar sejajar bendera selatan
+	# (452,1830) di sebelahnya: rumah (320,1830),
+	# barat jalan utama, tidak menutupi jalan/kebun/bakery
+	# Oswald. Begitu aset ada, rumah + collision + fade tampil
+	# dan Nara pindah ke depannya; sebelum itu tidak berubah.
+	var pet_house_ready31: bool = ResourceLoader.exists(
+		"res://assets/city/city_petstable.png")\
+		and textures.get("city_petstable") != null
+	if pet_house_ready31:
+		var pet_tex31: Texture2D = textures["city_petstable"]
+		var pet_sc31: float = 230.0 / maxf(1.0, pet_tex31.get_width())
+		var pet_house31: = _sprite("city_petstable",
+			Vector2(320, 1830), pet_sc31, world_node)
+		pet_house31.offset = Vector2(0,
+			- (pet_tex31.get_height() / 2.0 - 4.0))
+		pet_house31.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		pet_house31.material = _depth25_material("city")
+		_ground_shadow(Vector2(320, 1830), 88.0)
+		obstacles.append({"pos": Vector2(320, 1830 - 26.0),
+			"r": 92.0, "half": Vector2(92.0, 30.0), "zone": "town"})
+		building_centers.append(Vector2(320, 1830))
+		_register_building_fade31(pet_house31,
+			Vector2(320, 1830), "city_petstable")
 
-	var smoke: = ChimneySmoke.new()
-	smoke.position = CITY_MAIN_POS[2]
-	world_node.add_child(smoke)
+	# Forge Gareth: api 6 frame (torch_flame) di mulut tungku +
+	# cahaya berkedip; asap partikel naik-melebar-memudar.
+	var glow_tex31: = GradientTexture2D.new()
+	var glow_grad31: = Gradient.new()
+	glow_grad31.set_color(0, Color(1.0, 0.62, 0.25, 0.30))
+	glow_grad31.set_color(1, Color(1.0, 0.45, 0.15, 0.0))
+	glow_tex31.gradient = glow_grad31
+	glow_tex31.fill = GradientTexture2D.FILL_RADIAL
+	glow_tex31.fill_from = Vector2(0.5, 0.5)
+	glow_tex31.fill_to = Vector2(1.0, 0.5)
+	glow_tex31.width = 128
+	glow_tex31.height = 128
+	forge_glow31 = Sprite2D.new()
+	forge_glow31.texture = glow_tex31
+	forge_glow31.position = CITY_MAIN_POS[2] + Vector2(-6, -70)
+	forge_glow31.scale = Vector2.ONE * 0.95
+	forge_glow31.z_index = 1
+	forge_glow31.set_meta("zone", "town")
+	world_node.add_child(forge_glow31)
+	forge_flame31 = _sprite("torch_flame_0",
+		CITY_MAIN_POS[2] + Vector2(-6, -34), 0.21, world_node)
+	forge_flame31.offset = Vector2(0,
+		- (forge_flame31.texture.get_height() / 2.0 - 4.0))
+	forge_flame31.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	forge_flame31.z_index = 2
+	forge_flame31.set_meta("zone", "town")
+	# Asap forge: partikel kecil beruntun keluar tepat dari mulut
+	# cerobong. Titik keluar dihitung dari geometri sprite
+	# bangunan (piksel tekstur 348,88 dari 440x434) supaya ikut
+	# posisi/skala bangunan: dunia ~(1320,923).
+	var smoke_tex31: = GradientTexture2D.new()
+	var smoke_grad31: = Gradient.new()
+	smoke_grad31.set_color(0, Color(1, 1, 1, 0.9))
+	smoke_grad31.set_color(1, Color(1, 1, 1, 0.0))
+	smoke_grad31.add_point(0.55, Color(1, 1, 1, 0.45))
+	smoke_tex31.gradient = smoke_grad31
+	smoke_tex31.fill = GradientTexture2D.FILL_RADIAL
+	smoke_tex31.fill_from = Vector2(0.5, 0.5)
+	smoke_tex31.fill_to = Vector2(1.0, 0.5)
+	smoke_tex31.width = 64
+	smoke_tex31.height = 64
+	forge_smoke31 = Node2D.new()
+	var forge_tex31: Texture2D = textures["city_blacksmith"]
+	var forge_sc31: float = CITY_MAIN_SCALES[2]
+	forge_smoke31.position = CITY_MAIN_POS[2] + Vector2(
+		(348.0 - forge_tex31.get_width() / 2.0) * forge_sc31,
+		((88.0 - forge_tex31.get_height() / 2.0)
+		- (forge_tex31.get_height() / 2.0 - 4.0)) * forge_sc31)
+	forge_smoke31.z_index = 20
+	forge_smoke31.set_meta("zone", "town")
+	world_node.add_child(forge_smoke31)
+	forge_puffs31.clear()
+	for pi31 in range(18):
+		var puff31: = Sprite2D.new()
+		puff31.texture = smoke_tex31
+		puff31.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		puff31.modulate = Color(0.74, 0.76, 0.80, 0.0)
+		forge_smoke31.add_child(puff31)
+		forge_puffs31.append(puff31)
 
 	_build_fence()
 
@@ -41601,6 +42130,11 @@ func _build_world() -> void :
 		water23.modulate = Color(1, 1, 1, 0.95)
 		water23.set_meta("zone", "town")
 		plaza_water22.append(water23)
+	var fountain_fx31: = FountainFx.new()
+	fountain_fx31.position = Vector2(650, 800)
+	fountain_fx31.main_ref = self
+	fountain_fx31.set_meta("zone", "town")
+	world_node.add_child(fountain_fx31)
 	building_centers.append(Vector2(650, 750))
 
 
@@ -41610,26 +42144,62 @@ func _build_world() -> void :
 
 
 	var landmark: = _district_sprite("big_tree", LANDMARK_TREE_POS, 
-		1.05, Color.WHITE, 46.0)
+		1.58, Color.WHITE, 46.0)
 	_sway(landmark, 0.008)
+	_register_building_fade31(landmark, LANDMARK_TREE_POS, "big_tree")
 	for bench_x in [-120.0, 120.0]:
 		var bench: = _district_sprite("rock", 
 			LANDMARK_TREE_POS + Vector2(bench_x, 34), 0.42, 
 			Color(1.05, 1.02, 0.96), 30.0)
 		bench.scale.y *= 0.55
+	# Lampu pohon landmark di utara jalan bata timur-barat
+	# (y600, jalan y638-862), bukan di jalurnya.
 	for lamp_x in [-170.0, 170.0]:
-		_lamp_post(LANDMARK_TREE_POS + Vector2(lamp_x, 30))
+		_lamp_post(LANDMARK_TREE_POS + Vector2(lamp_x, -20))
 
 
 
-	for by22 in [-300.0, 120.0, 1410.0, 1830.0]:
-		for bx22 in [446.0, 854.0]:
-			_district_sprite("city_banner", Vector2(bx22, by22), 
-				0.42, Color.WHITE, 0.0, 0.01)
-	for ly22 in [-90.0, 330.0, 1200.0, 1620.0, 2040.0]:
-		for lx22 in [446.0, 854.0]:
-			_district_sprite("city_lamp", Vector2(lx22, ly22), 
-				0.42, Color.WHITE, 0.0)
+	for by22 in [330.0, 1410.0, 1830.0]:
+		# Persimpangan utara: pasangan spanduk di rumput selatan
+		# persimpangan (435/865,330), simetris sumbu x650, kain
+		# utuh di luar jalan utama x482-818 dan tidak tertutup
+		# Mira/Guild (dasar tiang di depan garis dasar gedung),
+		# collision di dasar tiang. Pasangan lain tetap.
+		var banner_xs31: Array = [435.0, 865.0] if by22 == 330.0 else [452.0, 848.0]
+		for bx22 in banner_xs31:
+			var banner31: = _district_sprite("city_banner",
+				Vector2(bx22, by22), 0.42, Color.WHITE,
+				0.0, 0.01)
+			# Di belakang NPC/hero supaya tidak menutupi mereka.
+			banner31.z_index = 0 if by22 == 330.0 else -1
+			if by22 == 330.0:
+				obstacles.append({"pos": Vector2(bx22, by22 - 8.0),
+					"r": 6.0, "half": Vector2(6.0, 14.0), "zone": "town"})
+	# Lampu besi besar: dasar tiang di luar bata, kiri-kanan
+	# cermin sumbu jalan utama x650 (420/880). Pasangan Forge
+	# y1285 di selatan jalur bata kecil ke Forge (dulu 848,1200
+	# berdiri di jalur itu); pasangan Oswald/gereja y1620 di
+	# celah rumput antara jalur cabang; pasangan selatan y2040.
+	# Collision + cahaya tanah ikut posisi tiang.
+	for lp31 in [Vector2(420, 1285), Vector2(880, 1285), 
+			Vector2(420, 1620), Vector2(880, 1620), 
+			Vector2(420, 2040), Vector2(880, 2040)]:
+		var lglow31: = Polygon2D.new()
+		var lgpts31: = PackedVector2Array()
+		for gi31 in range(24):
+			var ga31: = TAU * float(gi31) / 24.0
+			var gk31: = 1.0 + sin(ga31 * 3.0 + lp31.x * 0.01) * 0.12
+			lgpts31.append(Vector2(cos(ga31) * 44.0 * gk31, 
+				sin(ga31) * 17.0 * gk31))
+		lglow31.polygon = lgpts31
+		lglow31.color = Color(1.0, 0.8, 0.42, 0.13)
+		lglow31.position = lp31 + Vector2(0, 3)
+		lglow31.z_index = -5
+		lglow31.set_meta("zone", "town")
+		world_node.add_child(lglow31)
+		_district_sprite("city_lamp", lp31, 0.42, Color.WHITE, 0.0)
+		obstacles.append({"pos": lp31 + Vector2(0, -2), 
+			"r": 9.0, "zone": "town"})
 
 
 
@@ -41658,8 +42228,17 @@ func _build_world() -> void :
 	var vpond: = _sprite("verdant_pond", Vector2(1738, 1585), 0.75, self)
 	vpond.z_index = -6
 	vpond.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var pond_sh31: = Shader.new()
+	pond_sh31.code = POND_SHADER31
+	var pond_mat31: = ShaderMaterial.new()
+	pond_mat31.shader = pond_sh31
+	vpond.material = pond_mat31
 	verdant_pond_node = vpond
-	verdant_pond_life_node = null
+	var vplife31: = VerdantPondLife31.new()
+	vplife31.position = Vector2(1680, 1580)
+	vplife31.z_index = -5
+	add_child(vplife31)
+	verdant_pond_life_node = vplife31
 
 	var gt: = GrassSway.new()
 	gt.area = Rect2(-720, -620, 2740, 2760)
@@ -41764,23 +42343,39 @@ func _build_world() -> void :
 		var edge_row: bool = hp.y < -400.0
 
 
-		var btype: String = "city_chapel" if hi == 0 or hi == 7 else bld_types[hi % bld_types.size()]
+		# Ujung utara kiri/kanan dulu gereja mini; kini rumah
+		# sama gaya/skala/garis dasar dengan tetangganya.
+		var btype: String = bld_types[hi % bld_types.size()]
+		var btint31: Color = bld_tints[hi % bld_tints.size()]
+		var bflip31: bool = hi % 4 == 2
+		if hi == 0:
+			btype = "city_house_red"
+			btint31 = bld_tints[1]
+			bflip31 = false
+		elif hi == 7:
+			btype = "city_house_purple"
+			btint31 = bld_tints[2]
+			bflip31 = true
 
 
 
 
 		var bscale: float = CITY_HOUSE_SCALES[hi]
+		# Rumah Rowan (hi==3, menara jam): badan aset townhall
+		# lebih pendek dari rumah tetangga pada skala sama.
+		# Skala badan 0.60 x 0.88 (menara tidak dihitung)
+		# menyetarakan lebar/tinggi badan; alas tetap di hp.y
+		# sejajar rumah lain, tepi kanan ~476 di luar jalan
+		# utama x482, collision mengikuti lebar 0.60.
+		if hi == 3:
+			bscale = 0.60
 		var house: = _district_sprite(btype, hp, bscale, 
-			bld_tints[hi % bld_tints.size()], 72.0)
-		house.flip_h = hi % 4 == 2
+			btint31, 72.0)
+		if hi == 3:
+			house.scale.y = 0.88
+		house.flip_h = bflip31
+		_register_building_fade31(house, hp, btype)
 
-		var inward: = 1.0 if hp.x < 650.0 else -1.0
-
-
-
-
-		if hi % 4 == 0:
-			_lamp_post(hp + Vector2( - inward * 150.0, 58))
 		hi += 1
 
 
@@ -41799,6 +42394,9 @@ func _build_world() -> void :
 	for d22 in _market_stall_defs21():
 		market_stall_sprites22[str(d22.seller)] = _district_sprite(
 			str(d22.stall), d22.stall_pos, 0.7, Color.WHITE, 90.0)
+		_register_building_fade31(
+			market_stall_sprites22[str(d22.seller)],
+			d22.stall_pos, str(d22.stall))
 
 
 	_district_sprite("moor_cart", Vector2(292, 1120), 0.5, 
@@ -41807,12 +42405,15 @@ func _build_world() -> void :
 			["tree", Vector2(1900, 620)], 
 			["city_pine2", Vector2(1760, 300)]]:
 		var gt2: = _district_sprite(tp[0], tp[1], 
-			0.5 + float(absi(int(tp[1].x + tp[1].y)) % 3) * 0.05, 
+			(0.5 + float(absi(int(tp[1].x + tp[1].y)) % 3) * 0.05) * 1.5, 
 			Color(0.96, 1.02, 0.94) if int(tp[1].x) % 2 else Color.WHITE, 17.0)
 		gt2.flip_h = int(tp[1].x + tp[1].y) % 2 == 0
 		_sway(gt2, 0.016)
-	_district_sprite("city_markethall", CITY_SOUTH_POS[0], 
-		CITY_SOUTH_SCALES[0], Color.WHITE, 72.0)
+		_town_tree_finish31(gt2, tp[1], str(tp[0]))
+	var markethall31: = _district_sprite("city_markethall",
+		CITY_SOUTH_POS[0], CITY_SOUTH_SCALES[0], Color.WHITE, 72.0)
+	_register_building_fade31(markethall31, CITY_SOUTH_POS[0],
+		"city_markethall")
 	var pc: = Vector2(1518, 1674)
 	for tp149 in [["train_dummy", Vector2(-260, -60)], 
 			["train_dummy", Vector2(-90, -110)], 
@@ -41820,7 +42421,12 @@ func _build_world() -> void :
 			["train_target", Vector2(260, -40)], 
 			["train_dummy", Vector2(-180, 120)], 
 			["train_rack", Vector2(180, 130)], 
-			["train_banner", Vector2(-300, 60)], 
+			# Bendera oranye berlentera di pinggir utara jalan
+			# arena (1120,1628): dasar tiang di rumput, di luar
+			# bata (tepi utara jalan ~y1652 di x1120), tidak
+			# menutupi boneka latihan (1258,1614). Collision,
+			# bayangan, dan cahaya lentera ikut posisi sprite.
+			["train_banner", Vector2(-398, -46)], 
 			["train_banner", Vector2(290, 62)]]:
 		_district_sprite(tp149[0], pc + tp149[1], 0.46, 
 			Color(1, 1, 1), 34.0)
@@ -41867,10 +42473,11 @@ func _build_world() -> void :
 			["city_oak", Vector2(1980, 1500)], 
 			["city_pine2", Vector2(1980, 300)]]:
 		var trs: = _district_sprite(tr[0], tr[1], 
-			0.48 + float(absi(int(tr[1].x - tr[1].y)) % 3) * 0.05, 
+			(0.48 + float(absi(int(tr[1].x - tr[1].y)) % 3) * 0.05) * 1.5, 
 			Color(1.02, 1.0, 0.94) if int(tr[1].y) % 2 else Color.WHITE, 17.0)
 		trs.flip_h = int(tr[1].x - tr[1].y) % 2 == 0
 		_sway(trs, 0.016)
+		_town_tree_finish31(trs, tr[1], str(tr[0]))
 
 	for hg in [Vector2(1130, 300), Vector2(1130, 600), 
 			Vector2(1850, 600), Vector2(1850, 300), 
@@ -41891,7 +42498,7 @@ func _build_world() -> void :
 		Vector2(1760, 600), Vector2(1940, 380), Vector2(1280, 600), 
 		Vector2(1450, 380), Vector2(1850, 380), Vector2(1200, 1500), 
 		Vector2(1400, 1900), Vector2(1700, 1500), Vector2(1900, 1900), 
-		Vector2(-688, 1400), Vector2(-220, 1318), Vector2(190, 1980), 
+		Vector2(-688, 1400), Vector2(-348, 1318), Vector2(190, 1980), 
 		Vector2(-180, 1980), Vector2(-730, -300), Vector2(330, -300), 
 		Vector2(1050, -300), Vector2(1500, 150), Vector2(-700, 150)]
 	for gi in range(grass_spots.size()):
@@ -41907,11 +42514,16 @@ func _build_world() -> void :
 
 
 			["city_hedge", Vector2(168, 428)], ["city_hedge", Vector2(1132, 428)], 
-			["city_oak", Vector2(-676, 1216)], ["city_oak", Vector2(250, 1900)], 
+			["city_oak", Vector2(-676, 1216)], ["city_oak", Vector2(-60, 1980)], 
 			["city_oak", Vector2(1150, 1900)], ["city_oak", Vector2(1920, 1450)], 
-			["city_shrub_flower", Vector2(1150, 1450)], ["city_shrub_flower", Vector2(1900, 1850)]]:
-		var ds149: = _district_sprite(dp149[0], dp149[1], 0.44, Color.WHITE, 26.0)
+			["city_shrub_flower", Vector2(1320, 1500)], ["city_shrub_flower", Vector2(1900, 1850)]]:
+		var is_tree149: bool = str(dp149[0]).begins_with("city_oak")\
+			or str(dp149[0]).begins_with("city_pine")
+		var ds149: = _district_sprite(dp149[0], dp149[1], 
+			0.66 if is_tree149 else 0.44, Color.WHITE, 26.0)
 		_sway(ds149, 0.012)
+		if is_tree149:
+			_town_tree_finish31(ds149, dp149[1], str(dp149[0]))
 
 
 
@@ -41938,20 +42550,27 @@ func _build_world() -> void :
 			["city_oak", Vector2(1740, 2330)], 
 			["city_pine2", Vector2(1940, 2380)]]:
 		var sts22: = _district_sprite(st22[0], st22[1], 
-			0.5, Color.WHITE, 0.0)
+			0.75, Color.WHITE, 0.0)
 		sts22.flip_h = int(st22[1].x) % 2 == 0
 		_sway(sts22, 0.014)
+		_register_building_fade31(sts22, st22[1], str(st22[0]))
 		south_tree_count22 += 1
 
 
-	for lp149 in [Vector2(492, -300), Vector2(808, -300), 
-			Vector2(492, 100), Vector2(808, 100), 
-			Vector2(492, 1500), Vector2(808, 1500), 
+	# Lampu kecil di mulut setapak Oswald (492,1500) dan gereja
+	# (808,1500) dihapus 1 Jan 2027: berdiri di jalur jalan
+	# utama x482-818. Sprite, cahaya, bayangan, dan collision
+	# semuanya dari _lamp_post, jadi ikut hilang.
+	# Lampu kecil kiri-kanan gerbang selatan (435/865,1960)
+	# juga dihapus; lampu besi besar (420/880,2040) tetap,
+	# simetris sumbu x650 dan di luar jalan.
+	for lp149 in [Vector2(-388, 110), Vector2(1688, 110), 
+			Vector2(-108, 110), Vector2(1408, 110), 
+			Vector2(172, 110), Vector2(1128, 110), 
+			Vector2(452, 110), Vector2(848, 110), 
 			Vector2(-500, 612), Vector2(0, 612), 
 			Vector2(1200, 612), Vector2(1800, 612), 
-			Vector2(-500, 896), Vector2(1800, 896), 
-			Vector2(492, -430), Vector2(808, -430), 
-			Vector2(492, 1960), Vector2(808, 1960)]:
+			Vector2(-500, 896), Vector2(1800, 896)]:
 		_lamp_post(lp149)
 
 
@@ -42455,16 +43074,16 @@ func _build_world() -> void :
 		{"key": "mira", "name": "Mira", "role": "Shop", "pos": npc_pos, "tex": "npc_mira"}, 
 		{"key": "bram", "name": "Gareth", "role": "Forge", "pos": Vector2(1238, 1190), "tex": "npc_bram"}, 
 		{"key": "lala", "name": "Lala", "role": "Quest", "pos": Vector2(-110, 700), "tex": "npc_lala"}, 
-		{"key": "nara", "name": "Nara", "role": "Pet", "pos": Vector2(170, 1560), "tex": "npc_nara"}, 
+		{"key": "nara", "name": "Nara", "role": "Pet", "pos": Vector2(320, 1882) if pet_house_ready31 else Vector2(170, 1560), "tex": "npc_nara"}, 
 		{"key": "dimas", "name": "Dorian", "role": "Guild", "pos": Vector2(964, 302), "tex": "npc_dimas"}, 
 
 		{"key": "rania", "name": "Rania", "role": "Market", "pos": Vector2(-300, 760), "tex": "npc_rania"}, 
 
 		{"key": "farmer", "name": "Tobias", "role": "Farmer", "pos": Vector2(-50, 1618), "tex": "npc_farmer"}, 
 		{"key": "livestock", "name": "Greta", "role": "Livestock", "pos": Vector2(-232, 1982), "tex": "npc_livestock"}, 
-		{"key": "merchant", "name": "Cassian", "role": "Merchant", "pos": Vector2(426, 1970), "tex": "npc_merchant"}, 
+		{"key": "merchant", "name": "Cassian", "role": "Merchant", "pos": Vector2(176, 1272), "tex": "npc_merchant"}, 
 		{"key": "carpenter", "name": "Oswald", "role": "Carpenter", "pos": Vector2(338, 1530), "tex": "npc_carpenter"}, 
-		{"key": "elder", "name": "Aldous", "role": "Elder", "pos": Vector2(962, 1530), "tex": "npc_elder"}, 
+		{"key": "elder", "name": "Aldous", "role": "Elder", "pos": Vector2(1052, 1556), "tex": "npc_elder"}, 
 		{"key": "guard", "name": "Roland", "role": "Guard", "pos": Vector2(500, -430), "tex": "npc_guard", "tex_base": "guard"}, 
 		{"key": "guard2", "name": "Tristan", "role": "Guard", "pos": Vector2(800, -430), "tex": "npc_guard", "tex_base": "guard"}, 
 		{"key": "guard3", "name": "Cedric", "role": "Guard", "pos": Vector2(500, 1960), "tex": "npc_guard", "tex_base": "guard"}, 
@@ -42476,7 +43095,7 @@ func _build_world() -> void :
 	for ri in range(RESIDENTS.size()):
 		var rd: Dictionary = RESIDENTS[ri]
 		npc_defs.append({"key": rd.key, "name": rd.name, "role": "", 
-			"pos": rd.house + Vector2(44 if ri % 2 else -44, 58), "tex": "npc_" + str(rd.tex_base), 
+			"pos": rd.house + (Vector2(150, 58) if rd.key == "warga_maya" else Vector2(44 if ri % 2 else -44, 58)), "tex": "npc_" + str(rd.tex_base), 
 			"tex_base": rd.tex_base, "tint": rd.tint, 
 			"pers": {"style": ["stroll", "yard", "look", "slow", "pace", "gentle"][ri % 6], 
 				"speed": [44.0, 38.0, 34.0, 28.0, 42.0, 32.0][ri % 6], 
@@ -42912,29 +43531,37 @@ func _fence_rect22(rect: Rect2, door_side: String,
 		seed0 + 19, true)
 
 func _build_fence() -> void :
-
-
+	# Gerbang utara/selatan simetris terhadap sumbu x=650:
+	# tiang di 510/790 (jarak sama 140), tembok kiri
+	# -750..510 dan kanan 790..2050 sama panjang 1260,
+	# 12 segmen 105, pola bata/gigi kanan cermin kiri
+	# (flip + seed cermin), ujung menempel menara sudut.
 	var north_y: = TOWN.position.y + 26.0
 	var south_y: = TOWN.position.y + TOWN.size.y + 18.0
-	var x: = TOWN.position.x + 53.0
-	var i: = 0
-	while x < TOWN.position.x + TOWN.size.x - 40.0:
-		if absf(x - 650.0) > 80.0:
-			_fence_seg("h", Vector2(x, north_y), 106.0, i, i % 3 == 1, true)
-			_fence_seg("h", Vector2(x, south_y), 106.0, i + 20, i % 3 == 2, true)
-		x += 106.0
-		i += 1
+	for wy31 in [north_y, south_y]:
+		for i31 in range(12):
+			var lamp31: bool = i31 in [2, 5, 8]
+			_fence_seg("h", Vector2(-697.5 + i31 * 105.0, wy31), 
+				105.0, i31, lamp31, true)
+			_fence_seg("h", Vector2(842.5 + i31 * 105.0, wy31), 
+				105.0, 11 - i31, (11 - i31) in [2, 5, 8], true, true)
 	for gx in [510.0, 790.0]:
-		_fence_seg("post", Vector2(gx, north_y), 0.0, int(gx) % 7, gx > 650, true)
-		_fence_seg("post", Vector2(gx, south_y), 0.0, int(gx) % 5, gx < 650, true)
-
-
-
-
-
-
-
-
+		_fence_seg("post", Vector2(gx, north_y), 0.0, 3, true, true)
+		_fence_seg("post", Vector2(gx, south_y), 0.0, 3, true, true)
+	# Collision tembok: celah hanya di gerbang.
+	for ob31 in [
+			[Vector2(-120, north_y - 35), Vector2(630, 35)], 
+			[Vector2(1420, north_y - 35), Vector2(630, 35)], 
+			[Vector2(-120, south_y - 35), Vector2(630, 35)], 
+			[Vector2(1420, south_y - 35), Vector2(630, 35)], 
+			[Vector2(TOWN.position.x - 5, 1), Vector2(29, 625)], 
+			[Vector2(TOWN.position.x - 5, 1531), Vector2(29, 657)], 
+			[Vector2(TOWN.position.x + TOWN.size.x + 5, 1), 
+				Vector2(29, 625)], 
+			[Vector2(TOWN.position.x + TOWN.size.x + 5, 1531), 
+				Vector2(29, 657)]]:
+		obstacles.append({"pos": ob31[0], "r": ob31[1].x, 
+			"half": ob31[1], "zone": "town"})
 	for side22 in [[TOWN.position.x - 5, false], 
 			[TOWN.position.x + TOWN.size.x + 5, true]]:
 		var wx22: float = side22[0]
@@ -42955,7 +43582,6 @@ func _build_fence() -> void :
 			Vector2(TOWN.position.x + TOWN.size.x + 5, 626), 
 			Vector2(TOWN.position.x + TOWN.size.x + 5, 874)]:
 		_fence_seg("post", gp3, 0.0, 3, true, true)
-
 	for cp in [[Vector2(TOWN.position.x + 4, north_y), false], 
 			[Vector2(TOWN.position.x + TOWN.size.x - 4, 
 				north_y), true], 
@@ -49392,22 +50018,23 @@ func _on_crossing_layout(pos: Vector2, layout: Dictionary,
 	for cr in layout.crossings:
 		var kind_cr: = str(cr[2].get("kind", "bridge")) if cr.size() > 2 and cr[2] is Dictionary else "bridge"
 		if kind_cr == "stones":
-			# Hanya di atas batu (gabungan elips batu), bukan koridor
-			# air di antara/di samping batu.
+			# Koridor utuh tepi ke tepi mengikuti posisi batu:
+			# polyline lewat pusat semua batu (diperpanjang ke kedua
+			# tepi), lebar koridor tetap. Celah antar batu tidak
+			# lagi mendorong hero/monster balik ke air.
 			var a_cr: Vector2 = cr[0]
 			var b_cr: Vector2 = cr[1]
 			var dir_cr: = (b_cr - a_cr).normalized()
 			var perp_cr: = Vector2(-dir_cr.y, dir_cr.x)
 			var stone_u: = [0.07, 0.23, 0.40, 0.57, 0.74, 0.91]
-			var stone_r: = [Vector2(27, 16), Vector2(36, 20), Vector2(24, 14), Vector2(38, 21), Vector2(29, 17), Vector2(34, 19)]
 			var stone_o: = [-13.0, 9.0, -7.0, 12.0, -10.0, 6.0]
+			var line_cr: Array = [a_cr - dir_cr * 24.0]
 			for si_cr in range(stone_u.size()):
-				var c_cr: Vector2 = a_cr.lerp(b_cr, float(stone_u[si_cr])) + perp_cr * float(stone_o[si_cr])
-				var rel_cr: = pos - c_cr
-				var along_cr: = rel_cr.dot(dir_cr) / (float(stone_r[si_cr].x) + 8.0)
-				var side_cr: = rel_cr.dot(perp_cr) / (float(stone_r[si_cr].y) + 5.0)
-				if along_cr * along_cr + side_cr * side_cr <= 1.0:
-					return true
+				line_cr.append(a_cr.lerp(b_cr, float(stone_u[si_cr])) + perp_cr * float(stone_o[si_cr]))
+			line_cr.append(b_cr + dir_cr * 24.0)
+			var corridor_half_cr: = 34.0 * margin / 56.0
+			if _polyline_dist(pos, line_cr) <= corridor_half_cr:
+				return true
 			continue
 		if _seg_dist(pos, cr[0], cr[1]) <= _crossing_margin(cr, margin):
 			return true
@@ -62969,7 +63596,7 @@ func _collide(pos: Vector2, radius: float, monster: = false,
 
 
 		if absf(pos.x - 650.0) < 112.0 and (pos.y < TOWN.position.y + 30
-				or pos.y > TOWN.position.y + TOWN.size.y - 22):
+				or pos.y > TOWN.position.y + TOWN.size.y - 70):
 			pos.x = clampf(pos.x, 566, 734)
 			pos.y = clampf(pos.y, -714, 2264)
 		elif absf(pos.y - 750.0) < 112.0 and (pos.x < TOWN.position.x + 30
@@ -62979,7 +63606,7 @@ func _collide(pos: Vector2, radius: float, monster: = false,
 			pos.x = clampf(pos.x, -816, 2116)
 		else:
 			pos.x = clampf(pos.x, TOWN.position.x + 24, TOWN.position.x + TOWN.size.x - 24)
-			pos.y = clampf(pos.y, TOWN.position.y + 26, TOWN.position.y + TOWN.size.y - 18)
+			pos.y = clampf(pos.y, TOWN.position.y + 26, TOWN.position.y + TOWN.size.y - 52)
 	else:
 
 		pos.x = clampf(pos.x, FOREST.position.x + 24, FOREST.position.x + FOREST.size.x - 24)
@@ -63383,7 +64010,7 @@ func _glyph114(center: Vector2, color: Color, radius: float,
 		var a2: = TAU * float(i) / float(spikes)
 		var spike: = Polygon2D.new()
 		var dir: = Vector2(cos(a2), sin(a2))
-		var side: = Vector2( - dir.y, dir.x)
+		var side: Vector2 = Vector2( - dir.y, dir.x)
 		spike.polygon = PackedVector2Array([
 			dir * radius * 0.78 + side * 9.0, 
 			dir * radius * 1.22, 
@@ -70504,7 +71131,7 @@ func _life179_wake(m: Dictionary) -> void :
 
 func _plaza_anim22(delta: float) -> void :
 
-	if plaza_flames22.is_empty() and plaza_water22.is_empty():
+	if plaza_flames22.is_empty() and plaza_water22.is_empty() and forge_flame31 == null:
 		return
 	plaza_anim_t22 += delta
 	var fi22: = int(plaza_anim_t22 * 9.0) % 6
@@ -70512,8 +71139,33 @@ func _plaza_anim22(delta: float) -> void :
 	for i22 in range(plaza_flames22.size()):
 		plaza_flames22[i22].texture = textures[
 			"torch_flame_%d" % ((fi22 + i22) % 6)]
-	for w22 in plaza_water22:
-		w22.texture = textures["spout_stream_%d" % wi22]
+	for wi31 in range(plaza_water22.size()):
+		plaza_water22[wi31].texture = textures["spout_stream_%d" % wi22]
+		plaza_water22[wi31].modulate.a = 0.88 + 0.12 * sin(
+			plaza_anim_t22 * 9.0 + float(wi31) * 1.7)
+	if forge_flame31:
+		forge_flame31.texture = textures["torch_flame_%d" % fi22]
+		var flick31: = 0.92 + 0.13 * sin(plaza_anim_t22 * 23.0) + 0.07 * sin(plaza_anim_t22 * 41.0 + 1.7)
+		forge_flame31.scale = Vector2(0.21, 0.21 * flick31)
+		forge_flame31.modulate.a = forge_fade31
+		if forge_glow31:
+			forge_glow31.modulate.a = clampf(flick31 - 0.35, 0.35, 0.72) * forge_fade31
+			forge_glow31.scale = Vector2.ONE * (0.82 + 0.18 * flick31)
+	for pi31 in range(forge_puffs31.size()):
+		var puff31: Sprite2D = forge_puffs31[pi31]
+		var u31: = fmod(plaza_anim_t22 / 3.6
+			+ float(pi31) / 18.0, 1.0)
+		# Beruntun dari mulut cerobong: naik maks 80px (setengah
+		# tinggi rumah), sedikit miring tertiup angin, memudar.
+		puff31.position = Vector2(u31 * u31 * 26.0
+			+ sin(u31 * 5.0 + float(pi31) * 1.7) * 2.5,
+			-u31 * 80.0)
+		var sc31: = 0.20 + u31 * 0.48
+		puff31.scale = Vector2(sc31, sc31)
+		puff31.rotation = 0.0
+		var peak31: = 0.44 + 0.06 * fmod(float(pi31) * 0.37, 1.0)
+		puff31.modulate.a = peak31 * sin(PI
+			* clampf(u31 * 1.05, 0.0, 1.0)) * forge_fade31
 
 func _market_npc_anim22(delta: float) -> void :
 
@@ -70530,30 +71182,70 @@ func _market_npc_anim22(delta: float) -> void :
 			spr22.texture = textures["merchant_%s_idle%d" % [
 				str(st22.npc), frame22]]
 
-func _guild_occlusion23(delta: float) -> void :
+func _town_tree_finish31(sp: Sprite2D, pos: Vector2, kind: String) -> void :
+	# Collision tetap batang sempit walau tajuk diperbesar.
+	if not obstacles.is_empty():
+		var ob31: Dictionary = obstacles[obstacles.size() - 1]
+		if str(ob31.get("zone", "")) == "town":
+			ob31.half = Vector2(22.0, 14.0)
+			ob31.r = 22.0
+	_register_building_fade31(sp, pos, kind)
 
-
-
-
-	if guild_sprite23 == null:
+func _register_building_fade31(sp: Sprite2D, pos: Vector2,
+		kind: String) -> void :
+	if sp == null or sp.texture == null:
 		return
-	var base23: Vector2 = CITY_MAIN_POS[1]
-	var half_w23: float = guild_sprite23.texture.get_width()\
-	* guild_sprite23.scale.x * 0.5
-	var top23: float = base23.y\
-	- guild_sprite23.texture.get_height()\
-	* guild_sprite23.scale.y
-	var behind23: bool = in_town\
-	and absf(player_pos.x - base23.x) < half_w23\
-	and player_pos.y < base23.y\
-	and player_pos.y > top23 - 24.0
-	var target23: = 0.45 if behind23 else 1.0
-	guild_alpha23 = lerpf(guild_alpha23, target23, 
-		1.0 - exp(-10.0 * delta))
-	if absf(guild_alpha23 - target23) < 0.01:
-		guild_alpha23 = target23
-	guild_sprite23.modulate.a = guild_alpha23
+	var tw31: float = sp.texture.get_width()
+	var th31: float = sp.texture.get_height()
+	if not fade_rect_cache31.has(kind):
+		var img31: = sp.texture.get_image()
+		fade_rect_cache31[kind] = img31.get_used_rect()\
+			if img31 != null else Rect2(0, 0, tw31, th31)
+	var used31: Rect2 = fade_rect_cache31[kind]
+	var rx31: float = (used31.position.x - tw31 / 2.0 + sp.offset.x)\
+		* absf(sp.scale.x)
+	var rw31: float = used31.size.x * absf(sp.scale.x)
+	if sp.flip_h:
+		rx31 = -rx31 - rw31
+	var rect31: = Rect2(pos.x + rx31, 
+		pos.y + (used31.position.y - th31 / 2.0 + sp.offset.y)
+		* absf(sp.scale.y), rw31, 
+		used31.size.y * absf(sp.scale.y))
+	building_fade31.append({"sprite": sp, "pos": pos,
+		"kind": kind, "base": sp.modulate, "alpha": 1.0,
+		"half_w": tw31 * absf(sp.scale.x) * 0.5,
+		"height": th31 * absf(sp.scale.y), "rect": rect31})
 
+func _building_occlusion31(delta: float) -> void :
+	for b31 in building_fade31:
+		var sp31: Sprite2D = b31.sprite
+		if not is_instance_valid(sp31):
+			continue
+		var base31: Vector2 = b31.pos
+		# Pudar hanya bila badan hero benar-benar tertutup
+		# gambar (rect alpha aset), bukan sekadar di belakang.
+		var behind31: bool = in_town \
+			and player_pos.y < base31.y - 4.0 \
+			and Rect2(b31.rect).grow(6.0).has_point(
+				player_pos + Vector2(0, -42))
+		var target31: = 0.45 if behind31 else 1.0
+		var a31: float = lerpf(float(b31.alpha), target31,
+			1.0 - exp(-8.0 * delta))
+		if absf(a31 - target31) < 0.01:
+			a31 = target31
+		b31.alpha = a31
+		var col31: Color = b31.base
+		col31.a = float(col31.a) * a31
+		sp31.modulate = col31
+		if sp31 == guild_sprite23:
+			guild_alpha23 = a31
+		if str(b31.kind) == "city_blacksmith":
+			forge_fade31 = a31
+			if forge_smoke31:
+				forge_smoke31.modulate.a = a31
+
+func _guild_occlusion23(delta: float) -> void :
+	_building_occlusion31(delta)
 func _process(delta: float) -> void :
 	var _overlay16: Node = get_tree().root.get_node_or_null("EmberfallLoadingOverlay")
 	if _overlay16 != null:
@@ -70561,7 +71253,7 @@ func _process(delta: float) -> void :
 	_popup_dim30_tick()
 	_class31_tick(delta)
 	_equip37_tick(delta)
-	_guild_occlusion23(delta)
+	_building_occlusion31(delta)
 	_polish65_tick(delta)
 	_supply_tick31(delta)
 	_plaza_anim22(delta)

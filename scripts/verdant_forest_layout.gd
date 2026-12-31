@@ -53,7 +53,7 @@ const BRIDGES: = [
 ]
 
 # Penyeberangan batu pijakan sementara (prosedural di main.gd,
-# margin batu elips, jembatan 36).
+# koridor utuh mengikuti pusat batu, lebar 34; jembatan 36).
 const STEPPING_STONES: = [Vector2(1856, 1380), Vector2(2192, 1380)]
 const CROSSING_MARGINS: = [56.0, 56.0, 28.0]
 
@@ -66,7 +66,7 @@ const RIVER_POINTS: = [
 	Vector2(2090, 1660), Vector2(2100, 1850), Vector2(2060, 2050), Vector2(2040, 2280), 
 ]
 const POND_CENTER: = Vector2(1680, 1580)
-const POND_RADII: = Vector2(148, 102)
+const POND_RADII: = Vector2(182, 140)
 # Kolam tertutup (31 Des): saluran ke sungai dihapus, tepi
 # berlumput aset kolam menutup mulutnya, jarak rumput ke sungai.
 const PATH_POINTS: = [
