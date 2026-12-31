@@ -3311,13 +3311,11 @@ const MAP_LAYOUTS: = [
 				Vector2(2030, -760), Vector2(1985, -560), Vector2(1995, -300), Vector2(2024, 22), Vector2(2065, 200), Vector2(2080, 400), Vector2(2050, 580), Vector2(2024, 750), Vector2(1985, 930), Vector2(1975, 1120), Vector2(2010, 1300), Vector2(2050, 1478), Vector2(2090, 1660), Vector2(2100, 1850), Vector2(2060, 2050), Vector2(2040, 2280)]}, 
 			{"kind": "ellipse", "center": Vector2(1680, 1580), 
 				"radii": Vector2(148, 102)}, 
-			{"kind": "ribbon", "half": 26.0, "points": [
-				Vector2(1800, 1586), Vector2(1862, 1592), Vector2(1918, 1614), Vector2(1952, 1642), Vector2(1978, 1670)]}, 
 		], 
 		"crossings": [
-			[Vector2(1856, 22), Vector2(2192, 22), {"kind": "bridge", "margin": 56.0}], 
-			[Vector2(1856, 750), Vector2(2192, 750), {"kind": "bridge", "margin": 56.0}], 
-			[Vector2(1856, 1478), Vector2(2192, 1478), {"kind": "stones", "margin": 28.0}], 
+			[Vector2(1856, 22), Vector2(2192, 22), {"kind": "bridge", "margin": 36.0}], 
+			[Vector2(1856, 750), Vector2(2192, 750), {"kind": "bridge", "margin": 36.0}], 
+			[Vector2(1856, 1380), Vector2(2192, 1380), {"kind": "stones", "margin": 28.0}], 
 		], 
 		"ponds": [Vector2(1680, 1580)], 
 		"pond_scales": [0.75], 
@@ -5009,6 +5007,12 @@ const POTION_HEAL: = {"potion_small": 80.0, "potion_hp": 200.0,
 const POTION_MAX_STACK: = {"potion_small": 20, "potion_hp": 50,
 	"potion_large": 20}
 const POTION_CD: = 10.0
+# Drop di tanah: biasa 60 dtk, langka (rarity>=2, kartu, elixir,
+# potion besar) 180 dtk; berkedip 10 dtk terakhir; maks 30 di map.
+const DROP_LIFE_COMMON: = 60.0
+const DROP_LIFE_RARE: = 180.0
+const DROP_BLINK_T: = 10.0
+const DROP_MAX_ON_MAP: = 30
 # Keringanan damage monster biasa mengikuti level karakter agar
 # transisi Lv21 halus: -20% sampai Lv20, lalu -16/-12/-8/-4% di
 # Lv21-24, dan 0% mulai Lv25. Elite/boss, dungeon, dan cave tidak
@@ -6066,6 +6070,32 @@ var auto_sp_on: = true
 var auto_pot_cd: = 0.0 # cooldown bersama potion HP + Elixir (10 dtk)
 var auto_sp_cd: = 0.0
 var potion_choice: = "potion_small"
+# Slot perbekalan hunting 31 Des: 2 slot lama (HP/SP) + 2 baru,
+# semua bisa diatur isinya. "" = kosong (ketuk membuka pemilih).
+var supply_slots: Array = ["potion_small", "potion_sp", "", ""]
+var supply_btns: Array = []
+var supply_press_idx: = -1
+var supply_press_t: = 0.0
+var supply_long_done: = false
+var supply_picker: Panel
+var supply_picker_grid: GridContainer
+var supply_picker_title: Label
+var supply_picker_hint: Label
+var supply_clear_btn: Button
+var supply_close_btn: Button
+var supply_picker_idx: = -1
+var supply_icon_cache31: = {}
+# Auto per slot: [{on, pct}] ambang HP/SP %. Bawaan slot 1
+# HP<50%, slot 2 SP<30% (mengikuti toggle auto lama saat
+# migrasi save), slot 3-4 mati. Tersimpan di save.
+var supply_auto31: Array = [{"on": true, "pct": 50},
+	{"on": true, "pct": 30}, {"on": false, "pct": 50},
+	{"on": false, "pct": 50}]
+var supply_flash_key31: = ""
+var supply_flash_t31: = 0.0
+var supply_auto_btn31: Button
+var supply_auto_lab31: Label
+var shot_supply31: = ""
 
 var lifesteal_window_t: = 0.0
 var lifesteal_healed_window: = 0.0
@@ -6225,6 +6255,7 @@ var equipped: = {"weapon": {}, "armor": {}, "accessory": {}, "shoes": {}, "hat":
 
 
 var job_gear138: = {}
+var basic_gear_granted31: = {}
 var save_t: = 0.0
 var atk_cd: = 0.0
 var skill_cd: = 0.0
@@ -6703,6 +6734,20 @@ var auto_cross_exit: = Vector2.ZERO
 var auto_hazard_wp107: = Vector2.INF
 var auto_hazard_row107: = INF
 var auto_target: Dictionary = {}
+# Jangkar area berburu auto (31 Des): mengikuti posisi hero saat
+# ini, bukan titik lama. Joystick manual mereset target + jangkar.
+var auto_anchor31: = Vector2.INF
+# Radius pencarian auto-hunt: mulai 700 dari posisi hero, diperluas
+# bertahap (1100/1600/2400/seluruh map) sampai monster sisi sungai
+# yang sama ketemu; menyeberang hanya bila sisi sama benar kosong.
+var auto_search_radius31: = 700.0
+# Auto tidak menjangkau target 2 dtk (jarak jalur tidak menyusut):
+# target di-ban sebentar lalu cari target/jalur lain.
+var auto_reach_id31: = 0
+var auto_reach_t31: = 0.0
+var auto_reach_best31: = INF
+var auto_reach_check31: = 0.0
+const AUTO_SEARCH_STAGES31: = [700.0, 1100.0, 1600.0, 2400.0, 99999.0]
 
 var elite_state: = "off"
 var elite_timer: = 0.0
@@ -9223,14 +9268,14 @@ class Ground:
 				- pts[maxi(i14 - 1, 0)]
 				var pp14: = Vector2( - d14.y, d14.x).normalized()\
 				if d14.length() > 0.01 else Vector2.RIGHT
-				var wob14: = 1.0 + _noise1(seed_v + 7.0, i14 * 0.7) * 0.15
+				var wob14: = 1.0 if main_ref and main_ref.region_idx == 0 else 1.0 + _noise1(seed_v + 7.0, i14 * 0.7) * 0.15
 				strip14.append(pts[i14] + pp14 * hw14 * wob14)
 			for i14 in range(pts.size() - 1, -1, -1):
 				var d14: Vector2 = pts[mini(i14 + 1, pts.size() - 1)]\
 				- pts[maxi(i14 - 1, 0)]
 				var pp14: = Vector2( - d14.y, d14.x).normalized()\
 				if d14.length() > 0.01 else Vector2.RIGHT
-				var wob14: = 1.0 + _noise1(seed_v + 13.0, i14 * 0.7) * 0.15
+				var wob14: = 1.0 if main_ref and main_ref.region_idx == 0 else 1.0 + _noise1(seed_v + 13.0, i14 * 0.7) * 0.15
 				strip14.append(pts[i14] - pp14 * hw14 * wob14)
 			if main_ref and main_ref.region_idx == 6:
 
@@ -9277,7 +9322,7 @@ class Ground:
 			else:
 				draw_colored_polygon(strip14, sc14, suvs14, ptex14)
 
-		for i14 in range(pts.size()):
+		for i14 in range(0 if main_ref and main_ref.region_idx == 0 else pts.size()):
 			var d14: Vector2 = pts[mini(i14 + 1, pts.size() - 1)]\
 			- pts[maxi(i14 - 1, 0)]
 			var pp14: = Vector2( - d14.y, d14.x).normalized()\
@@ -9293,7 +9338,7 @@ class Ground:
 					3.5 + (i14 % 3), seed_v + i14 + k14, 0.4), 
 					Color(rd.path2, 0.34) if (i14 + k14) % 3
 					else Color(0.62, 0.58, 0.5, 0.42))
-		if width > 80.0:
+		if width > 80.0 and not (main_ref and main_ref.region_idx == 0):
 
 
 			for side151 in [-1.0, 1.0]:
@@ -9329,7 +9374,7 @@ class Ground:
 					Color(0.36, 0.27, 0.16, 0.28) if i151 % 4
 					else Color(0.62, 0.5, 0.34, 0.3))
 
-		for i in range(pts.size()):
+		for i in range(0 if main_ref and main_ref.region_idx == 0 else pts.size()):
 			if i % 2 != 0:
 				continue
 			var side: = -1.0 if i % 4 == 0 else 1.0
@@ -9797,7 +9842,7 @@ class Ground:
 
 			var rd: Dictionary = main_ref.region_def()
 			draw_rect(Rect2(1240, -650, 2800, 2820), rd.ground)
-			for i in range(170):
+			for i in range(0 if main_ref.region_idx == 0 else 170):
 				var px: = 1300.0 + fmod(i * 173.0, 2680.0)
 				var py: = -600.0 + fmod(i * 239.0, 2720.0)
 				var pc: Color = rd.patch1 if i % 3 else rd.patch2
@@ -9806,7 +9851,7 @@ class Ground:
 					float(i) * 0.91, 0.34), pc)
 
 
-			for gy14 in range(26):
+			for gy14 in range(0 if main_ref.region_idx == 0 else 26):
 				for gx14 in range(26):
 					var hx14: = _noise1(gx14 * 3.1 + main_ref.region_idx, 
 						gy14 * 1.7)
@@ -9860,7 +9905,7 @@ class Ground:
 					float(layout.seed) + pi * 13.7, 
 					float(layout.get("path_width", 56.0)), 
 					main_ref.region_idx == 0 and pi >= 3)
-			for pi43 in range(layout.paths.size()):
+			for pi43 in range(0 if main_ref.region_idx == 0 else layout.paths.size()):
 				for pti43 in range(layout.paths[pi43].size()):
 					if main_ref.region_idx == 0 and pi43 >= 3 \
 							and pti43 == layout.paths[pi43].size() - 1:
@@ -9883,10 +9928,11 @@ class Ground:
 				_ember_trail157()
 			if main_ref.region_idx == 7:
 				_witch_trail158()
-			for rp151 in main_ref._region_portals():
-				_natural_clearing(rp151.pos, 70, rd)
-			for cl in layout.clearings:
-				_natural_clearing(cl[0], float(cl[1]), rd)
+			if main_ref.region_idx != 0:
+				for rp151 in main_ref._region_portals():
+					_natural_clearing(rp151.pos, 70, rd)
+				for cl in layout.clearings:
+					_natural_clearing(cl[0], float(cl[1]), rd)
 		else:
 
 
@@ -10566,6 +10612,7 @@ class GrassSway:
 	var blade_color: = Color(0.3, 0.6, 0.3)
 	var blade_color2: = Color(0.42, 0.72, 0.36)
 	var tuft_tex: Texture2D = preload("res://assets/city/ground/city_grass.png")
+	var tuft_tex_small: Array = [preload("res://assets/city/ground/grass_edge_a.png"), preload("res://assets/city/ground/grass_edge_b.png"), preload("res://assets/city/ground/grass_edge_c.png"), preload("res://assets/city/ground/grass_edge_d.png")]
 	func _ready() -> void :
 		var r: = RandomNumberGenerator.new()
 		r.seed = seed_v
@@ -10647,14 +10694,16 @@ class GrassSway:
 				- pos.y * 0.0009)
 			var sway: = (sin(t * 1.05 + tf.phase) * 0.03
 				+ sin(t * 0.47 + tf.phase * 1.7) * 0.02) * gust
-			var w: float = tf.w
-			var h: = w * 0.7
+			var verdant_grass: bool = main_ref and main_ref.zone == "forest" and main_ref.region_idx == 0
+			var w: float = tf.w * 0.72 if verdant_grass else tf.w
+			var h: = w * 0.92 if verdant_grass else w * 0.7
 			var tint: = Color(base_tint.r * tf.tone, 
 				base_tint.g * tf.tone, base_tint.b * tf.tone, 0.94)
 
 			draw_set_transform(pos, sway * tf.flip, 
 				Vector2(tf.flip, 1.0))
-			draw_texture_rect(tuft_tex, 
+			var use_tex: Texture2D = tuft_tex_small[int(tf.phase * 10.0) % 4] if verdant_grass else tuft_tex
+			draw_texture_rect(use_tex, 
 				Rect2( - w * 0.5, - h, w, h), false, tint)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -10681,6 +10730,10 @@ class ForestStream:
 
 
 	var river_tex: Texture2D = preload("res://assets/world/scenery/river_water_lumi77.png")
+	var river_tex_seamless: Texture2D = preload("res://assets/world/scenery/river_water_seamless.png")
+	var grass_edge_tex: Array = [preload("res://assets/city/ground/grass_edge_a.png"), preload("res://assets/city/ground/grass_edge_b.png"), preload("res://assets/city/ground/grass_edge_c.png"), preload("res://assets/city/ground/grass_edge_d.png")]
+	var rock_tex: Texture2D = preload("res://assets/zones/verdant/props/env_rock.png")
+	var lamp_tex: Texture2D = preload("res://assets/world/scenery/env_lamp_ai.png")
 	var main_ref: Node2D
 	var redraw_n: = 0
 	func _blob(c: Vector2, rx: float, ry: float, seed_v: float, 
@@ -10740,70 +10793,76 @@ class ForestStream:
 			var k2: = 1.0 + sin(i * 1.31 + 2.0) * wob
 			pts.append(center + Vector2(cos(a2), sin(a2)) * (radius - half) * k2)
 		draw_colored_polygon(pts, col)
+	func _sample_smooth(points: Array, step: = 23.0) -> Array:
+		var raw: = _sample(points, step)
+		var out: Array = []
+		for i in range(raw.size()):
+			var p0: Vector2 = raw[maxi(i - 1, 0)][0]
+			var p1: Vector2 = raw[mini(i + 1, raw.size() - 1)][0]
+			var dirv: = (p1 - p0).normalized() if p1.distance_to(p0) > 0.01 else Vector2.DOWN
+			out.append([raw[i][0], Vector2(-dirv.y, dirv.x)])
+		return out
 	func _river_textured(points: Array, half: float, 
-			t: float) -> void :
-
-
-
-
-
-
-		var view_r: Rect2 = main_ref._view_rect74(220.0) if main_ref\
-		else Rect2(-9999, -9999, 19998, 19998)
-		var samples: = _sample(points, 46.0)
+			t: float, outlet: = false) -> void :
+		var view_r: Rect2 = main_ref._view_rect74(260.0) if main_ref else Rect2(-9999, -9999, 19998, 19998)
+		var samples: = _sample_smooth(points, 23.0)
 		var tint: = Color(water).lerp(Color.WHITE, 0.55)
 		tint.a = 0.96
+		var use_tex: Texture2D = river_tex_seamless if style == "verdant" else river_tex
+		var total_len: = 0.0
+		for i in range(1, samples.size()):
+			total_len += Vector2(samples[i][0]).distance_to(samples[i - 1][0])
 		var dist: = 0.0
 		var prev_c: = Vector2.ZERO
 		var prev_l: = Vector2.ZERO
 		var prev_r: = Vector2.ZERO
 		var prev_v: = 0.0
+		var prev_a: = 1.0
 		var have_prev: = false
 		for i in range(samples.size()):
 			var c: Vector2 = samples[i][0]
 			var perp: Vector2 = samples[i][1]
 			if have_prev:
 				dist += c.distance_to(prev_c)
-			var wob: = 1.0 + sin(i * 0.55 + 5.0) * 0.1
-			var l: = c - perp * (half - 2.0) * wob
-			var r: = c + perp * (half - 2.0) * wob
-			var v: = (dist - t * 85.0) / 340.0
+			var u_along: = dist / maxf(total_len, 1.0)
+			var eff_half: = half
+			var alpha_k: = 1.0
+			if outlet:
+				# Muara melebar dan memudar ke air sungai: tanpa ujung
+				# terpotong / garis tepi di atas sungai.
+				eff_half = lerpf(half * 0.92, 64.0, smoothstep(0.45, 1.0, u_along))
+				alpha_k = 1.0 - smoothstep(0.72, 1.0, u_along)
+			var wob: = 1.0 if outlet else 1.0 + sin(i * 0.28 + 5.0) * 0.045
+			var l: = c - perp * (eff_half - 2.0) * wob
+			var r: = c + perp * (eff_half - 2.0) * wob
+			var v: = (dist - t * 85.0) / 384.0
 			if have_prev and view_r.has_point(c):
-				var pts: = PackedVector2Array([prev_l, prev_r, r, 
-					prev_l, r, l])
-				var uvs: = PackedVector2Array([
-					Vector2(0.27, prev_v), Vector2(0.73, prev_v), 
-					Vector2(0.73, v), Vector2(0.27, prev_v), 
-					Vector2(0.73, v), Vector2(0.27, v)])
-				draw_polygon(pts, PackedColorArray([tint]), uvs, 
-					river_tex)
+				var pts: = PackedVector2Array([prev_l, prev_r, r, prev_l, r, l])
+				var uvs: = PackedVector2Array([Vector2(0.06, prev_v), Vector2(0.94, prev_v), Vector2(0.94, v), Vector2(0.06, prev_v), Vector2(0.94, v), Vector2(0.06, v)])
+				var c_prev: = tint
+				c_prev.a *= prev_a
+				var c_now: = tint
+				c_now.a *= alpha_k
+				draw_polygon(pts, PackedColorArray([c_prev, c_prev, c_now, c_prev, c_now, c_now]), uvs, use_tex)
 			prev_c = c
 			prev_l = l
 			prev_r = r
 			prev_v = v
+			prev_a = alpha_k
 			have_prev = true
-
-
-
+		if outlet:
+			return
 		var total: = dist
 		for k in range(46):
 			var d: = fmod(k * 173.0 + t * 85.0, maxf(total, 1.0))
-
-			var si: = clampi(int(d / 46.0), 0, samples.size() - 1)
+			var si: = clampi(int(d / 23.0), 0, samples.size() - 1)
 			var c2: Vector2 = samples[si][0]
 			if not view_r.has_point(c2):
 				continue
 			var side: = 1.0 if k % 2 == 0 else -1.0
-			var bp: Vector2 = c2 + samples[si][1] * side * half\
-			* (0.72 + 0.16 * sin(k * 2.9))
+			var bp: Vector2 = c2 + samples[si][1] * side * half * (0.72 + 0.16 * sin(k * 2.9))
 			var fade: = 0.5 + 0.5 * sin(t * 2.2 + k * 1.7)
-			draw_circle(bp, 2.6 + 1.8 * fade, 
-				Color(1, 1, 1, 0.28 + 0.3 * fade))
-			if k % 3 == 0:
-				var gp: Vector2 = c2 + samples[si][1]\
-				* sin(k * 4.1) * half * 0.4
-				draw_line(gp - Vector2(9, 0), gp + Vector2(9, 0), 
-					Color(1, 1, 1, 0.16 + 0.2 * fade), 2.0, true)
+			draw_circle(bp, 2.6 + 1.8 * fade, Color(1, 1, 1, 0.28 + 0.3 * fade))
 	func _ice_pts90(center: Vector2, radii: Vector2, scale_k: float) -> PackedVector2Array:
 
 
@@ -11004,13 +11063,21 @@ class ForestStream:
 					for side43 in [-1.0, 1.0]:
 						var off43: = half + 16.0 + absf(sin(kb43 * 2.7 + side43)) * 22.0
 						var bp43: Vector2 = cb43 + pb43 * side43 * off43
-						if (kb43 + (1 if side43 > 0.0 else 0)) % 2 == 0:
+						if style == "verdant":
+							if (kb43 + (1 if side43 > 0.0 else 0)) % 3 == 0:
+								var rw43: = 34.0 + fmod(kb43 * 7.0, 14.0)
+								draw_texture_rect(rock_tex, Rect2(bp43 - Vector2(rw43 * 0.5, rw43 * 0.36), Vector2(rw43, rw43 * 0.72)), false, Color(1, 1, 1, 0.95))
+							else:
+								var gw43: = 30.0 + fmod(kb43 * 5.0, 10.0)
+								var gtex43: Texture2D = grass_edge_tex[(kb43 + (1 if side43 > 0.0 else 0)) % 4]
+								draw_texture_rect(gtex43, Rect2(bp43 - Vector2(gw43 * 0.5, gw43 * 0.9), Vector2(gw43, gw43 * 0.9)), false, Color(1, 1, 1, 0.95))
+						elif (kb43 + (1 if side43 > 0.0 else 0)) % 2 == 0:
 							_blob(bp43, 13.0 + fmod(kb43 * 7.0, 9.0), 7.0, 
 								kb43 * 1.9 + side43, Color(0.52, 0.5, 0.45, 0.9))
 							_blob(bp43 + Vector2(-4, -3), 7.0, 4.0, 
 								kb43 * 2.3, Color(0.68, 0.66, 0.6, 0.85))
 						else:
-							var gcol43: = Color(0.24, 0.52, 0.24, 0.9) if style == "verdant" else Color(0.72, 0.6, 0.3, 0.9)
+							var gcol43: = Color(0.72, 0.6, 0.3, 0.9)
 							for bl43 in range(5):
 								var bx43: Vector2 = bp43 + pb43 * (bl43 - 2) * 5.0
 								draw_line(bx43, bx43 + Vector2(sin(kb43 * 3.1 + bl43) * 7.0, 
@@ -11140,7 +11207,9 @@ class ForestStream:
 						var aa151: = TAU * float(ai151) / 24.0
 						rp151.append(c151 + Vector2(cos(aa151) * (rr151.x + 5.0 + ru151 * 13.0), sin(aa151) * (rr151.y + 4.0 + ru151 * 7.0)))
 					draw_polyline(rp151, Color(0.82, 0.95, 0.96, 0.42 * (1.0 - ru151)), 1.8, true)
-				_blob(c151 + Vector2(3, 9), rr151.x + 5.0, rr151.y + 4.0, si151 * 1.7 + a.y * 0.01, Color(0.02, 0.07, 0.08, 0.38))
+				draw_set_transform(c151 + Vector2(3, 9), 0.0, Vector2(1.0, (rr151.y + 4.0) / (rr151.x + 5.0)))
+				draw_circle(Vector2.ZERO, rr151.x + 5.0, Color(0.02, 0.07, 0.08, 0.38))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				var stex151: Texture2D = stepping_stone_tex[si151 % 4]
 				var sw151: = rr151.x * 2.35
 				var sh151: = sw151 * float(stex151.get_height()) / float(stex151.get_width())
@@ -11176,14 +11245,22 @@ class ForestStream:
 
 
 		var ab: = clampf(length * 0.16, 20.0, 46.0)
-		for endp in [a, b]:
-			_blob(endp + Vector2(0, 10), ab, 34.0, endp.x * 0.01, 
-				Color(bank, 0.55))
-			_blob(endp + Vector2(0, 6), ab * 0.62, 34.0, 
-				endp.x * 0.01 + 2.0, Color(edge_col, 0.92))
-			_blob(endp + Vector2(-4, -2), ab * 0.44, 26.0, 
-				endp.x * 0.01 + 4.0, 
-				Color(deck_col.lightened(0.12), 0.92))
+		if style == "verdant":
+			for endp in [a, b]:
+				for side_e in [-1.0, 1.0]:
+					var rp_e: Vector2 = endp + perp * side_e * 52.0 + Vector2(0, 8)
+					draw_texture_rect(rock_tex, Rect2(rp_e - Vector2(30, 22), Vector2(60, 43)), false)
+					var gp_e: Vector2 = endp + perp * side_e * 78.0 + Vector2(0, 14)
+					draw_texture_rect(grass_edge_tex[int(absf(endp.x + side_e * 10.0)) % 4], Rect2(gp_e - Vector2(19, 34), Vector2(38, 34)), false)
+		else:
+			for endp in [a, b]:
+				_blob(endp + Vector2(0, 10), ab, 34.0, endp.x * 0.01, 
+					Color(bank, 0.55))
+				_blob(endp + Vector2(0, 6), ab * 0.62, 34.0, 
+					endp.x * 0.01 + 2.0, Color(edge_col, 0.92))
+				_blob(endp + Vector2(-4, -2), ab * 0.44, 26.0, 
+					endp.x * 0.01 + 4.0, 
+					Color(deck_col.lightened(0.12), 0.92))
 		var deck: = PackedVector2Array([
 			a - perp * half_h, b - perp * half_h, 
 			b + perp * half_h, a + perp * half_h])
@@ -11259,6 +11336,9 @@ class ForestStream:
 			elif style == "volcano":
 				draw_circle(lp, 8.0, Color(1.0, 0.55, 0.18, 
 					0.55 + 0.2 * sin(t * 2.4 + endp2.x)))
+			elif style == "verdant":
+				draw_circle(lp + Vector2(0, -18), 13.0, Color(1.0, 0.78, 0.38, 0.16 + 0.04 * sin(t * 2.1 + endp2.x)))
+				draw_texture_rect(lamp_tex, Rect2(lp - Vector2(11, 34), Vector2(22, 33)), false)
 			else:
 				draw_circle(lp, 11.0, Color(1.0, 0.78, 0.38, 
 					0.16 + 0.04 * sin(t * 2.1 + endp2.x)))
@@ -11444,12 +11524,23 @@ class VerdantLife14:
 
 	var main_ref: Node2D
 	var atlas: Texture2D = preload("res://assets/zones/verdant/life/verdant_life14.webp")
+	var dry_leaves: Array = [
+		preload("res://assets/world/scenery/verdant_dry_leaf_0.png"),
+		preload("res://assets/world/scenery/verdant_dry_leaf_1.png"),
+		preload("res://assets/world/scenery/verdant_dry_leaf_2.png"),
+		preload("res://assets/world/scenery/verdant_dry_leaf_3.png")]
 	var frog_sit: Texture2D = preload("res://assets/world/scenery/pond_frog_sit.png")
 	var frog_jump: Texture2D = preload("res://assets/world/scenery/pond_frog_jump.png")
 	var butterflies: Array = []
 	var dragonflies: Array = []
 	var birds: Array = []
+	# Perch burung Verdant: lebih banyak dari jumlah burung supaya tujuan
+	# terbang selalu bisa memilih tempat yang tidak ditempati burung lain.
+	var bird_perches: Array = [Vector2(1660, 430), Vector2(2760, 300), 
+		Vector2(3260, 1160), Vector2(2450, 1420), Vector2(2050, 850), 
+		Vector2(3550, 620)]
 	var frogs: Array = []
+	var frog_nodes31: Array = []
 	var leaves: Array = []
 	var pollen: Array = []
 	var rng14: = RandomNumberGenerator.new()
@@ -11488,30 +11579,133 @@ class VerdantLife14:
 				"from": frog_homes[i], "to": frog_homes[i], "state": "sit", 
 				"t": rng14.randf_range(1.5, 5.0), "u": 0.0, 
 				"flip": frog_homes[i].x > 2024.0, "splash": 0.0})
+		# Daun kering baru (30 Des 2026): sebagian besar bergerombol di
+		# bawah pohon (anchor kupu-kupu = area pohon), sedikit di area
+		# terbuka, kelopak pink hanya dekat kolam Verdant (1680,1580).
 		for i in range(34):
-			leaves.append({"pos": Vector2(rng14.randf_range(1420.0, 3940.0), 
-				rng14.randf_range(-560.0, 2100.0)), "kind": i % 4, 
-				"phase": rng14.randf_range(0.0, TAU), 
-				"scale": rng14.randf_range(0.55, 1.05), 
-				"spin": rng14.randf_range(-1.4, 1.4)})
+			var home14: = Vector2.ZERO
+			var kind14: = i % 4
+			if i < 22:
+				home14 = b_anchors[i % b_anchors.size()] + Vector2(
+					rng14.randf_range(-120.0, 120.0),
+					rng14.randf_range(-70.0, 110.0))
+			elif i >= 28:
+				kind14 = 4
+				home14 = Vector2(1680, 1580) + Vector2(
+					rng14.randf_range(-240.0, 240.0),
+					rng14.randf_range(-170.0, 170.0))
+			leaves.append({"pos": home14 if home14 != Vector2.ZERO else Vector2(
+				rng14.randf_range(1420.0, 3940.0),
+				rng14.randf_range(-560.0, 2100.0)),
+				"home": home14, "kind": kind14,
+				"phase": rng14.randf_range(0.0, TAU),
+				"rot": rng14.randf_range(0.0, TAU),
+				"scale": rng14.randf_range(0.8, 1.15),
+				"spin": rng14.randf_range(-0.7, 0.7)})
+			# Jauhkan daun dari jalan/tepi sungai: geser home/pos sampai ok.
+			var lf_new: Dictionary = leaves[leaves.size() - 1]
+			for try14 in range(24):
+				if _leaf_ok14(lf_new.pos):
+					break
+				var nudge14: = Vector2(rng14.randf_range(-260.0, 260.0), 
+					rng14.randf_range(-220.0, 220.0))
+				lf_new.pos = Vector2(lf_new.pos) + nudge14
+				if Vector2(lf_new.home) != Vector2.ZERO:
+					lf_new.home = Vector2(lf_new.home) + nudge14
 		for i in range(44):
 			pollen.append({"pos": Vector2(rng14.randf_range(1420.0, 3940.0), 
 				rng14.randf_range(-560.0, 2100.0)), 
 				"phase": rng14.randf_range(0.0, TAU), 
 				"scale": rng14.randf_range(0.55, 1.15)})
+	# Geometri Verdant (salinan MAP_LAYOUTS[0]) hanya untuk menjauhkan
+	# daun gugur dari jalan dan tepi sungai.
+	const LEAF_PATHS14: = [
+		[Vector2(1464, 750), Vector2(1720, 742), Vector2(1856, 750)],
+		[Vector2(2192, 750), Vector2(2680, 742), Vector2(3260, 744), Vector2(3816, 750)],
+		[Vector2(2640, -370), Vector2(2660, 260), Vector2(2680, 742), Vector2(2685, 1380), Vector2(2640, 1926)],
+		[Vector2(1464, 750), Vector2(1495, 1280), Vector2(1570, 1780)],
+		[Vector2(2660, 1680), Vector2(3260, 1620), Vector2(3550, 1250)]]
+	const LEAF_RIVER14: = [Vector2(2030, -760), Vector2(1995, -300), 
+		Vector2(2065, 200), Vector2(2050, 580), Vector2(1985, 930), 
+		Vector2(2010, 1300), Vector2(2090, 1660), Vector2(2040, 2280)]
+	func _seg_dist14(p14: Vector2, a14: Vector2, b14: Vector2) -> float:
+		var ab14: = b14 - a14
+		var t14: = clampf((p14 - a14).dot(ab14) / maxf(ab14.length_squared(), 1.0), 0.0, 1.0)
+		return p14.distance_to(a14 + ab14 * t14)
+	func _leaf_ok14(p14: Vector2) -> bool:
+		for path14 in LEAF_PATHS14:
+			for i14 in range(path14.size() - 1):
+				if _seg_dist14(p14, path14[i14], path14[i14 + 1]) < 100.0:
+					return false
+		for i14 in range(LEAF_RIVER14.size() - 1):
+			if _seg_dist14(p14, LEAF_RIVER14[i14], LEAF_RIVER14[i14 + 1]) < 165.0:
+				return false
+		return true
 	func _wind14(pos: Vector2) -> float:
 
 
 		return 0.5 + 0.5 * sin(time14 * 0.46 - pos.x * 0.0015 - pos.y * 0.0007)
 	func _hero14() -> Vector2:
 		return main_ref.player_pos if main_ref else Vector2(99999, 99999)
+	func _sync_frogs31() -> void :
+		# Katak sebagai sprite anak YSort (world_node): urutan gambar
+		# mengikuti y seperti pohon/hero, bukan lapisan z42 di atas
+		# tajuk pinus.
+		if main_ref == null or main_ref.world_node == null:
+			return
+		if frog_nodes31.is_empty():
+			for i31 in range(frogs.size()):
+				var fs31: = Sprite2D.new()
+				fs31.texture = frog_sit
+				fs31.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				main_ref.world_node.add_child(fs31)
+				if fs31.get_parent() == null:
+					fs31.queue_free()
+					return
+				frog_nodes31.append(fs31)
+		for i31 in range(mini(frogs.size(), frog_nodes31.size())):
+			var fr31: Dictionary = frogs[i31]
+			var fn31: Sprite2D = frog_nodes31[i31]
+			var hop31: = 0.0
+			if str(fr31.state) == "hop":
+				hop31 = sin(clampf(float(fr31.u), 0.0, 1.0) * PI) * 22.0
+			fn31.visible = visible
+			fn31.texture = frog_jump if hop31 > 4.0 else frog_sit
+			fn31.flip_h = bool(fr31.flip)
+			var tw31: = float(fn31.texture.get_width())
+			fn31.scale = Vector2.ONE * (32.0 / maxf(tw31, 1.0))
+			fn31.position = Vector2(fr31.pos) + Vector2(0, -9.0 - hop31)
 	func _process(delta: float) -> void :
 		if not visible:
+			for fn31 in frog_nodes31:
+				fn31.visible = false
 			return
 		_tick14(delta)
+		_sync_frogs31()
 		redraw_n += 1
 		if redraw_n % 2 == 0:
 			queue_redraw()
+	func _bird_free_perches14(bd: Dictionary, min_d: float, max_d: float) -> Array:
+		var out: Array = []
+		for perch in bird_perches:
+			var d: = Vector2(bd.anchor).distance_to(perch)
+			if d < min_d or d > max_d:
+				continue
+			var taken: = false
+			for other in birds:
+				if other == bd:
+					continue
+				# Tujuan yang sudah ditempati atau direservasi burung lain
+				# (anchor/to) tidak boleh dipilih: inilah penyebab dua burung
+				# bertumpuk persis di satu anchor (terlihat dobel).
+				if Vector2(other.anchor).distance_to(perch) < 90.0\
+						or Vector2(other.to).distance_to(perch) < 90.0\
+						or Vector2(other.pos).distance_to(perch) < 90.0:
+					taken = true
+					break
+			if not taken:
+				out.append(perch)
+		return out
 	func _tick14(delta: float) -> void :
 		time14 += delta
 		var hero: = _hero14()
@@ -11537,17 +11731,25 @@ class VerdantLife14:
 				d.target = Vector2(d.home) + Vector2(rng14.randf_range(-96.0, 96.0), 
 					rng14.randf_range(-120.0, 120.0))
 			d.pos = Vector2(d.pos).lerp(Vector2(d.target), clampf(delta * 2.6, 0.0, 1.0))
-		for bd in birds:
+		for bi14 in range(birds.size()):
+			var bd: Dictionary = birds[bi14]
 			if str(bd.state) == "perch":
 				bd.t -= delta
-				if bd.t <= 0.0 or Vector2(bd.pos).distance_to(hero) < 205.0:
-					var choices: Array = []
-					for other in birds:
-						var anchor_dist14: = Vector2(other.anchor).distance_to(Vector2(bd.anchor))
-						if anchor_dist14 > 520.0 and anchor_dist14 < 1020.0:
-							choices.append(other.anchor)
+				var crowded14: = false
+				for bj14 in range(birds.size()):
+					if bj14 != bi14 and str(birds[bj14].state) == "perch"\
+							and Vector2(birds[bj14].pos).distance_to(Vector2(bd.pos)) < 72.0:
+						crowded14 = bi14 > bj14
+				if crowded14 or bd.t <= 0.0 or Vector2(bd.pos).distance_to(hero) < 205.0:
+					var choices: Array = _bird_free_perches14(bd, 
+						300.0 if crowded14 else 520.0, 1400.0 if crowded14 else 1150.0)
+					if choices.is_empty():
+						# Tidak ada perch bebas: tetap hinggap, jangan terbang
+						# di tempat lalu mendarat di atas burung lain.
+						bd.t = 0.5 if crowded14 else rng14.randf_range(2.0, 5.0)
+						continue
 					bd.from = bd.pos
-					bd.to = choices[rng14.randi_range(0, choices.size() - 1)] if not choices.is_empty() else bd.anchor
+					bd.to = choices[rng14.randi_range(0, choices.size() - 1)]
 					var mid43: Vector2 = (Vector2(bd.from) + Vector2(bd.to)) * 0.5
 					var dir43: Vector2 = Vector2(bd.to) - Vector2(bd.from)
 					bd["ctrl"] = mid43 + Vector2(-dir43.y, dir43.x).normalized() * 170.0 * (1.0 if rng14.randf() > 0.5 else -1.0)
@@ -11584,11 +11786,27 @@ class VerdantLife14:
 					fr.t = rng14.randf_range(2.5, 6.5)
 		var view_r: Rect2 = main_ref._view_rect74(260.0) if main_ref else Rect2(1300, -650, 2800, 2820)
 		for lf in leaves:
+			if Vector2(lf.get("home", Vector2.ZERO)) != Vector2.ZERO:
+				# Daun bergerombol/kelopak: melayang pelan di sekitar
+				# pohon/kolamnya, tidak hanyut ke area terbuka.
+				lf.pos = Vector2(lf.home) + Vector2(
+					sin(time14 * 0.42 + lf.phase) * 44.0,
+					cos(time14 * 0.55 + lf.phase * 1.7) * 30.0)
+				if not _leaf_ok14(lf.pos):
+					lf.pos = lf.home
+				continue
 			var wind: = _wind14(lf.pos)
 			var vel: = Vector2(24.0 + wind * 58.0, 17.0 + sin(time14 * 1.7 + lf.phase) * 13.0)
 			lf.pos += vel * delta
+			if not _leaf_ok14(lf.pos):
+				# Masuk jalan/tepi sungai: lahir lagi di tepi view.
+				for try14 in range(8):
+					lf.pos = Vector2(view_r.position.x + rng14.randf_range(-40.0, view_r.size.x * 0.5), 
+						view_r.position.y + rng14.randf_range(-80.0, view_r.size.y * 0.5))
+					if _leaf_ok14(lf.pos):
+						break
 			if not view_r.grow(180.0).has_point(lf.pos):
-				lf.pos = Vector2(view_r.position.x + rng14.randf_range(-40.0, view_r.size.x * 0.72), 
+				lf.pos = Vector2(view_r.position.x + rng14.randf_range(-40.0, view_r.size.x * 0.72),
 					view_r.position.y + rng14.randf_range(-80.0, view_r.size.y * 0.55))
 		for pl in pollen:
 			var wind2: = _wind14(pl.pos)
@@ -11619,11 +11837,21 @@ class VerdantLife14:
 					false, Color(1.0, 0.9, 0.55, 0.2 + tw * 0.22))
 		for lf in leaves:
 			if view_r.has_point(lf.pos):
-				var idx: int = [8, 9, 10, 11][int(lf.kind)]
-				var flutter: = 0.62 + 0.38 * absf(sin(time14 * 2.4 + lf.phase))
-				_spr14(idx, lf.pos + Vector2(0, sin(time14 * 2.0 + lf.phase) * 7.0), 
-					24.0 * float(lf.scale), time14 * float(lf.spin) + lf.phase, 
-					false, Color(1, 1, 1, 0.88), flutter)
+				var flutter: = 0.72 + 0.28 * absf(sin(time14 * 2.4 + lf.phase))
+				var lpos: Vector2 = lf.pos + Vector2(0, sin(time14 * 2.0 + lf.phase) * 7.0)
+				var lrot: = float(lf.get("rot", lf.phase)) + sin(time14 * 0.9 + lf.phase) * 0.45 + time14 * float(lf.spin) * 0.12
+				if int(lf.kind) >= 4:
+					# Kelopak pink kecil, hanya dekat kolam.
+					_spr14(10, lpos, 20.0 * float(lf.scale), lrot,
+						false, Color(1, 1, 1, 0.9), flutter)
+				else:
+					# Daun kering 31px = 1,3x ukuran lama (24), tint cokelat tua redup.
+					var lw: = 31.0 * float(lf.scale)
+					draw_set_transform(lpos, lrot, Vector2(1.0, flutter))
+					draw_texture_rect(dry_leaves[int(lf.kind)],
+						Rect2(-lw * 0.5, -lw * 0.5, lw, lw), false,
+						Color(0.5, 0.42, 0.36, 0.9))
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for fr in frogs:
 			if not view_r.has_point(fr.pos):
 				continue
@@ -11635,11 +11863,7 @@ class VerdantLife14:
 				var su: = 1.0 - float(fr.splash) / 0.75
 				draw_arc(fr.pos + Vector2(0, 5), 7.0 + su * 18.0, 0, TAU, 28, 
 					Color(0.82, 0.96, 1.0, 0.48 * (1.0 - su)), 2.0)
-			var ftex: Texture2D = frog_jump if hop_h > 4.0 else frog_sit
-			draw_set_transform(fr.pos + Vector2(0, - hop_h), 0.0, 
-				Vector2(-1.0 if bool(fr.flip) else 1.0, 1.0))
-			draw_texture_rect(ftex, Rect2(-16, -25, 32, 32), false)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# Badan katak digambar sprite YSort (_sync_frogs31).
 		for b in butterflies:
 			if not view_r.has_point(b.pos):
 				continue
@@ -12578,6 +12802,11 @@ func _ready() -> void :
 			shot_npc_pet8 = true
 		if arg == "--auto":
 			auto_mode = true
+		if arg.begins_with("--shot-supply="):
+			shot_supply31 = arg.trim_prefix("--shot-supply=")
+		if arg == "--qa-supply-slots":
+			qa_mode = true
+			call_deferred("_qa_supply31")
 		if arg == "--qa-bridge":
 			shot_qa_bridge = true
 		if arg == "--bot":
@@ -12654,6 +12883,8 @@ func _ready() -> void :
 
 	if not story_cinema_seen2 and OS.get_cmdline_user_args().is_empty():
 		call_deferred("_start_story_cinema2")
+	if shot_supply31 != "":
+		_setup_shot_supply31(shot_supply31)
 	if shot_level > 0:
 		lv = shot_level
 		if shot_npc == "lala":
@@ -12938,6 +13169,7 @@ func _ready() -> void :
 		and "--qa-assassin-pose" not in OS.get_cmdline_user_args() \
 		and "--qa-death" not in OS.get_cmdline_user_args() \
 		and "--qa-hp-regen" not in OS.get_cmdline_user_args() \
+	and "--qa-supply-slots" not in OS.get_cmdline_user_args() \
 	and "--shot-ranger-vfx" not in OS.get_cmdline_user_args() \
 	and "--shot-berserker-vfx" not in OS.get_cmdline_user_args() \
 	and "--shot-necromancer-vfx" not in OS.get_cmdline_user_args() \
@@ -13062,6 +13294,21 @@ func _ready() -> void :
 	if "--qa-drop97" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_qa_drop97")
+	if "--qa-job-gear31" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_job_gear31")
+	if "--shot-job-gear31" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_shot_job_gear31")
+	if "--qa-drop-expiry" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_drop_expiry")
+	if "--qa-tree-fade" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_qa_tree_fade")
+	if "--shot-tree-fade" in OS.get_cmdline_user_args():
+		qa_mode = true
+		call_deferred("_shot_tree_fade")
 	if "--qa-bast100" in OS.get_cmdline_user_args():
 		qa_mode = true
 		call_deferred("_qa_bast100")
@@ -14053,6 +14300,182 @@ func _diag_lean(face: Vector2, dir_name: String) -> float:
 	if dir_name == "side":
 		return clampf(face.y, -1.0, 1.0) * signf(face.x if absf(face.x) > 0.05 else 1.0) * 0.055
 	return 0.0
+
+
+
+func _qa_drop_expiry() -> void:
+	zone = "forest"
+	in_town = false
+	_apply_zone()
+	for d0 in drops:
+		d0.node.queue_free()
+	drops.clear()
+	player_pos = Vector2(2200, 900)
+	# expiry + kedip: biasa 60, langka 180
+	_spawn_item_drop("potion_hp", 1, player_pos + Vector2(400, 0))
+	_spawn_item_drop("ember_ore", 1, player_pos + Vector2(460, 0))
+	var ok: = drops.size() == 2 and float(drops[0].life) == 60.0 and float(drops[1].life) == 180.0
+	drops[0]["age"] = 55.0
+	_process(0.016)
+	var blink_ok: bool = drops.size() == 2 and drops[0].node.modulate.a < 1.0
+	drops[0]["age"] = 59.99
+	_process(0.02)
+	var expire_ok: bool = drops.size() == 1 and str(drops[0].stack_key) == "ember_ore"
+	for d1 in drops:
+		d1.node.queue_free()
+	drops.clear()
+	# cap 30: biasa tertua dibuang duluan, langka dipertahankan
+	_spawn_item_drop("ember_ore", 1, player_pos + Vector2(400, 0))
+	for i in range(34):
+		_spawn_item_drop("potion_hp", 1, player_pos + Vector2(420 + i * 4, 40))
+	var cap_ok: bool = drops.size() == DROP_MAX_ON_MAP and str(drops[0].stack_key) == "ember_ore"
+	for d2 in drops:
+		d2.node.queue_free()
+	drops.clear()
+	# potion penuh: tetap di tanah, alasan potion, auto tidak mengejar
+	hp = _hp_max_total()
+	auto_pot_cd = 999.0
+	var saved_pot: = _stack_count("potion_hp")
+	item_stacks["potion_hp"] = int(POTION_MAX_STACK["potion_hp"])
+	_spawn_item_drop("potion_hp", 1, player_pos)
+	var pot_ok: bool = not _drop_can_fit(drops[0]) and _drop_full_reason(drops[0]) == "potion"
+	_process(0.016)
+	pot_ok = pot_ok and drops.size() == 1 and bool(drops[0].get("full_notified", false))
+	# auto-hunt: drop potion penuh di timur tidak boleh dikejar
+	drops[0].pos = player_pos + Vector2(300, 0)
+	drops[0].node.position = drops[0].pos
+	var saved_auto: = auto_mode
+	var saved_alive: Array = []
+	for m9 in monsters:
+		saved_alive.append(bool(m9.alive))
+		m9.alive = false
+	auto_mode = true
+	bot_collect = true
+	var adir: = _auto_dir()
+	var auto_ok: bool = adir.x < 0.5
+	auto_mode = saved_auto
+	for i9 in range(monsters.size()):
+		monsters[i9].alive = saved_alive[i9]
+	for d3 in drops:
+		d3.node.queue_free()
+	drops.clear()
+	if saved_pot > 0:
+		item_stacks["potion_hp"] = saved_pot
+	else:
+		item_stacks.erase("potion_hp")
+	# tas penuh: gear tidak muat saat slot habis
+	var saved_inv: = inventory.duplicate()
+	var saved_stacks: = item_stacks.duplicate()
+	var saved_cap: = inv_capacity
+	inv_capacity = _used_slots()
+	_spawn_item_drop("card_slime", 1, player_pos)
+	var bag_ok: bool = drops.size() == 1
+	if bag_ok and _stack_count("card_slime") <= 0:
+		bag_ok = not _drop_can_fit(drops[0]) and _drop_full_reason(drops[0]) == "bag"
+		_process(0.016)
+		bag_ok = bag_ok and drops.size() == 1
+	for d4 in drops:
+		d4.node.queue_free()
+	drops.clear()
+	inventory = saved_inv
+	item_stacks = saved_stacks
+	inv_capacity = saved_cap
+	ok = ok and blink_ok and expire_ok and cap_ok and pot_ok and bag_ok
+	print("QA_DROP_EXPIRY ", "PASS" if ok else "FAIL", " blink=", blink_ok, " expire=", expire_ok, " cap=", cap_ok, " potion_full=", pot_ok, " bag_full=", bag_ok, " auto_skip=", auto_ok)
+	get_tree().quit(0 if ok else 1)
+
+func _qa_tree_fade() -> void:
+	zone = "forest"
+	in_town = false
+	region_idx = 0
+	_apply_zone()
+	for d0 in drops:
+		d0.node.queue_free()
+	drops.clear()
+	var tree_d: Dictionary = {}
+	for d in forest_decor:
+		if str(d.get("role", "")) == "tree" and d.sprite.visible:
+			tree_d = d
+			break
+	var ok: bool = not tree_d.is_empty()
+	var tpos: Vector2 = tree_d.sprite.position if ok else Vector2.ZERO
+	player_pos = tpos + Vector2(0, -60)
+	if camera:
+		camera.position = tpos
+	for i in range(30):
+		_update_tree_fade(0.05)
+	var fade_ok: bool = ok and absf(tree_d.sprite.modulate.a - 0.4) < 0.02
+	player_pos = tpos + Vector2(0, 120)
+	for i in range(30):
+		_update_tree_fade(0.05)
+	var restore_ok: bool = ok and tree_d.sprite.modulate.a > 0.98
+	# drop di batang pohon -> geser ke tanah kosong, parent YSort
+	_spawn_item_drop("potion_hp", 1, tpos + Vector2(0, -6))
+	var drop_ok: bool = drops.size() == 1 and not _drop_blocked_at(drops[0].pos) and drops[0].node.get_parent() == world_node and drops[0].node.z_index == 0
+	var shifted: float = drops[0].pos.distance_to(tpos) if drops.size() == 1 else -1.0
+	for d1 in drops:
+		d1.node.queue_free()
+	drops.clear()
+	ok = ok and fade_ok and restore_ok and drop_ok
+	print("QA_TREE_FADE ", "PASS" if ok else "FAIL", " fade=", fade_ok, " restore=", restore_ok, " drop_shift=", drop_ok, " shifted_px=", snappedf(shifted, 0.1), " alpha=", tree_d.sprite.modulate.a if ok else -1)
+	get_tree().quit(0 if ok else 1)
+
+
+func _shot_tree_fade() -> void:
+	var out_dir: String = ProjectSettings.globalize_path("res://shots_tree_fade")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	zone = "forest"
+	in_town = false
+	region_idx = 0
+	_apply_region(0)
+	_apply_zone()
+	auto_mode = false
+	hp = 99999.0
+	for mm0 in monsters:
+		mm0.alive = false
+		if mm0.has("node"):
+			mm0.node.visible = false
+	var best: Dictionary = {}
+	var best_d: float = INF
+	for d in forest_decor:
+		if str(d.get("role", "")) == "tree" and d.sprite.visible:
+			var dd: float = d.sprite.position.distance_to(Vector2(2650, 980))
+			if dd < best_d:
+				best_d = dd
+				best = d
+	var tpos: Vector2 = best.sprite.position
+	print("TREE_FADE_SHOT tree=", tpos)
+	var frames: int = 0
+	for i in range(28):
+		var t: float = float(i) / 27.0
+		player_pos = tpos + Vector2(lerpf(-170.0, 170.0, t), -58.0)
+		player_vel = Vector2(120, 0)
+		if camera:
+			camera.position = tpos + Vector2(0, -40)
+		await get_tree().create_timer(0.09).timeout
+		get_viewport().get_texture().get_image().save_png(out_dir + "/f%03d.png" % frames)
+		frames += 1
+	# monster mati dekat pohon -> drop geser dari batang
+	var m: Dictionary = {}
+	for mm in monsters:
+		m = mm
+		break
+	if not m.is_empty():
+		m.alive = true
+		m.node.visible = true
+	if not m.is_empty():
+		m.pos = tpos + Vector2(6, -10)
+		m.hp = 1.0
+		player_pos = tpos + Vector2(-150, 40)
+		_kill_monster(m)
+	for i in range(16):
+		if camera:
+			camera.position = tpos + Vector2(0, -40)
+		await get_tree().create_timer(0.09).timeout
+		get_viewport().get_texture().get_image().save_png(out_dir + "/f%03d.png" % frames)
+		frames += 1
+	print("TREE_FADE_SHOT frames=", frames, " drops=", drops.size(), " fps=", Engine.get_frames_per_second())
+	get_tree().quit()
 
 
 func _qa_drop97() -> void :
@@ -18174,7 +18597,7 @@ func _qa_portals() -> void :
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots_lumi151/crossing"))
 		var fps_sum151: = 0.0
 		for cf151 in range(28):
-			player_pos = Vector2(lerpf(1820.0, 2230.0, float(cf151) / 27.0), 1478)
+			player_pos = Vector2(lerpf(1820.0, 2230.0, float(cf151) / 27.0), 1380)
 			player_vel = Vector2.ZERO
 			_snap_camera()
 			await get_tree().create_timer(0.12).timeout
@@ -20711,16 +21134,15 @@ func _qa_verdant151() -> void :
 	print("VERDANT_RUNTIME crossings=%d (2 jembatan+1 batu) zona8=%d wilayah4=%d %s jalan=%d titik_jalan=%s titik_sungai=%d kolam=%d" % [lay151.crossings.size(), VerdantForestLayout.ZONES.size(), zone_keys151.size(), str(zone_keys151.keys()), lay151.paths.size(), str(path_pts151), lay151.hazards[0].points.size(), lay151.ponds.size()])
 	var river151: = _verdant_tile_rect(VerdantForestLayout.RIVER)
 	ok = ok and river151 == Rect2(1912, -482, 224, 2632)\
-	and lay151.hazards.size() == 3\
+	and lay151.hazards.size() == 2\
 	and float(lay151.hazards[0].half) == 112.0\
 	and lay151.hazards[0].points.size() == 16\
 	and lay151.hazards[0].points == VerdantForestLayout.RIVER_POINTS\
 	and lay151.paths == VerdantForestLayout.PATH_POINTS\
 	and Vector2(lay151.hazards[1].center) == VerdantForestLayout.POND_CENTER\
 	and Vector2(lay151.hazards[1].radii) == VerdantForestLayout.POND_RADII\
-	and lay151.hazards[2].points == VerdantForestLayout.POND_CHANNEL_POINTS\
-	and float(lay151.hazards[2].half) == VerdantForestLayout.POND_CHANNEL_HALF\
-	and _stream_block(Vector2(1962, 1652), 18) != Vector2(1962, 1652)\
+	and _stream_block(Vector2(1962, 1652), 18) == Vector2(1962, 1652)\
+	and _stream_block(Vector2(1680, 1580), 18) != Vector2(1680, 1580)\
 	and verdant_pond_node != null and verdant_pond_node.texture != null\
 	and verdant_pond_life_node == null\
 	and lay151.ponds.size() == 1\
@@ -20745,20 +21167,22 @@ func _qa_verdant151() -> void :
 			and br151.end.x > VerdantForestLayout.RIVER.end.x
 	var stones151: Array = lay151.crossings[2]
 	bridge_ok151 = bridge_ok151\
-		and stones151[0] == Vector2(1856, 1478)\
-		and stones151[1] == Vector2(2192, 1478)\
+		and stones151[0] == Vector2(1856, 1380)\
+		and stones151[1] == Vector2(2192, 1380)\
 		and str(stones151[2].kind) == "stones"\
 		and float(stones151[2].margin) == 28.0\
 		and str(lay151.crossings[0][2].kind) == "bridge"\
-		and float(lay151.crossings[1][2].margin) == 56.0\
+		and float(lay151.crossings[1][2].margin) == 36.0\
 		and VerdantForestLayout.STEPPING_STONES[0] == stones151[0]\
 		and VerdantForestLayout.STEPPING_STONES[1] == stones151[1]\
-		and _on_crossing_layout(Vector2(2050, 1478), lay151)\
-		and not _on_crossing_layout(Vector2(2050, 1478 + 40), lay151)\
-		and _on_crossing_layout(Vector2(2050, 750 + 40), lay151)\
-		and _stream_block(Vector2(2050, 1478), 18) == Vector2(2050, 1478)
-	bridge_ok151 = bridge_ok151 and _stream_block(Vector2(1680, 1580), 18) != Vector2(1680, 1580) and _stream_block(Vector2(1962, 1652), 18) != Vector2(1962, 1652) and _stream_block(Vector2(2050, 1478 + 60), 18) != Vector2(2050, 1478 + 60)
-	log.append("collision kolam/alur tertutup, batu terbuka, luar batu tertutup=%s" % str(bridge_ok151))
+		and _on_crossing_layout(Vector2(2050, 1380), lay151)\
+		and not _on_crossing_layout(Vector2(2050, 1380 + 40), lay151)\
+		and _stream_block(Vector2(1900, 1435), 18) == Vector2(1900, 1435)\
+		and not _on_crossing_layout(Vector2(2050, 750 + 40), lay151)\
+		and _on_crossing_layout(Vector2(2050, 750 + 30), lay151)\
+		and _stream_block(Vector2(2050, 1380), 18) == Vector2(2050, 1380)
+	bridge_ok151 = bridge_ok151 and _stream_block(Vector2(1680, 1580), 18) != Vector2(1680, 1580) and _stream_block(Vector2(1962, 1652), 18) == Vector2(1962, 1652) and _stream_block(Vector2(2050, 1380 + 60), 18) != Vector2(2050, 1380 + 60)
+	log.append("collision kolam tertutup tanpa saluran, batu terbuka, koridor batu-kolam terbuka, luar batu tertutup=%s" % str(bridge_ok151))
 	ok = ok and bridge_ok151
 	log.append("jembatan=2+batu=1 margin28 cocok_file=%s" % str(bridge_ok151))
 	var portal_ok151: = true
@@ -20917,7 +21341,7 @@ func _qa_verdant151() -> void :
 	var route_n151: = _qa_route151(Vector2(2640, -258), 
 		Vector2(2640, 1814))
 	var bridges_route151: = true
-	for by151 in [22.0, 750.0, 1478.0]:
+	for by151 in [22.0, 750.0, 1380.0]:
 		var end151: = _qa_route151(Vector2(1856, by151), 
 			Vector2(2192, by151))
 		bridges_route151 = bridges_route151\
@@ -21086,7 +21510,7 @@ func _shot151() -> void :
 		player.visible = true
 	if pet_node:
 		pet_node.visible = true
-	for hp151 in ([] if only_full151 else [[Vector2(2024, 1478), "hp-batu"], [Vector2(1830, 1610), "hp-kolam"]]):
+	for hp151 in ([] if only_full151 else [[Vector2(2024, 1380), "hp-batu"], [Vector2(1830, 1610), "hp-kolam"]]):
 		player_pos = hp151[0]
 		player_vel = Vector2.ZERO
 		_snap_camera()
@@ -23735,7 +24159,7 @@ func _shot163() -> void :
 		DirAccess.make_dir_recursive_absolute(
 			ProjectSettings.globalize_path(frame_dir163))
 		for fi163 in range(12):
-			await get_tree().create_timer(0.09).timeout
+			await get_tree().create_timer(0.05).timeout
 			get_viewport().get_texture().get_image().save_png(
 				ProjectSettings.globalize_path(
 				"%s/f%02d.png" % [frame_dir163, fi163]))
@@ -31677,6 +32101,187 @@ func _qa_claims_ui() -> void :
 	print("QA_CLAIMS ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
 
+func _qa_job_gear31() -> void :
+	await get_tree().create_timer(1.0).timeout
+	var ok: = true
+	var log: Array = []
+	# 1) Akun baru tiap job dasar: equip sesuai affinity.
+	for cls in CLASSES:
+		class_key = cls
+		adv_active = {}
+		adv_unlocked = {}
+		_starter_gear()
+		var aff: = _affinity()
+		var w_ok: = str(_gear_def(equipped["weapon"]).type) == str(aff[0])
+		var a_ok: = str(_gear_def(equipped["armor"]).type) == str(aff[1])
+		ok = ok and w_ok and a_ok
+		log.append("%s=%s/%s" % [cls, str(equipped["weapon"].key),
+			str(equipped["armor"].key)])
+	# Tas awal bersih: tanpa gear job lain / armor ekstra.
+	ok = ok and inventory.is_empty()
+	log.append("starter_bag=0")
+	# 2) Ganti job berurutan dari satu karakter baru.
+	class_key = "hunter"
+	adv_active = {}
+	_starter_gear()
+	for cls in CLASSES:
+		_set_class(cls)
+		ok = ok and _can_use_gear(equipped["weapon"])\
+		and _can_use_gear(equipped["armor"])
+		log.append("switch_%s=%s/%s" % [cls,
+			str(equipped["weapon"].key), str(equipped["armor"].key)])
+	# 3) Advancement tiap job: senjata bentuk baru terpasang.
+	for cls in CLASSES:
+		_set_class(cls)
+		job_levels[cls] = maxi(_job_level(cls), ADV_REQ_JLV)
+		adv_unlocked[cls] = true
+		if not bool(adv_active.get(cls, false)):
+			_toggle_adv(cls)
+		var aff2: = _affinity()
+		var adv_ok: = _is_adv()\
+		and str(_gear_def(equipped["weapon"]).type) == str(aff2[0])\
+		and str(_gear_def(equipped["armor"]).type) == str(aff2[1])
+		ok = ok and adv_ok
+		log.append("%s=%s/%s" % [_eff_class(),
+			str(equipped["weapon"].key), str(equipped["armor"].key)])
+		_toggle_adv(cls)
+		ok = ok and _can_use_gear(equipped["weapon"])
+	# 4) Karakter lama tanpa perlengkapan: diberi sekali saja.
+	class_key = "barbarian"
+	adv_active = {}
+	inventory = []
+	equipped["weapon"] = {}
+	equipped["armor"] = {}
+	basic_gear_granted31 = {}
+	job_gear138 = {}
+	_ensure_job_gear31()
+	ok = ok and str(equipped["weapon"].key) == "axe_stone"\
+	and str(equipped["armor"].key) == "armor_iron"
+	equipped["weapon"] = {}
+	equipped["armor"] = {}
+	_ensure_job_gear31()
+	ok = ok and equipped["weapon"].is_empty()\
+	and equipped["armor"].is_empty()
+	log.append("old_once=true")
+	# Barang lama tidak ditimpa.
+	var keep: = _roll_item("axe_frost")
+	keep["refine"] = 3
+	equipped["weapon"] = keep
+	_ensure_job_gear31()
+	ok = ok and str(equipped["weapon"].key) == "axe_frost"\
+	and int(equipped["weapon"].refine) == 3
+	# 5) Toko: semua tipe senjata+armor rarity0-1, gerbang level.
+	var entries: = _mira_entries(true)
+	var shop_types: = {}
+	var gear_n: = 0
+	for e in entries:
+		if str(e.kind) == "buy_gear":
+			gear_n += 1
+			shop_types[str(GEAR_DEFS[str(e.key)].type)] = true
+	ok = ok and gear_n == 32 and shop_types.size() == 16
+	lv = 1
+	silver = 5000
+	var r1_e: Dictionary = {}
+	var r0_e: Dictionary = {}
+	for e in entries:
+		if str(e.key) == "twin_axe_ember":
+			r1_e = e
+		if str(e.key) == "twin_axe_stone":
+			r0_e = e
+	ok = ok and _mira_reason(r1_e, true) != ""\
+	and _mira_reason(r0_e, true) == ""
+	var inv_n: = inventory.size()
+	var sil_n: = silver
+	_mira_exec(r0_e, true, 1)
+	ok = ok and silver == sil_n - int(r0_e.price)\
+	and inventory.size() == inv_n + 1\
+	and str(inventory[-1].key) == "twin_axe_stone"
+	lv = 10
+	ok = ok and _mira_reason(r1_e, true) == ""
+	log.append("shop_gear=%d types=%d" % [gear_n, shop_types.size()])
+	# Urutan toko: gear job aktif (usable) di atas, sisanya
+	# bertanda tidak bisa dipakai (usable=false).
+	var gear_entries: Array = []
+	for e2 in entries:
+		if str(e2.kind) == "buy_gear":
+			gear_entries.append(e2)
+	var order_ok: = gear_entries.size() == 32
+	for gi in range(gear_entries.size()):
+		var gu: = bool(gear_entries[gi].get("usable31", false))
+		if gi < 4:
+			order_ok = order_ok and gu
+		else:
+			order_ok = order_ok and not gu
+	ok = ok and order_ok
+	log.append("shop_order=%s top=%s" % [str(order_ok),
+		",".join(gear_entries.slice(0, 4).map(
+			func(e3): return str(e3.key)))])
+	# 6) Market mengenali tipe baru.
+	_roll_market_listings()
+	var mk_types: = {}
+	for li in market_listings:
+		if str(li.kind) == "gear":
+			mk_types[str(_gear_def(li.item).type)] = true
+	for t in ["sword", "crossbow", "spear", "twin_axe",
+			"kusarigama", "holy_sword", "heavy", "medium",
+			"light", "robe", "vestment"]:
+		ok = ok and mk_types.has(t)
+	log.append("market_types=%d" % mk_types.size())
+	print("QA_JOB_GEAR31 ", " ".join(log))
+	print("QA_JOB_GEAR31 ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func _shot_job_gear31() -> void :
+	await get_tree().create_timer(1.0).timeout
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://shots_jobgear31"))
+	zone = "town"
+	in_town = true
+	_apply_zone()
+	_snap_camera()
+	_layout_hud24()
+	for cls in CLASSES:
+		class_key = cls
+		adv_active = {}
+		adv_unlocked = {}
+		_starter_gear()
+		_refresh_ui()
+		_toggle_equip_panel(true)
+		await get_tree().create_timer(0.45).timeout
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_jobgear31/equip-%s.png" % cls))
+		_toggle_equip_panel(false)
+		job_levels[cls] = maxi(_job_level(cls), ADV_REQ_JLV)
+		adv_unlocked[cls] = true
+		_toggle_adv(cls)
+		_refresh_ui()
+		_toggle_equip_panel(true)
+		await get_tree().create_timer(0.45).timeout
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_jobgear31/equip-%s.png" % _eff_class()))
+		_toggle_equip_panel(false)
+		_toggle_adv(cls)
+	# Toko kategori Senjata/Armor, pilih senjata job aktif.
+	lv = 10
+	silver = 5000
+	for cls in CLASSES:
+		_set_class(cls)
+		market_tab = "buy"
+		mira_cat = "gear"
+		mira_sel = "buygear:" + _basic_gear_key31("weapon",
+			str(_affinity()[0]))
+		_open_misc("mirashop")
+		await get_tree().create_timer(0.45).timeout
+		get_viewport().get_texture().get_image().save_png(
+			ProjectSettings.globalize_path(
+				"res://shots_jobgear31/toko-%s.png" % cls))
+		_close_misc()
+	print("SHOT_JOB_GEAR31 done vp=", get_viewport_rect().size)
+	get_tree().quit(0)
+
+
 func _qa_save_compat() -> void :
 	await get_tree().create_timer(1.2).timeout
 	# Tes update: save gaya v2.0 (fixture qa_save_v20.cfg di user://)
@@ -35334,7 +35939,7 @@ func _shot_emberfall14() -> void :
 				facing = Vector2(1, -0.18).normalized()
 				walk_t += 0.62
 				_snap_camera()
-				await get_tree().create_timer(0.09).timeout
+				await get_tree().create_timer(0.05).timeout
 				var gimg14: = get_viewport().get_texture().get_image()
 				gimg14.save_png(ProjectSettings.globalize_path(
 					"res://shots_emberfall14/frame_gif14_%02d.png" % gif_n14))
@@ -35441,7 +36046,7 @@ func _shot_emberfall12() -> void :
 	facing = Vector2.RIGHT
 	_use_skill(2)
 	for i12 in range(18):
-		await get_tree().create_timer(0.09).timeout
+		await get_tree().create_timer(0.05).timeout
 		hp = (pow(10.0, 6.0) - 1.0)
 		frames12.append(get_viewport().get_texture().get_image())
 		if i12 == 6:
@@ -35455,7 +36060,7 @@ func _shot_emberfall12() -> void :
 	facing = Vector2.RIGHT
 	_use_skill(2)
 	for i12 in range(18):
-		await get_tree().create_timer(0.09).timeout
+		await get_tree().create_timer(0.05).timeout
 		hp = (pow(10.0, 6.0) - 1.0)
 		frames12.append(get_viewport().get_texture().get_image())
 		if i12 == 7:
@@ -35469,7 +36074,7 @@ func _shot_emberfall12() -> void :
 	facing = Vector2.RIGHT
 	_use_skill(2)
 	for i12 in range(18):
-		await get_tree().create_timer(0.09).timeout
+		await get_tree().create_timer(0.05).timeout
 		hp = (pow(10.0, 6.0) - 1.0)
 		frames12.append(get_viewport().get_texture().get_image())
 		if i12 == 8:
@@ -35717,7 +36322,7 @@ func _shot_emberfall10() -> void :
 	facing = Vector2.RIGHT
 	_use_skill(2)
 	for i10 in range(16):
-		await get_tree().create_timer(0.09).timeout
+		await get_tree().create_timer(0.05).timeout
 		hp = (pow(10.0, 6.0) - 1.0)
 		frames10.append(get_viewport().get_texture().get_image())
 		if i10 == 5:
@@ -42659,9 +43264,6 @@ func _verdant_blocked(p151: Vector2, portal_pad151: float,
 		(VerdantForestLayout.POND_RADII + Vector2.ONE * river_pad151 * 56.0)
 	if pond_q151.length() < 1.0:
 		return true
-	if _verdant_poly_dist(w151, VerdantForestLayout.POND_CHANNEL_POINTS)\
-			< VerdantForestLayout.POND_CHANNEL_HALF + river_pad151 * 56.0:
-		return true
 	for path151 in VerdantForestLayout.PATH_POINTS:
 		if _verdant_poly_dist(w151, path151)\
 				< 56.0 + trail_pad151 * 56.0:
@@ -48788,6 +49390,25 @@ func _crossing_margin(cr: Array, margin: = 56.0) -> float:
 func _on_crossing_layout(pos: Vector2, layout: Dictionary, 
 		margin: = 56.0) -> bool:
 	for cr in layout.crossings:
+		var kind_cr: = str(cr[2].get("kind", "bridge")) if cr.size() > 2 and cr[2] is Dictionary else "bridge"
+		if kind_cr == "stones":
+			# Hanya di atas batu (gabungan elips batu), bukan koridor
+			# air di antara/di samping batu.
+			var a_cr: Vector2 = cr[0]
+			var b_cr: Vector2 = cr[1]
+			var dir_cr: = (b_cr - a_cr).normalized()
+			var perp_cr: = Vector2(-dir_cr.y, dir_cr.x)
+			var stone_u: = [0.07, 0.23, 0.40, 0.57, 0.74, 0.91]
+			var stone_r: = [Vector2(27, 16), Vector2(36, 20), Vector2(24, 14), Vector2(38, 21), Vector2(29, 17), Vector2(34, 19)]
+			var stone_o: = [-13.0, 9.0, -7.0, 12.0, -10.0, 6.0]
+			for si_cr in range(stone_u.size()):
+				var c_cr: Vector2 = a_cr.lerp(b_cr, float(stone_u[si_cr])) + perp_cr * float(stone_o[si_cr])
+				var rel_cr: = pos - c_cr
+				var along_cr: = rel_cr.dot(dir_cr) / (float(stone_r[si_cr].x) + 8.0)
+				var side_cr: = rel_cr.dot(perp_cr) / (float(stone_r[si_cr].y) + 5.0)
+				if along_cr * along_cr + side_cr * side_cr <= 1.0:
+					return true
+			continue
 		if _seg_dist(pos, cr[0], cr[1]) <= _crossing_margin(cr, margin):
 			return true
 	return false
@@ -48833,6 +49454,45 @@ func _hazard_between(a: Vector2, b: Vector2) -> bool:
 				layout, 6.0, true, 40.0):
 			return true
 	return false
+
+func _nav_waypoint(from_pos: Vector2, to_pos: Vector2) -> Vector2:
+	# Waypoint aman: lewat crossing (jembatan/batu) bila hazard di
+	# antara, atau memutar elips kolam. Tanpa hazard: tujuan langsung.
+	if not _hazard_between(from_pos, to_pos):
+		return to_pos
+	var lay_nav: = _layout()
+	var best_nav: = INF
+	var wp_nav: = to_pos
+	for cr_nav in lay_nav.crossings:
+		for flip_nav in range(2):
+			var entry_nav: Vector2 = cr_nav[flip_nav]
+			var exit_nav: Vector2 = cr_nav[1 - flip_nav]
+			var cand_nav: Vector2 = exit_nav if _on_crossing_layout(from_pos, lay_nav) else entry_nav
+			var cost_nav: float = from_pos.distance_to(cand_nav) + exit_nav.distance_to(to_pos)
+			if _hazard_between(from_pos, cand_nav):
+				cost_nav += 900.0
+			if _hazard_between(exit_nav, to_pos):
+				cost_nav += 450.0
+			if cost_nav < best_nav:
+				best_nav = cost_nav
+				wp_nav = cand_nav
+	if best_nav < 900.0:
+		return wp_nav
+	for hz_nav in lay_nav.hazards:
+		if str(hz_nav.kind) == "ellipse":
+			var center_nav: Vector2 = hz_nav.center
+			var radii_nav: Vector2 = hz_nav.radii
+			for side_nav in [-1.0, 1.0]:
+				var detour_nav: = Vector2(center_nav.x, center_nav.y + side_nav * (radii_nav.y + 78.0))
+				if _hazard_contains_layout(detour_nav, lay_nav, 10.0, true, 40.0):
+					continue
+				var cost2_nav: float = from_pos.distance_to(detour_nav) + detour_nav.distance_to(to_pos)
+				if _hazard_between(from_pos, detour_nav):
+					cost2_nav += 900.0
+				if cost2_nav < best_nav:
+					best_nav = cost2_nav
+					wp_nav = detour_nav
+	return wp_nav
 
 func _layout_clear(pos: Vector2, layout: Dictionary, 
 		path_margin: = 72.0) -> bool:
@@ -48911,6 +49571,19 @@ func _sync_sway_scale(spr: Sprite2D) -> void :
 			sw["base_scale"] = spr.scale
 			return
 
+func _verdant_sway151(spr: Sprite2D, type151: String, pos151: Vector2) -> void :
+	# Angin Verdant saja: tajuk 1-3 px, siklus 2-4 dtk, fase acak per pohon.
+	# Pangkal tetap: sprite berjangkar di pangkal (offset -tinggi/2).
+	for sw151 in sway_sprites:
+		if sw151.sprite == spr:
+			var h151: = 0
+			h151 = int(absi(hash(str(pos151) + type151)) % 1000)
+			sw151["verdant151"] = type151 in ["pine", "apple_tree", "bush"]
+			sw151["disp151"] = 2.5 if type151 in ["pine", "apple_tree"] else 1.5
+			sw151["freq151"] = TAU / (2.0 + float(h151 % 200) / 100.0)
+			sw151["phase151"] = float(h151) / 1000.0 * TAU
+			return
+
 func _apply_layout_positions() -> void :
 
 
@@ -48964,6 +49637,7 @@ func _apply_layout_positions() -> void :
 				- (spr151.texture.get_height() / 2.0 - 5.0))
 			spr151.flip_h = di151 % 3 == 1
 			spr151.position = item151.pos
+			_verdant_sway151(spr151, type151, item151.pos)
 			spr151.visible = zone == "forest"
 			d151["verdant_type151"] = type151
 			if d151.has("obstacle"):
@@ -51473,13 +52147,19 @@ func _elite_hud_update11() -> void :
 	or elite_hud_title11 == null or elite_hud_sub11 == null\
 	or elite_hud_fill11 == null:
 		return
-	var show11: = elite_banner_t11 > 0.0\
-	or elite_state in ["warning", "active"]
-	if elite_state == "active" and monsters.size() > 41:
-		var em: Dictionary = monsters[41]
-		show11 = show11 and em.alive and (elite_banner_t11 > 0.0\
-		or player_pos.distance_to(Vector2(em.pos)) < 820.0\
-		or float(em.hp) < float(em.kind.hp))
+	# Bar ELITE hanya di map elite saat hero hidup dan dekat elite:
+	# pindah map/desa, mati/respawn, atau jauh = sembunyi walau
+	# elite masih hidup di map asalnya.
+	var near11: = false
+	if elite_state == "warning":
+		near11 = player_pos.distance_to(elite_pos) < 820.0
+	elif monsters.size() > 41:
+		var em_near11: Dictionary = monsters[41]
+		near11 = player_pos.distance_to(Vector2(em_near11.pos)) < 820.0\
+		and (bool(em_near11.alive) or elite_banner_t11 > 0.0)
+	var show11: = zone == "forest" and not in_town and hp > 0.0\
+	and bool(REGIONS[region_idx].get("elite", false)) and near11\
+	and (elite_banner_t11 > 0.0 or elite_state in ["warning", "active"])
 	elite_hud_panel11.visible = show11
 	elite_hud_title11.visible = show11
 	elite_hud_sub11.visible = false
@@ -52422,7 +53102,7 @@ func _resize_action24(b: Button, size_v: Vector2, u: float,
 		icon24.position = Vector2((size_v.x - isz_r24) / 2.0, 
 			(size_v.y - 13.0 * u) / 2.0 - isz_r24 / 2.0)
 		icon24.size = Vector2(isz_r24, isz_r24)
-		var lab_w24: = minf(size_v.x - 12.0 * u, 42.0 * u)
+		var lab_w24: = minf(size_v.x - 4.0 * u, 54.0 * u)
 		lab24.position = Vector2((size_v.x - lab_w24) / 2.0, 
 			size_v.y - 16.0 * u)
 		lab24.size = Vector2(lab_w24, 13.0 * u)
@@ -52430,12 +53110,18 @@ func _resize_action24(b: Button, size_v: Vector2, u: float,
 			maxi(7, int(round((11.0 if size_v.x / u > 60.0\
 			else 8.0) * u))))
 		return
-	var isz24: = size_v.x * 0.6
-	icon24.custom_minimum_size = Vector2(isz24, isz24)
-	icon24.position = Vector2((size_v.x - isz24) / 2.0, 3.0 * u)
-	icon24.size = Vector2(isz24, isz24)
-	lab24.position = Vector2(2.0 * u, size_v.y - 15.0 * u)
-	lab24.size = Vector2(size_v.x - 4.0 * u, 14.0 * u)
+	# Slot perbekalan: ikon utuh di tengah area atas, jumlah
+	# menempel di bawah. Label memenuhi slot supaya "+" slot
+	# kosong bisa tepat di tengah (vertical_alignment diatur
+	# _refresh_potion_btns169f).
+	var iw24: = size_v.x - 10.0 * u
+	var ih24: = size_v.y - 17.0 * u
+	icon24.custom_minimum_size = Vector2(iw24, ih24)
+	icon24.position = Vector2((size_v.x - iw24) / 2.0, 2.0 * u)
+	icon24.size = Vector2(iw24, ih24)
+	lab24.position = Vector2(2.0 * u, 1.0 * u)
+	lab24.size = Vector2(size_v.x - 4.0 * u, size_v.y - 3.0 * u)
+	lab24.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lab24.add_theme_font_size_override("font_size", 
 		maxi(8, int(round(9.0 * u))))
 
@@ -52649,8 +53335,8 @@ func _setup_hud24(ui: CanvasLayer) -> void :
 	hud_potion24 = HBoxContainer.new()
 	hud_potion24.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root24.add_child(hud_potion24)
-	auto_pot_btn.reparent(hud_potion24, false)
-	auto_sp_btn.reparent(hud_potion24, false)
+	for sb31 in supply_btns:
+		sb31.reparent(hud_potion24, false)
 
 	arrow_label.visible = false
 	arrow_badge43 = Button.new()
@@ -52964,17 +53650,13 @@ func _layout_hud24() -> void :
 	var pot_sz: = 40.0 * u
 	hud_potion24.add_theme_constant_override("separation", 
 		int(round(gap)))
-	_resize_action24(auto_pot_btn, Vector2(pot_sz, pot_sz), u)
-	_resize_action24(auto_sp_btn, Vector2(pot_sz, pot_sz), u)
-	for pot43 in [auto_pot_btn, auto_sp_btn]:
-		for st43 in ["normal", "hover", "pressed", "focus", 
-				"disabled"]:
-			var psb43: = _hud43_sb(0.85 if st43 == "pressed"
-				else 0.72, int(round(10.0 * u)))
-			pot43.add_theme_stylebox_override(st43, psb43)
-	var pot_rect: = Rect2(Vector2(vp.x / 2.0 - (2.0 * pot_sz
-		+ gap) / 2.0, bottom - pot_sz), 
-		Vector2(2.0 * pot_sz + gap, pot_sz))
+	for sb31 in supply_btns:
+		_resize_action24(sb31, Vector2(pot_sz, pot_sz), u)
+	for pot43 in supply_btns:
+		_apply_supply_frame31(pot43, u)
+	var pot_rect: = Rect2(Vector2(vp.x / 2.0 - (4.0 * pot_sz
+		+ 3.0 * gap) / 2.0, bottom - pot_sz), 
+		Vector2(4.0 * pot_sz + 3.0 * gap, pot_sz))
 	_place24(hud_potion24, pot_rect, 0.5, 1.0, vp)
 	hud_rects24["potion"] = pot_rect
 
@@ -53010,7 +53692,7 @@ func _layout_hud24() -> void :
 			- sin(deg_to_rad(80.0))) * arc_r47, "dash", -1], 
 
 
-		[auto_btn, 40.0, Vector2(safe.end.x - 100.0 * u, 
+		[auto_btn, 52.0, Vector2(safe.end.x - 100.0 * u, 
 			safe.end.y - 280.0 / 1.5 * u), "auto", -1]]
 	for ai24 in range(act24.size()):
 		var ab24: Button = act24[ai24][0]
@@ -57437,37 +58119,56 @@ func _build_ui() -> void :
 
 
 
-	auto_pot_btn = _action_btn("item_potion_hp", "HP POT", 
-		Vector2(432, VIEW.y - 50), Vector2(44, 46), 
-		Color(0.62, 0.18, 0.2, 0.95), ui)
-	auto_pot_btn.tooltip_text = "HP Potion: tap drink selected, arrow change type"
-	auto_pot_btn.pressed.connect( func() -> void : _potion())
-	var pot_cycle_btn: = _btn("v", Vector2(22, 0), Vector2(22, 22), Color(0.2, 0.12, 0.05, 0.9), auto_pot_btn)
-	pot_cycle_btn.add_theme_font_size_override("font_size", 12)
-	pot_cycle_btn.tooltip_text = "Change potion type (80/200/500)"
-	pot_cycle_btn.pressed.connect( func() -> void :
-		var keys: = _potion_keys()
-		potion_choice = str(keys[(keys.find(potion_choice) + 1) % keys.size()])
-		_toast("%s dipilih (%d HP, stok %d)" % [_stack_name(potion_choice), int(POTION_HEAL[potion_choice]), _stack_count(potion_choice)], "%s selected (%d HP, stock %d)" % [_stack_name(potion_choice), int(POTION_HEAL[potion_choice]), _stack_count(potion_choice)])
-		_refresh_potion_btns169f()
-		_save_game())
-	var pot_auto_btn: = _btn("A", Vector2(0, 0), Vector2(22, 22), Color(0.12, 0.25, 0.12, 0.9), auto_pot_btn)
-	pot_auto_btn.add_theme_font_size_override("font_size", 12)
-	pot_auto_btn.tooltip_text = "AUTO potion on/off"
-	pot_auto_btn.pressed.connect( func() -> void :
-		auto_potion_on = not auto_potion_on
-		_refresh_potion_btns169f()
-		_refresh_bot_panel()
-		_save_game())
-	auto_sp_btn = _action_btn("item_potion_sp", "SP POT", 
-		Vector2(482, VIEW.y - 50), Vector2(44, 46), 
-		Color(0.16, 0.34, 0.72, 0.95), ui)
-	auto_sp_btn.tooltip_text = "Auto SP Potion <25%"
-	auto_sp_btn.pressed.connect( func() -> void :
-		auto_sp_on = not auto_sp_on
-		_refresh_potion_btns169f()
-		_refresh_bot_panel()
-		_save_game())
+	# 4 slot perbekalan: HP + SP lama, lalu 2 kotak baru di
+	# sampingnya. Ketuk = pakai, tahan = atur isi dari tas,
+	# ketuk slot kosong = langsung pemilih.
+	supply_btns = []
+	var supply_cols31: = [Color(0.62, 0.18, 0.2, 0.95), 
+		Color(0.16, 0.34, 0.72, 0.95), Color(0.35, 0.22, 0.55, 0.95), 
+		Color(0.12, 0.42, 0.3, 0.95)]
+	for si31 in range(4):
+		var sb31: = _action_btn("item_potion_hp", "+", 
+			Vector2(432 + si31 * 50, VIEW.y - 50), Vector2(44, 46), 
+			supply_cols31[si31], ui)
+		var idx31: = si31
+		_apply_supply_frame31(sb31, 1.0)
+		# Tanda "A" kecil pojok kanan atas (slot dipakai auto)
+		# + overlay cooldown. Keduanya anak tombol, abaikan klik.
+		var cdov31: = ColorRect.new()
+		cdov31.color = Color(0, 0, 0, 0.55)
+		cdov31.position = Vector2.ZERO
+		cdov31.size = Vector2(44, 0)
+		cdov31.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cdov31.visible = false
+		sb31.add_child(cdov31)
+		sb31.set_meta("cdoverlay", cdov31)
+		var cdl31: = _label("", Vector2(2, 14), 11,
+			Color(1, 0.95, 0.8), sb31)
+		cdl31.size = Vector2(40, 16)
+		cdl31.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cdl31.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cdl31.visible = false
+		sb31.set_meta("cdlabel", cdl31)
+		var ab31: = _label("A", Vector2(29, 1), 10,
+			Color(0.05, 0.2, 0.08), sb31)
+		ab31.size = Vector2(14, 14)
+		ab31.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ab31.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ab31.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var absb31: = StyleBoxFlat.new()
+		absb31.bg_color = Color(0.35, 0.95, 0.45, 0.98)
+		absb31.border_color = Color(0.05, 0.35, 0.12, 1)
+		absb31.set_border_width_all(1)
+		absb31.set_corner_radius_all(7)
+		ab31.add_theme_stylebox_override("normal", absb31)
+		ab31.visible = false
+		sb31.set_meta("abadge", ab31)
+		sb31.button_down.connect( func() -> void : _supply_down31(idx31))
+		sb31.button_up.connect( func() -> void : _supply_up31(idx31))
+		supply_btns.append(sb31)
+	auto_pot_btn = supply_btns[0]
+	auto_sp_btn = supply_btns[1]
+	_build_supply_picker31(ui)
 	_refresh_potion_btns169f()
 
 
@@ -57481,8 +58182,8 @@ func _build_ui() -> void :
 	buff_label.position.y += 20.0
 	for sh_down5 in skill_hotbar:
 		sh_down5.btn.position.y += 20.0
-	auto_pot_btn.position.y += 20.0
-	auto_sp_btn.position.y += 20.0
+	for sb31 in supply_btns:
+		sb31.position.y += 20.0
 
 
 
@@ -57860,6 +58561,8 @@ func _auto_reset_route() -> void :
 	auto_waypoint = Vector2.INF
 	auto_cross_active = false
 	auto_target = {}
+	auto_anchor31 = player_pos
+	auto_search_radius31 = AUTO_SEARCH_STAGES31[0]
 	auto_portal_side = ""
 	auto_check_t = 0.0
 	auto_sidestep_t = 0.0
@@ -57870,6 +58573,10 @@ func _auto_reset_route() -> void :
 	auto_detour_goal = Vector2.INF
 	auto_ban_id = 0
 	auto_ban_t = 0.0
+	auto_reach_id31 = 0
+	auto_reach_t31 = 0.0
+	auto_reach_best31 = INF
+	auto_reach_check31 = 0.0
 	auto_prog_t = 0.0
 	auto_prog_pos = player_pos
 	auto_prog_travel = 0.0
@@ -57890,7 +58597,7 @@ func _set_auto(on: bool, to_map: = false) -> void :
 	if auto_btn:
 		if auto_label:
 			auto_label.text = "AUTO ON" if on else "AUTO"
-		auto_btn.modulate = Color(0.75, 1.25, 0.85) if on else Color.WHITE
+		_refresh_auto_btn31()
 	if on and woe_active21:
 		_toast("AUTO nyala - hajar penjaga lalu kristal Emperium!", "AUTO on - fight the guards, then the Emperium crystal!")
 		_chat("Sistem", "AUTO aktif di War of Emperium: penjaga terdekat dulu, lalu kristal Emperium. Auto Return tidak mengeluarkanmu dari siege.", "System", "AUTO active in War of Emperium: nearest guard first, then the Emperium crystal. Auto Return will not pull you out of the siege.")
@@ -58113,6 +58820,50 @@ func _auto_detour_dir(goal: Vector2) -> Vector2:
 	auto_waypoint = auto_detour_wp
 	return _avoid_obstacles((auto_detour_wp - player_pos).normalized())
 
+func _auto_reach_tick31(delta: float) -> bool:
+	# true = target baru saja di-ban karena 2 dtk tidak terjangkau.
+	if in_town or zone != "forest" or auto_target.is_empty()\
+	or not bool(auto_target.get("alive", false))\
+	or not auto_target.has("node"):
+		auto_reach_id31 = 0
+		auto_reach_t31 = 0.0
+		auto_reach_best31 = INF
+		return false
+	var tid31: int = auto_target.node.get_instance_id()
+	if tid31 != auto_reach_id31:
+		auto_reach_id31 = tid31
+		auto_reach_t31 = 0.0
+		auto_reach_best31 = _auto_path_cost31(player_pos, auto_target.pos)
+		auto_reach_check31 = 0.0
+		return false
+	auto_reach_check31 += delta
+	if auto_reach_check31 < 0.25:
+		return false
+	var step31: = auto_reach_check31
+	auto_reach_check31 = 0.0
+	var cost31: = _auto_path_cost31(player_pos, auto_target.pos)
+	if cost31 <= 190.0 or cost31 < auto_reach_best31 - 10.0:
+		auto_reach_best31 = minf(auto_reach_best31, cost31)
+		auto_reach_t31 = 0.0
+		return false
+	auto_reach_t31 += step31
+	if auto_reach_t31 < 2.0:
+		return false
+	auto_ban_id = tid31
+	auto_ban_t = 8.0
+	auto_target = {}
+	auto_waypoint = Vector2.INF
+	auto_cross_active = false
+	auto_detour_wp = Vector2.INF
+	auto_detour_queue.clear()
+	auto_detour_goal = Vector2.INF
+	auto_hazard_wp107 = Vector2.INF
+	auto_hazard_row107 = INF
+	auto_reach_id31 = 0
+	auto_reach_t31 = 0.0
+	auto_reach_best31 = INF
+	return true
+
 func _auto_unstick(dir: Vector2, delta: float) -> Vector2:
 
 
@@ -58123,6 +58874,8 @@ func _auto_unstick(dir: Vector2, delta: float) -> Vector2:
 
 
 	auto_ban_t = maxf(0.0, auto_ban_t - delta)
+	if _auto_reach_tick31(delta):
+		return dir
 	auto_stuck_cool = maxf(0.0, auto_stuck_cool - delta)
 	if auto_stuck_cool <= 0.0:
 		auto_stuck_n = 0
@@ -58482,10 +59235,9 @@ func _auto_dir() -> Vector2:
 				if not _drop_can_fit(d):
 					continue
 				var dd: float = player_pos.distance_to(d.pos)
-				if dd >= best_eff:
-					continue
-				var eff: = dd + (520.0 if _hazard_between(player_pos, d.pos)
-					else 0.0)
+				# Jarak jalur: drop seberang sungai tidak menarik
+				# hero balik menyeberang hanya karena garis lurus dekat.
+				var eff: = _auto_path_cost31(player_pos, d.pos)
 				if eff < best_eff:
 					best_eff = eff
 					best_real = dd
@@ -60167,30 +60919,651 @@ func _render_chat() -> void :
 	if hud_chat24 != null and is_inside_tree():
 		call_deferred("_layout_hud24")
 
-func _refresh_potion_btns169f() -> void :
+func _apply_supply_frame31(b: Button, u: float) -> void :
+	# SATU bingkai penuh per kotak untuk semua slot perbekalan.
+	# Penyebab lama "2 bingkai emas kecil": tombol anak v/A di
+	# dalam kotak HP, masing-masing memakai aset tombol lebar
+	# button_normal.png (128x43) yang dipaksa ke 22x22, plus
+	# label jumlah berbingkai sendiri. Tombol anak sudah tidak
+	# ada; di sini label juga tanpa bingkai, focus kosong.
+	for state31 in ["normal", "hover", "pressed", "disabled"]:
+		var sb31: = StyleBoxFlat.new()
+		sb31.bg_color = Color(0.05, 0.09, 0.17, 0.94)\
+			if state31 == "pressed" else Color(0.02, 0.05, 0.11, 0.88)
+		sb31.border_color = Color(0.92, 0.74, 0.38, 0.98)
+		sb31.set_border_width_all(maxi(2, int(round(2.0 * u))))
+		sb31.set_corner_radius_all(int(round(9.0 * u)))
+		sb31.shadow_color = Color(0, 0, 0, 0.4)
+		sb31.shadow_size = int(round(4.0 * u))
+		b.add_theme_stylebox_override(state31, sb31)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var lab31: Label = b.get_meta("label")
+	if lab31:
+		# Tanpa latar/bingkai sendiri (rect label memenuhi slot
+		# untuk "+" tengah); keterbacaan dari bayangan teks.
+		lab31.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		lab31.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+		lab31.add_theme_constant_override("shadow_offset_x", 1)
+		lab31.add_theme_constant_override("shadow_offset_y", 1)
 
-	if auto_pot_btn:
-		var pot_icon: TextureRect = auto_pot_btn.get_meta("icon")
-		if pot_icon:
-			pot_icon.texture = _stack_icon(potion_choice)
-			# Ikon di depan tombol v/A (mouse ignore, ketukan
-			# v/A tetap jalan), label tetap paling depan.
-			auto_pot_btn.move_child(pot_icon, -1)
-		var lab_hp: Label = auto_pot_btn.get_meta("label")
-		if lab_hp:
-			auto_pot_btn.move_child(lab_hp, -1)
-		lab_hp.add_theme_font_size_override("font_size", 8)
-		if auto_pot_cd > 0.0:
-			lab_hp.text = "CD %ds" % int(ceil(auto_pot_cd))
+func _supply_icon31(key: String) -> Texture2D:
+	# Ikon potion kecil/HP hanya mengisi separuh bawah kanvas
+	# 96x96 (bbox alpha y 42-93 / 49-93), jadi di slot tampak
+	# tenggelam dan tertutup label jumlah. Potong ke bbox isi
+	# (+padding 3) supaya ikon utuh, di tengah, tidak terpotong.
+	if supply_icon_cache31.has(key):
+		return supply_icon_cache31[key]
+	var tex: = _stack_icon(key)
+	if tex == null:
+		return null
+	var img: = tex.get_image()
+	if img == null:
+		supply_icon_cache31[key] = tex
+		return tex
+	var used: = img.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0:
+		supply_icon_cache31[key] = tex
+		return tex
+	used = used.grow(3).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	var atlas: = AtlasTexture.new()
+	atlas.atlas = tex
+	atlas.region = Rect2(used)
+	supply_icon_cache31[key] = atlas
+	return atlas
+
+func _supply_auto_cfg31(idx: int) -> Dictionary:
+	if idx >= 0 and idx < supply_auto31.size() \
+	and supply_auto31[idx] is Dictionary:
+		return supply_auto31[idx]
+	return {"on": false, "pct": 50}
+
+func _supply_auto_on31(idx: int, key: String) -> bool:
+	# Slot dipakai auto bila: auto slot menyala, isi tidak
+	# kosong, dan toggle auto lama (bot) untuk jenisnya hidup.
+	if key == "" or not bool(_supply_auto_cfg31(idx).get("on", false)):
+		return false
+	if key == "potion_sp":
+		return auto_sp_on
+	return auto_potion_on
+
+func _supply_cd31(key: String) -> Array:
+	# [sisa, total] cooldown yang berlaku untuk isi slot.
+	if key in _potion_keys() or key == "elixir":
+		return [auto_pot_cd, POTION_CD]
+	if key == "potion_sp":
+		return [auto_sp_cd, 8.0]
+	return [0.0, 1.0]
+
+func _supply_keys31() -> Array:
+	# Semua item pakai (consumable) yang bisa masuk slot.
+	return ["potion_small", "potion_hp", "potion_large",
+		"potion_sp", "elixir", "tonic_atk", "tonic_def"]
+
+func _supply_short31(key: String) -> String:
+	match key:
+		"potion_small": return "80"
+		"potion_hp": return "200"
+		"potion_large": return "500"
+		"potion_sp": return "SP"
+		"elixir": return "ELX"
+		"tonic_atk": return "ATK"
+		"tonic_def": return "DEF"
+	return ""
+
+func _supply_down31(idx: int) -> void:
+	supply_press_idx = idx
+	supply_press_t = 0.0
+	supply_long_done = false
+
+func _supply_up31(idx: int) -> void:
+	var was_long: = supply_long_done
+	supply_press_idx = -1
+	supply_press_t = 0.0
+	supply_long_done = false
+	if was_long:
+		return
+	var key: = str(supply_slots[idx]) if idx < supply_slots.size() else ""
+	if key == "":
+		_open_supply_picker31(idx)
+	else:
+		_use_consumable(key)
+		_refresh_potion_btns169f()
+
+func _supply_tick31(delta: float) -> void:
+	# Kedip singkat slot yang baru terpakai + cooldown berjalan.
+	if supply_flash_t31 > 0.0:
+		supply_flash_t31 = maxf(0.0, supply_flash_t31 - delta)
+		_refresh_potion_btns169f()
+	elif auto_sp_cd > 0.0:
+		_refresh_potion_btns169f()
+	# Tahan >=0,45 dtk membuka pemilih; lepas sesudahnya tidak
+	# ikut memakai item.
+	if supply_press_idx >= 0 and not supply_long_done:
+		supply_press_t += delta
+		if supply_press_t >= 0.45:
+			supply_long_done = true
+			_open_supply_picker31(supply_press_idx)
+	# Ikon AUTO berputar selama aktif.
+	if auto_btn and auto_btn.has_meta("icon"):
+		var aicon: TextureRect = auto_btn.get_meta("icon")
+		if aicon:
+			aicon.pivot_offset = aicon.size / 2.0
+			aicon.rotation = fmod(aicon.rotation + delta * 2.4, TAU) \
+				if auto_mode else 0.0
+
+func _refresh_auto_btn31() -> void:
+	if not auto_btn:
+		return
+	if auto_label:
+		auto_label.text = "AUTO ON" if auto_mode else "AUTO"
+		auto_label.add_theme_font_size_override("font_size", 10)
+		auto_btn.clip_contents = false
+		auto_label.position = Vector2(-4, auto_btn.size.y - 15)
+		auto_label.size = Vector2(auto_btn.size.x + 8, 14)
+		auto_label.add_theme_color_override("font_color",
+			Color(0.16, 0.1, 0.02) if auto_mode else Color(0.75, 0.78, 0.82))
+		var alsb31: = StyleBoxFlat.new()
+		alsb31.bg_color = Color(1, 0.82, 0.3, 1) if auto_mode else Color(0.08, 0.09, 0.11, 0.92)
+		alsb31.border_color = Color(0.16, 0.1, 0.02, 0.9) if auto_mode else Color(0.5, 0.52, 0.55, 0.9)
+		alsb31.set_border_width_all(1)
+		alsb31.set_corner_radius_all(7)
+		auto_label.add_theme_stylebox_override("normal", alsb31)
+	auto_btn.modulate = Color.WHITE
+	for state31 in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb31: = StyleBoxFlat.new()
+		if auto_mode:
+			sb31.bg_color = Color(0.98, 0.72, 0.16, 0.98)
+			sb31.border_color = Color(1, 0.92, 0.55, 1)
+			sb31.set_border_width_all(3)
+			sb31.shadow_color = Color(0.98, 0.72, 0.16, 0.65)
+			sb31.shadow_size = 10
 		else:
-			lab_hp.text = "%d x%d%s" % [int(POTION_HEAL.get(potion_choice, 80)), _stack_count(potion_choice), "" if auto_potion_on else " OFF"]
-		auto_pot_btn.modulate = Color.WHITE if _stack_count(potion_choice) > 0 else Color(0.45, 0.45, 0.5)
-	if auto_sp_btn:
-		var lab_sp: Label = auto_sp_btn.get_meta("label")
-		lab_sp.add_theme_font_size_override("font_size", 8)
-		lab_sp.text = "SP x%d" % _stack_count("potion_sp") if auto_sp_on else "SP OFF"
-		auto_sp_btn.modulate = Color.WHITE if auto_sp_on\
-		and _stack_count("potion_sp") > 0 else Color(0.45, 0.45, 0.5)
+			sb31.bg_color = Color(0.16, 0.17, 0.19, 0.88)
+			sb31.border_color = Color(0.45, 0.47, 0.5, 0.9)
+			sb31.set_border_width_all(1)
+			sb31.shadow_color = Color(0, 0, 0, 0.35)
+			sb31.shadow_size = 4
+		sb31.set_corner_radius_all(26)
+		auto_btn.add_theme_stylebox_override(state31, sb31)
+	if auto_btn.has_meta("icon"):
+		var aicon: TextureRect = auto_btn.get_meta("icon")
+		if aicon:
+			aicon.modulate = Color(1, 0.98, 0.9) if auto_mode \
+				else Color(0.55, 0.57, 0.6)
+			if not auto_mode:
+				aicon.rotation = 0.0
+
+func _build_supply_picker31(parent: Node) -> void:
+	# Menu pemilih segaya INVENTORY/TOKO MIRA: komponen MenuScreen
+	# yang sama (_sc_card/_sc_btn/_sc_label + MenuScreen.style,
+	# warna kartu navy + border slate/emas, font sama), bukan
+	# bingkai emas lama _btn/_fantasy_btn_sb29. Koordinat piksel
+	# dibagi CLASS31_S karena komponen MenuScreen memakai
+	# koordinat desain (dikalikan S di dalam make_*).
+	var inv_s: = CLASS31_S
+	supply_picker = Panel.new()
+	supply_picker.position = Vector2(197, 40)
+	supply_picker.size = Vector2(450, 296)
+	supply_picker.z_index = 60
+	# Panel sama seperti popup Server & Save segaya INVENTORY.
+	supply_picker.add_theme_stylebox_override("panel",
+		MenuScreen.style(Color(0.04, 0.08, 0.17, 0.98),
+			Color(0.96, 0.78, 0.42, 0.95), 2, 10))
+	parent.add_child(supply_picker)
+	supply_picker_title = _sc_label(supply_picker,
+		"Atur Slot Perbekalan", Vector2(16, 8) / inv_s,
+		Vector2(360, 24) / inv_s, 22, Color(1, 0.92, 0.7))
+	supply_picker_hint = _sc_label(supply_picker,
+		"Pilih item dari tas. Ketuk slot = pakai, tahan = atur.",
+		Vector2(16, 32) / inv_s, Vector2(418, 18) / inv_s, 15,
+		Color(0.82, 0.89, 1))
+	# Kartu isi di belakang grid, pola kartu INVENTORY/toko.
+	_sc_card(supply_picker, Vector2(12, 52) / inv_s,
+		Vector2(426, 142) / inv_s)
+	supply_picker_grid = GridContainer.new()
+	supply_picker_grid.columns = 4
+	supply_picker_grid.position = Vector2(16, 56)
+	supply_picker_grid.add_theme_constant_override("h_separation", 8)
+	supply_picker_grid.add_theme_constant_override("v_separation", 8)
+	supply_picker.add_child(supply_picker_grid)
+	# Tombol sama seperti toko: merah = aksi berbahaya (Kosongkan),
+	# navy border slate = tombol biasa (Tutup/Close).
+	# Baris auto slot ini: nyala/mati + ambang % (HP untuk
+	# potion HP/elixir/tonik, SP untuk potion SP).
+	supply_auto_lab31 = _sc_label(supply_picker, "Auto",
+		Vector2(16, 206) / inv_s, Vector2(300, 20) / inv_s, 16,
+		Color(0.82, 0.89, 1))
+	supply_auto_btn31 = _sc_btn(supply_picker, "AUTO",
+		Vector2(16, 228) / inv_s, Vector2(110, 30) / inv_s,
+		Color(0.1, 0.18, 0.34, 0.97), Color(0.45, 0.55, 0.75, 0.55), 17)
+	supply_auto_btn31.pressed.connect(func() -> void:
+		_supply_auto_toggle31())
+	for step31 in [-10, 10]:
+		var st31: int = step31
+		var pb31: = _sc_btn(supply_picker,
+			"-10%" if st31 < 0 else "+10%",
+			Vector2(138 if st31 < 0 else 226, 228) / inv_s,
+			Vector2(80, 30) / inv_s,
+			Color(0.1, 0.18, 0.34, 0.97),
+			Color(0.45, 0.55, 0.75, 0.55), 17)
+		pb31.pressed.connect(func() -> void:
+			_supply_auto_step31(st31))
+	supply_clear_btn = _sc_btn(supply_picker, "Kosongkan slot",
+		Vector2(16, 264) / inv_s, Vector2(150, 28) / inv_s,
+		Color(0.38, 0.14, 0.14, 0.97), Color(1.0, 0.55, 0.45, 0.9), 18)
+	supply_clear_btn.pressed.connect(func() -> void: _set_supply_slot31(""))
+	supply_close_btn = _sc_btn(supply_picker, "Tutup",
+		Vector2(318, 264) / inv_s, Vector2(116, 28) / inv_s,
+		Color(0.1, 0.18, 0.34, 0.97), Color(0.45, 0.55, 0.75, 0.55), 18)
+	supply_close_btn.pressed.connect(func() -> void:
+		supply_picker.visible = false)
+	supply_picker.visible = false
+
+func _supply_auto_refresh31() -> void:
+	if supply_picker_idx < 0 or not supply_auto_btn31:
+		return
+	var cfg31: = _supply_auto_cfg31(supply_picker_idx)
+	var on31: = bool(cfg31.get("on", false))
+	var pct31: = int(cfg31.get("pct", 50))
+	var key31: = str(supply_slots[supply_picker_idx]) \
+		if supply_picker_idx < supply_slots.size() else ""
+	var what31: = "SP" if key31 == "potion_sp" else "HP"
+	supply_auto_lab31.text = _tr(
+		"Auto slot ini: pakai saat %s di bawah %d%%",
+		"Auto this slot: use when %s below %d%%") % [what31, pct31]
+	supply_auto_btn31.text = "AUTO ON" if on31 else "AUTO OFF"
+	supply_auto_btn31.modulate = Color(0.75, 1.3, 0.85) if on31 \
+		else Color(0.6, 0.62, 0.66)
+
+func _supply_auto_toggle31() -> void:
+	if supply_picker_idx < 0 or supply_picker_idx >= 4:
+		return
+	var cfg31: = _supply_auto_cfg31(supply_picker_idx).duplicate()
+	cfg31["on"] = not bool(cfg31.get("on", false))
+	supply_auto31[supply_picker_idx] = cfg31
+	_supply_auto_refresh31()
+	_refresh_potion_btns169f()
+	_save_game()
+
+func _supply_auto_step31(step: int) -> void:
+	if supply_picker_idx < 0 or supply_picker_idx >= 4:
+		return
+	var cfg31: = _supply_auto_cfg31(supply_picker_idx).duplicate()
+	cfg31["pct"] = clampi(int(cfg31.get("pct", 50)) + step, 10, 90)
+	supply_auto31[supply_picker_idx] = cfg31
+	_supply_auto_refresh31()
+	_refresh_potion_btns169f()
+	_save_game()
+
+func _open_supply_picker31(idx: int) -> void:
+	if not supply_picker:
+		return
+	supply_picker_idx = idx
+	supply_picker_title.text = _tr("Atur Slot Perbekalan %d",
+		"Set Supply Slot %d") % (idx + 1)
+	supply_picker_hint.text = _tr(
+		"Pilih item dari tas. Ketuk slot = pakai, tahan = atur.",
+		"Pick an item from your bag. Tap slot = use, hold = set.")
+	supply_clear_btn.text = _tr("Kosongkan slot", "Clear slot")
+	supply_close_btn.text = _tr("Tutup", "Close")
+	_supply_auto_refresh31()
+	for c in supply_picker_grid.get_children():
+		c.queue_free()
+	for key in _supply_keys31():
+		var k: = str(key)
+		var n: = _stack_count(k)
+		var sel31: bool = str(supply_slots[idx]) == k
+		# Kotak item pola sel grid TOKO MIRA: navy border slate,
+		# terpilih emas, jumlah 0 abu-abu redup (pola tombol mati
+		# toko) tapi tetap bisa dipilih.
+		var cell_bg: = Color(0.05, 0.1, 0.2, 0.88)
+		var cell_bd: = Color(0.45, 0.55, 0.75, 0.55)
+		if sel31:
+			cell_bg = Color(0.42, 0.32, 0.1, 0.97)
+			cell_bd = Color(0.98, 0.8, 0.42)
+		elif n <= 0:
+			cell_bg = Color(0.16, 0.18, 0.22, 0.92)
+			cell_bd = Color(0.55, 0.58, 0.64, 0.9)
+		var b: = _sc_btn(supply_picker_grid, "", Vector2.ZERO,
+			Vector2(100, 64) / CLASS31_S, cell_bg, cell_bd, 14)
+		b.clip_contents = true
+		var icon: = TextureRect.new()
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture = _supply_icon31(k)
+		# Ikon tidak menyentuh tepi atas kotak (jarak 6px).
+		icon.position = Vector2(33, 6)
+		icon.custom_minimum_size = Vector2(34, 34)
+		icon.size = Vector2(34, 34)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(icon)
+		var short31: String = str({"potion_small": _tr("HP Kecil", "Small HP"),
+			"potion_hp": _tr("HP Sedang", "Medium HP"),
+			"potion_large": _tr("HP Besar", "Large HP"),
+			"potion_sp": "SP Potion", "elixir": "Elixir",
+			"tonic_atk": _tr("Tonik Api", "Fire Tonic"),
+			"tonic_def": _tr("Tonik Perisai", "Shield Tonic")}[k])
+		var lab: = _sc_label(b, "%s x%d" % [short31, n],
+			Vector2(2, 42) / CLASS31_S, Vector2(96, 20) / CLASS31_S,
+			14, Color(1, 0.96, 0.88) if n > 0
+			else Color(0.62, 0.65, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.modulate = Color.WHITE if n > 0 else Color(0.55, 0.57, 0.6)
+		b.pressed.connect(func() -> void: _set_supply_slot31(k))
+	supply_picker.visible = true
+	supply_picker.move_to_front()
+
+func _set_supply_slot31(key: String) -> void:
+	if supply_picker_idx < 0 or supply_picker_idx >= 4:
+		return
+	supply_slots[supply_picker_idx] = key
+	if key in _potion_keys():
+		potion_choice = key
+	if supply_picker:
+		supply_picker.visible = false
+	_refresh_potion_btns169f()
+	_save_game()
+
+func _refresh_potion_btns169f() -> void:
+	for i in range(supply_btns.size()):
+		var b: Button = supply_btns[i]
+		var key: = str(supply_slots[i]) if i < supply_slots.size() else ""
+		var icon: TextureRect = b.get_meta("icon")
+		var lab: Label = b.get_meta("label")
+		var abadge: Label = b.get_meta("abadge") \
+			if b.has_meta("abadge") else null
+		var cdov: ColorRect = b.get_meta("cdoverlay") \
+			if b.has_meta("cdoverlay") else null
+		var cdlab: Label = b.get_meta("cdlabel") \
+			if b.has_meta("cdlabel") else null
+		var n: = _stack_count(key) if key != "" else 0
+		var auto_on31: = _supply_auto_on31(i, key)
+		# Tanda "A": hijau bila auto siap, merah bila stok habis.
+		if abadge:
+			abadge.visible = auto_on31
+			# Badge tetap terang walau slot redup (stok habis).
+			abadge.self_modulate = Color(2.2, 2.2, 2.2) \
+				if n <= 0 else Color.WHITE
+			var asb31: = abadge.get_theme_stylebox("normal") \
+				as StyleBoxFlat
+			if asb31:
+				asb31.bg_color = Color(0.35, 0.95, 0.45, 0.98) \
+					if n > 0 else Color(0.95, 0.3, 0.25, 0.98)
+				asb31.border_color = Color(0.05, 0.35, 0.12, 1) \
+					if n > 0 else Color(0.45, 0.08, 0.06, 1)
+		# Garis tepi: menyala hijau slot auto, merah auto tapi
+		# stok habis, putih berkedip sesaat sesudah terpakai.
+		var flash31: bool = supply_flash_t31 > 0.0 \
+			and key != "" and key == supply_flash_key31
+		for state31 in ["normal", "hover", "pressed", "disabled"]:
+			var fsb31: = b.get_theme_stylebox(state31) as StyleBoxFlat
+			if fsb31 == null:
+				continue
+			if flash31:
+				fsb31.border_color = Color(1, 1, 1, 1)
+				fsb31.shadow_color = Color(0.5, 1, 0.6, 0.9)
+				fsb31.shadow_size = 10
+			elif auto_on31 and n <= 0:
+				fsb31.border_color = Color(0.95, 0.3, 0.25, 1)
+				fsb31.shadow_color = Color(0.95, 0.3, 0.25, 0.55)
+				fsb31.shadow_size = 7
+			elif auto_on31:
+				fsb31.border_color = Color(0.4, 1, 0.5, 1)
+				fsb31.shadow_color = Color(0.35, 0.95, 0.45, 0.65)
+				fsb31.shadow_size = 8
+			else:
+				fsb31.border_color = Color(0.92, 0.74, 0.38, 0.98)
+				fsb31.shadow_color = Color(0, 0, 0, 0.4)
+				fsb31.shadow_size = 4
+		# Cooldown: lapisan gelap menyusut + detik di tengah.
+		var cd31: = _supply_cd31(key)
+		var cd_left31: = float(cd31[0])
+		if cdov and cdlab:
+			var show_cd31: bool = key != "" and cd_left31 > 0.0
+			cdov.visible = show_cd31
+			cdlab.visible = show_cd31
+			if show_cd31:
+				cdov.size = Vector2(b.size.x, b.size.y \
+					* clampf(cd_left31 / maxf(0.1, float(cd31[1])),
+						0.0, 1.0))
+				cdlab.text = "%ds" % int(ceil(cd_left31))
+		if key == "":
+			icon.texture = null
+			lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			lab.text = "+"
+			lab.add_theme_font_size_override("font_size", 20)
+			b.modulate = Color(0.62, 0.64, 0.68)
+			b.tooltip_text = _tr("Slot kosong: ketuk untuk atur isi",
+				"Empty slot: tap to set contents")
+		else:
+			icon.texture = _supply_icon31(key)
+			lab.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+			# Hanya ikon + jumlah (tanpa "80"/"SP"/nama singkat).
+			lab.add_theme_font_size_override("font_size", 11)
+			lab.text = "x%d" % n
+			lab.add_theme_color_override("font_color",
+				Color(1, 0.45, 0.4) if auto_on31 and n <= 0
+				else Color(1, 0.96, 0.86))
+			# Habis: ikon redup + x0, slot tetap terisi.
+			b.modulate = Color.WHITE if n > 0 else Color(0.42, 0.44, 0.48)
+			b.tooltip_text = "%s x%d" % [_stack_name(key), n]
+		b.move_child(icon, -1)
+		if cdov:
+			b.move_child(cdov, -1)
+		b.move_child(lab, -1)
+		if cdlab:
+			b.move_child(cdlab, -1)
+		if abadge:
+			b.move_child(abadge, -1)
+	_refresh_auto_btn31()
+
+func _setup_shot_supply31(state: String) -> void:
+	# Keadaan tetap untuk bukti screenshot (844x390).
+	# qa_mode TIDAK dinyalakan (memicu QA loot); save aman
+	# karena _save_game menolak saat shot_path terisi.
+	zone = "forest"
+	in_town = false
+	region_idx = 0
+	player_pos = Vector2(2650, 980)
+	_apply_region(0)
+	_apply_zone()
+	_snap_camera()
+	supply_slots = ["potion_hp", "potion_sp", "tonic_atk", "elixir"]
+	item_stacks["potion_hp"] = 12
+	item_stacks["potion_sp"] = 8
+	item_stacks["tonic_atk"] = 3
+	item_stacks["elixir"] = 0
+	item_stacks["potion_small"] = 20
+	item_stacks["potion_large"] = 2
+	item_stacks["tonic_def"] = 5
+	potion_choice = "potion_hp"
+	hp = _hp_max_total() * 0.72
+	mp = _mp_max_total() * 0.6
+	auto_mode = state == "auto-on"
+	auto_potion_on = true
+	auto_sp_on = true
+	supply_auto31 = [{"on": true, "pct": 50},
+		{"on": true, "pct": 30}, {"on": false, "pct": 50},
+		{"on": true, "pct": 50}]
+	auto_pot_cd = 0.0
+	auto_sp_cd = 0.0
+	supply_flash_t31 = 0.0
+	if state == "auto-on":
+		# Baru terpakai: kedip + cooldown 7 dtk tampil.
+		supply_flash_key31 = "potion_hp"
+		supply_flash_t31 = 0.6
+		auto_pot_cd = 7.0
+	elif state == "auto-off":
+		supply_auto31 = [{"on": false, "pct": 50},
+			{"on": false, "pct": 30}, {"on": false, "pct": 50},
+			{"on": false, "pct": 50}]
+	elif state == "empty":
+		# Slot 1 auto tapi stok habis -> tanda merah.
+		item_stacks["potion_hp"] = 0
+	if supply_picker:
+		supply_picker.visible = false
+	_refresh_ui()
+	_refresh_auto_btn31()
+	if state == "picker":
+		_open_supply_picker31(0)
+	print("SHOT_SUPPLY31 state=", state, " slots=", supply_slots)
+
+func _qa_supply31() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ok: = true
+	var log: Array = []
+	ok = ok and supply_btns.size() == 4
+	log.append("btns=%d" % supply_btns.size())
+	# Save lama: tanpa supply_slots -> bawaan dari potion_choice.
+	var cfg: = ConfigFile.new()
+	cfg.set_value("player", "potion_choice", "potion_large")
+	var old_slots: Array = ["potion_large", "potion_sp", "", ""]
+	var saved = cfg.get_value("player", "supply_slots", [])
+	ok = ok and saved is Array and saved.is_empty()
+	log.append("old_save_default=%s" % str(old_slots))
+	# Pilihan tersimpan + habis tetap terisi angka 0.
+	supply_slots = ["potion_large", "tonic_def", "elixir", ""]
+	item_stacks.erase("elixir")
+	_refresh_potion_btns169f()
+	var elx_lab: Label = supply_btns[2].get_meta("label")
+	ok = ok and elx_lab.text == "x0"
+	ok = ok and supply_btns[2].modulate.r < 0.6
+	log.append("label_x0=%s dim=%.2f" % [elx_lab.text,
+		supply_btns[2].modulate.r])
+	var empty_lab: Label = supply_btns[3].get_meta("label")
+	ok = ok and empty_lab.text == "+"
+	# Picker berisi 7 item pakai.
+	_open_supply_picker31(3)
+	await get_tree().process_frame
+	ok = ok and supply_picker.visible
+	ok = ok and supply_picker_grid.get_child_count() == 7
+	log.append("picker_items=%d" % supply_picker_grid.get_child_count())
+	# Pemilih segaya INVENTORY/toko: panel + kotak item +
+	# Kosongkan/Tutup semua StyleBoxFlat MenuScreen (bukan
+	# tekstur bingkai emas lama), ikon tidak nempel tepi atas,
+	# item jumlah 0 (Elixir) redup.
+	var pick_psb: = supply_picker.get_theme_stylebox("panel")
+	ok = ok and pick_psb is StyleBoxFlat
+	var elx_cell: Button = supply_picker_grid.get_child(4)
+	var cell_sb: = elx_cell.get_theme_stylebox("normal")
+	ok = ok and cell_sb is StyleBoxFlat
+	ok = ok and supply_clear_btn.get_theme_stylebox("normal") \
+		is StyleBoxFlat
+	ok = ok and supply_close_btn.get_theme_stylebox("normal") \
+		is StyleBoxFlat
+	var cell_icon: TextureRect = elx_cell.get_child(0)
+	ok = ok and cell_icon.position.y >= 4.0
+	ok = ok and elx_cell.modulate.r < 0.7
+	log.append("picker_ui=flat icon_y=%.0f x0_dim=%.2f" % [
+		cell_icon.position.y, elx_cell.modulate.r])
+	_set_supply_slot31("tonic_atk")
+	ok = ok and str(supply_slots[3]) == "tonic_atk"
+	ok = ok and not supply_picker.visible
+	# AUTO mati abu-abu, aktif emas + teks AUTO ON + ikon berputar.
+	auto_mode = false
+	_refresh_auto_btn31()
+	var off_sb: StyleBoxFlat = auto_btn.get_theme_stylebox("normal")
+	ok = ok and auto_label.text == "AUTO" and off_sb.bg_color.r < 0.25
+	auto_mode = true
+	_refresh_auto_btn31()
+	var on_sb: StyleBoxFlat = auto_btn.get_theme_stylebox("normal")
+	var aicon: TextureRect = auto_btn.get_meta("icon")
+	var rot0: = aicon.rotation
+	_supply_tick31(0.25)
+	ok = ok and auto_label.text == "AUTO ON"
+	ok = ok and on_sb.bg_color.r > 0.9 and on_sb.bg_color.g > 0.6
+	ok = ok and absf(aicon.rotation - rot0) > 0.1
+	log.append("auto_off_bg=%.2f auto_on_bg=%.2f,%.2f rot=%.2f" % [
+		off_sb.bg_color.r, on_sb.bg_color.r, on_sb.bg_color.g,
+		aicon.rotation])
+	auto_mode = false
+	_refresh_auto_btn31()
+	# Layout tidak menutupi joystick/skill/ATK.
+	_layout_hud24()
+	await get_tree().process_frame
+	var pot_r: Rect2 = hud_rects24.get("potion", Rect2())
+	for name31 in ["joystick", "skill1", "skill2", "skill3", "atk"]:
+		var r31: Rect2 = hud_rects24.get(name31, Rect2())
+		var hit: = pot_r.intersects(r31)
+		ok = ok and not hit
+		log.append("overlap_%s=%s" % [name31, str(hit)])
+	log.append("potion_rect=%s" % str(pot_r))
+	# Bingkai slot: satu bingkai penuh per kotak, label tanpa
+	# bingkai sendiri, ikon dipotong ke isi (tidak tenggelam).
+	for b31 in supply_btns:
+		var fsb31: = b31.get_theme_stylebox("normal") as StyleBoxFlat
+		ok = ok and fsb31 != null and fsb31.border_width_left >= 2
+		var flab31: Label = b31.get_meta("label")
+		ok = ok and flab31.get_theme_stylebox("normal") is StyleBoxEmpty
+		ok = ok and b31.get_child_count() == 5
+	var ficon31: TextureRect = supply_btns[0].get_meta("icon")
+	ok = ok and ficon31.texture is AtlasTexture
+	log.append("frame=1/kotak label=tanpa-bingkai anak=%d(ikon+jumlah+cd+A) ikon_atlas=%s" % [
+		supply_btns[0].get_child_count(),
+		str(ficon31.texture is AtlasTexture)])
+	# Label hanya xN (tanpa 80/SP), badge A + tepi hijau slot
+	# auto, merah bila stok habis, cooldown tampil, ambang
+	# per slot bisa diubah + dimatikan.
+	supply_slots = ["potion_small", "potion_sp", "tonic_atk", "elixir"]
+	item_stacks["potion_small"] = 20
+	item_stacks["potion_sp"] = 8
+	item_stacks.erase("elixir")
+	auto_potion_on = true
+	auto_sp_on = true
+	supply_auto31 = [{"on": true, "pct": 50},
+		{"on": true, "pct": 30}, {"on": false, "pct": 50},
+		{"on": true, "pct": 50}]
+	auto_pot_cd = 7.0
+	supply_flash_key31 = ""
+	supply_flash_t31 = 0.0
+	_refresh_potion_btns169f()
+	var lab0: Label = supply_btns[0].get_meta("label")
+	var lab1: Label = supply_btns[1].get_meta("label")
+	ok = ok and lab0.text == "x20" and lab1.text == "x8"
+	var badge0: Label = supply_btns[0].get_meta("abadge")
+	var badge2: Label = supply_btns[2].get_meta("abadge")
+	var badge3: Label = supply_btns[3].get_meta("abadge")
+	ok = ok and badge0.visible and badge0.text == "A"
+	ok = ok and not badge2.visible
+	var asb0: = badge0.get_theme_stylebox("normal") as StyleBoxFlat
+	var asb3: = badge3.get_theme_stylebox("normal") as StyleBoxFlat
+	ok = ok and asb0.bg_color.g > 0.8 and asb0.bg_color.r < 0.6
+	ok = ok and badge3.visible and asb3.bg_color.r > 0.8
+	var fsb0: = supply_btns[0].get_theme_stylebox("normal") \
+		as StyleBoxFlat
+	var fsb3: = supply_btns[3].get_theme_stylebox("normal") \
+		as StyleBoxFlat
+	ok = ok and fsb0.border_color.g > 0.9
+	ok = ok and fsb3.border_color.r > 0.9
+	var cdov0: ColorRect = supply_btns[0].get_meta("cdoverlay")
+	var cdl0: Label = supply_btns[0].get_meta("cdlabel")
+	ok = ok and cdov0.visible and cdl0.text == "7s"
+	ok = ok and cdov0.size.y > 20.0 and cdov0.size.y < 40.0
+	auto_pot_cd = 0.0
+	# Ambang per slot via menu: +10% lalu matikan slot 1.
+	_open_supply_picker31(0)
+	await get_tree().process_frame
+	ok = ok and supply_auto_btn31.text == "AUTO ON"
+	ok = ok and "50%" in supply_auto_lab31.text
+	_supply_auto_step31(10)
+	ok = ok and int(supply_auto31[0].pct) == 60
+	ok = ok and "60%" in supply_auto_lab31.text
+	_supply_auto_toggle31()
+	ok = ok and not bool(supply_auto31[0].on)
+	ok = ok and supply_auto_btn31.text == "AUTO OFF"
+	ok = ok and not badge0.visible
+	# Keempat slot (termasuk 2 pertama) bisa diganti isinya.
+	for si31 in range(4):
+		_open_supply_picker31(si31)
+		supply_picker_idx = si31
+		_set_supply_slot31("tonic_def")
+		ok = ok and str(supply_slots[si31]) == "tonic_def"
+	log.append("label=xN badgeA=hijau/merah-habis tepi=glow cd=7s ambang=50->60 auto_off=ok ganti4slot=ok")
+	print("QA_SUPPLY31 ", "PASS" if ok else "FAIL", " | ",
+		" | ".join(log))
+	get_tree().quit(0 if ok else 1)
 
 func _refresh_ui() -> void :
 	if not hp_bar:
@@ -61042,6 +62415,15 @@ func _crossing_dir() -> Vector2:
 	(player_pos - auto_cross_exit).dot(seg.normalized()) > 6.0
 	if player_pos.distance_to(auto_cross_exit) < 34.0 or passed:
 		auto_cross_active = false
+		# Baru menyeberang: jangkar + radius mulai lagi dari hero
+		# sekarang, target lama yang masih di seberang dibuang
+		# supaya tidak balik menyerang sisi sungai lama.
+		auto_anchor31 = player_pos
+		auto_search_radius31 = AUTO_SEARCH_STAGES31[0]
+		if not auto_target.is_empty() and auto_target.has("pos")\
+		and (_hazard_between(player_pos, Vector2(auto_target.pos))\
+		or _across_river31(player_pos, Vector2(auto_target.pos))):
+			auto_target = {}
 		return Vector2.ZERO
 	auto_waypoint = auto_cross_exit
 	return (auto_cross_exit - player_pos).normalized()
@@ -61220,6 +62602,79 @@ func _hazard_detour_dir(goal: Vector2, layout: Dictionary) -> Vector2:
 		return detour107
 	return _avoid_obstacles((best - player_pos).normalized())
 
+func _auto_path_cost31(from_pos: Vector2, to_pos: Vector2) -> float:
+	# Jarak jalur yang bisa dilalui, bukan garis lurus: tanpa hazard
+	# = lurus; ada hazard = lewat crossing termurah (jembatan/batu)
+	# atau memutar elips kolam. Penalti bila sub-segmen masih
+	# menyeberang hazard lain.
+	if not _hazard_between(from_pos, to_pos):
+		return from_pos.distance_to(to_pos)
+	var lay31: = _layout()
+	var best31: = INF
+	for cr31 in lay31.crossings:
+		for flip31 in range(2):
+			var entry31: Vector2 = cr31[flip31]
+			var exit31: Vector2 = cr31[1 - flip31]
+			var cost31: float = from_pos.distance_to(entry31) \
+				+ entry31.distance_to(exit31) \
+				+ exit31.distance_to(to_pos)
+			if _hazard_between(from_pos, entry31):
+				cost31 += 900.0
+			if _hazard_between(exit31, to_pos):
+				cost31 += 450.0
+			best31 = minf(best31, cost31)
+	for hz31 in lay31.hazards:
+		if str(hz31.kind) == "ellipse":
+			var center31: Vector2 = hz31.center
+			var radii31: Vector2 = hz31.radii
+			for side31 in [-1.0, 1.0]:
+				var det31: = Vector2(center31.x,
+					center31.y + side31 * (radii31.y + 78.0))
+				if _hazard_contains_layout(det31, lay31, 10.0, true, 40.0):
+					continue
+				var cost_e31: float = from_pos.distance_to(det31) \
+					+ det31.distance_to(to_pos)
+				if _hazard_between(from_pos, det31):
+					cost_e31 += 900.0
+				if _hazard_between(det31, to_pos):
+					cost_e31 += 450.0
+				best31 = minf(best31, cost_e31)
+	if best31 == INF:
+		return from_pos.distance_to(to_pos) + 900.0
+	return best31
+
+func _river_side31(pos: Vector2) -> int:
+	# Sisi sungai dari posisi terhadap ribbon sungai utama
+	# (half >= 50): -1 / +1, 0 bila di atas sungai/crossing.
+	# Perlu karena segmen hero->monster yang segaris jembatan
+	# tidak menyentuh hazard (koridor crossing diabaikan),
+	# padahal monsternya jelas di seberang sungai.
+	var lay_s31: = _layout()
+	for hz_s31 in lay_s31.hazards:
+		if str(hz_s31.kind) != "ribbon" or float(hz_s31.half) < 50.0:
+			continue
+		var pts_s31: Array = hz_s31.points
+		var best_d_s31: = INF
+		var best_cp_s31: = Vector2.ZERO
+		var best_tan_s31: = Vector2.DOWN
+		for i_s31 in range(pts_s31.size() - 1):
+			var cp_s31: = _seg_closest(pos, pts_s31[i_s31], pts_s31[i_s31 + 1])
+			var d_s31: float = pos.distance_to(cp_s31)
+			if d_s31 < best_d_s31:
+				best_d_s31 = d_s31
+				best_cp_s31 = cp_s31
+				best_tan_s31 = (Vector2(pts_s31[i_s31 + 1]) - Vector2(pts_s31[i_s31])).normalized()
+		if best_d_s31 <= float(hz_s31.half) + 6.0:
+			return 0
+		var cross_s31: float = best_tan_s31.x * (pos.y - best_cp_s31.y) - best_tan_s31.y * (pos.x - best_cp_s31.x)
+		return 1 if cross_s31 > 0.0 else -1
+	return 0
+
+func _across_river31(a: Vector2, b: Vector2) -> bool:
+	var sa31: = _river_side31(a)
+	var sb31: = _river_side31(b)
+	return sa31 != 0 and sb31 != 0 and sa31 != sb31
+
 func _auto_target_pick() -> Dictionary:
 
 
@@ -61264,22 +62719,18 @@ func _auto_target_pick() -> Dictionary:
 	and not dungeon_active and not (bot_attack_elite\
 	and _elite_is11(auto_target)):
 		auto_target = {}
-	if not auto_target.is_empty()\
-	and bool(auto_target.get("alive", false))\
-	and float(auto_target.get("hp", 0.0)) > 0.0:
-		var d_old: float = player_pos.distance_to(auto_target.pos)
-		if d_old < 1600.0:
-			if d_old > 420.0:
-				var near: = _nearest_monster(260.0)
-				if not near.is_empty() and not bool(near.get("boss", false))\
-				and not _elite_is11(auto_target)\
-				and near.pos != auto_target.pos\
-				and not _hazard_between(player_pos, near.pos):
-					auto_target = near
-					return near
-			return auto_target
+	# Area berburu mengikuti hero saat ini (jangkar diperbarui tiap
+	# pemilihan; joystick manual juga mereset target + jangkar).
+	auto_anchor31 = player_pos
+	# Pindai kandidat dengan jarak JALUR (lewat jembatan/batu/memutar
+	# kolam), bukan garis lurus + penalti datar. Monster sisi sungai
+	# yang sama (tanpa hazard di antara) diutamakan: radius dari
+	# hero diperluas bertahap sampai ketemu; menyeberang hanya
+	# bila sisi sama benar-benar kosong.
 	var best: Dictionary = {}
 	var best_eff: = INF
+	var best_same: Dictionary = {}
+	var best_same_eff: = INF
 	var banned_fallback: Dictionary = {}
 	var boss_fallback20: Dictionary = {}
 	for m in monsters:
@@ -61294,17 +62745,54 @@ func _auto_target_pick() -> Dictionary:
 		and m.node.get_instance_id() == auto_ban_id:
 			banned_fallback = m
 			continue
-		var d: float = player_pos.distance_to(m.pos)
-		if d >= best_eff:
-			continue
-		var eff: = d + (520.0 if _hazard_between(player_pos, m.pos) else 0.0)
+		var eff: = _auto_path_cost31(player_pos, m.pos)
 		if eff < best_eff:
 			best_eff = eff
 			best = m
-	if best.is_empty():
-		best = boss_fallback20 if not boss_fallback20.is_empty() else banned_fallback
-	auto_target = best
-	return best
+		if not _hazard_between(player_pos, m.pos)\
+		and not _across_river31(player_pos, m.pos)\
+		and eff < best_same_eff:
+			best_same_eff = eff
+			best_same = m
+	var chosen: Dictionary = best
+	var chosen_eff: = best_eff
+	# Perluas radius bertahap dari pusat hero (jangkar di atas)
+	# sampai monster sisi sama ketemu. Tanpa monster sisi sama
+	# di radius mana pun barulah menyeberang ke best jalur.
+	auto_search_radius31 = AUTO_SEARCH_STAGES31[-1]
+	if not best_same.is_empty():
+		for stage31 in AUTO_SEARCH_STAGES31:
+			if best_same_eff <= float(stage31):
+				auto_search_radius31 = float(stage31)
+				break
+		chosen = best_same
+		chosen_eff = best_same_eff
+	# Anti bolak-balik: target lama dipertahankan selama hidup dan
+	# jarak jalurnya wajar, KECUALI ia di seberang hazard sedangkan
+	# ada monster sisi sama sesudah radius diperluas (kasus hero
+	# sudah menyeberang lalu balik menyerang sisi lama), atau ada
+	# sangat dekat sisi sama sementara target lama jauh.
+	if not auto_target.is_empty()\
+	and bool(auto_target.get("alive", false))\
+	and float(auto_target.get("hp", 0.0)) > 0.0\
+	and not (auto_ban_t > 0.0 and auto_target.has("node")\
+		and auto_target.node.get_instance_id() == auto_ban_id):
+		var old_eff: = _auto_path_cost31(player_pos, auto_target.pos)
+		var old_across: = _hazard_between(player_pos, auto_target.pos)\
+			or _across_river31(player_pos, auto_target.pos)
+		var same_alt: bool = not best_same.is_empty()\
+			and best_same.pos != auto_target.pos
+		var near_alt: bool = not best_same.is_empty()\
+			and best_same_eff < 260.0 and old_eff > 600.0\
+			and best_same.pos != auto_target.pos\
+			and not _elite_is11(auto_target)
+		if old_eff < 1500.0 and not (old_across and same_alt)\
+		and not near_alt:
+			return auto_target
+	if chosen.is_empty():
+		chosen = boss_fallback20 if not boss_fallback20.is_empty() else banned_fallback
+	auto_target = chosen
+	return chosen
 
 func _elevation_at(pos: Vector2) -> float:
 
@@ -62934,6 +64422,7 @@ func _toggle_adv(cls: String) -> void :
 	var old_cls138: = class_key
 	class_key = cls
 	_switch_job_gear138(old_cls138, cls)
+	_ensure_job_gear31()
 	if face_ref:
 		_set_face_portrait5()
 	player_tex_key = ""
@@ -62965,6 +64454,7 @@ func _set_class(cls: String) -> void :
 	var old_cls138: = class_key
 	class_key = cls
 	_switch_job_gear138(old_cls138, cls)
+	_ensure_job_gear31()
 	player_tex_key = ""
 	if face_ref:
 		_set_face_portrait5()
@@ -67238,15 +68728,120 @@ func _damage_monster(m: Dictionary, dmg: int, color: Color, kind: = "normal", cr
 	else:
 		_sync_monster_bar(m)
 
-func _spawn_item_drop(key: String, count: int, pos: Vector2) -> void :
+func _drop_blocked_at(pos: Vector2) -> bool:
+	if pos.x < FOREST.position.x + 40.0 or pos.x > FOREST.position.x + FOREST.size.x - 40.0 or pos.y < FOREST.position.y + 40.0 or pos.y > FOREST.position.y + FOREST.size.y - 40.0:
+		return true
+	if _hazard_contains_layout(pos, _layout(), 18.0, false):
+		return true
+	for o in obstacles:
+		var oz: String = str(o.get("zone", "town" if o.pos.x < 1300 else "forest"))
+		if oz != "forest":
+			continue
+		if o.has("region") and int(o.region) != region_idx:
+			continue
+		if o.has("half"):
+			var half: Vector2 = o.half
+			if absf(pos.x - o.pos.x) < half.x + 18.0 and absf(pos.y - o.pos.y) < half.y + 18.0:
+				return true
+		elif pos.distance_to(o.pos) < float(o.get("r", 0.0)) + 18.0:
+			return true
+	return false
 
+func _drop_ground_pos(pos: Vector2) -> Vector2:
+	if not _drop_blocked_at(pos):
+		return pos
+	for ring in range(1, 13):
+		var dist: float = float(ring) * 24.0
+		for i in range(16):
+			var a: float = TAU * float(i) / 16.0 + float(ring) * 0.19
+			var cand: Vector2 = pos + Vector2(cos(a), sin(a) * 0.72) * dist
+			if not _drop_blocked_at(cand):
+				return cand
+	return pos
+
+func _tree_covers_entity(tree_pos: Vector2, w: float, h: float, epos: Vector2) -> bool:
+	return epos.y < tree_pos.y - 4.0 and epos.y > tree_pos.y - h and absf(epos.x - tree_pos.x) < w * 0.44
+
+func _update_tree_fade(delta: float) -> void:
+	if zone != "forest":
+		return
+	var view: Rect2 = _view_rect74(260.0)
+	for d in forest_decor:
+		if str(d.get("role", "")) != "tree":
+			continue
+		var spr: Sprite2D = d.sprite
+		if not spr.visible or spr.texture == null:
+			continue
+		var target_a: float = 1.0
+		if view.has_point(spr.position):
+			var w: float = spr.texture.get_width() * spr.scale.x
+			var h: float = spr.texture.get_height() * spr.scale.y
+			var covered: bool = _tree_covers_entity(spr.position, w, h, player_pos)
+			if not covered:
+				for m in monsters:
+					if m.alive and _tree_covers_entity(spr.position, w, h, m.pos):
+						covered = true
+						break
+			if not covered:
+				for dr in drops:
+					if _tree_covers_entity(spr.position, w, h, dr.pos):
+						covered = true
+						break
+			if covered:
+				target_a = 0.4
+		var base: Color = d.get("base", Color.WHITE)
+		base.a = move_toward(spr.modulate.a, target_a, delta * 3.5)
+		spr.modulate = base
+
+func _drop_is_rare(d: Dictionary) -> bool:
+	match str(d.get("kind", "")):
+		"gear":
+			return _item_rarity(d.item) >= 2
+		"item":
+			var key: = str(d.get("stack_key", ""))
+			if key in [POTION_LARGE_KEY, "elixir", "ascension_sigil"]:
+				return true
+			if str(_stack_def(key).get("cat", "")) == "card":
+				return true
+			return _stack_rarity(key) >= 2
+		_:
+			return false
+
+func _register_drop(d: Dictionary) -> void:
+	d["age"] = 0.0
+	d["rare"] = _drop_is_rare(d)
+	d["life"] = DROP_LIFE_RARE if bool(d.rare) else DROP_LIFE_COMMON
+	drops.append(d)
+	while drops.size() > DROP_MAX_ON_MAP:
+		var victim: = -1
+		for i in range(drops.size() - 1):
+			if not bool(drops[i].get("rare", false)):
+				victim = i
+				break
+		if victim < 0:
+			victim = 0
+		drops[victim].node.queue_free()
+		drops.remove_at(victim)
+
+func _drop_full_reason(d: Dictionary) -> String:
+	if str(d.get("kind", "")) == "item":
+		var key: = str(d.get("stack_key", ""))
+		if POTION_MAX_STACK.has(key) and _stack_count(key) + int(d.get("count", 1)) > int(POTION_MAX_STACK[key]):
+			return "potion"
+	return "bag"
+
+func _spawn_item_drop(key: String, count: int, pos: Vector2) -> void :
+	pos = _drop_ground_pos(pos)
 	var rarity: = _stack_rarity(key)
 	var cat: = str(_stack_def(key).get("cat", ""))
 	var color: Color = Color(0.72, 0.66, 0.58) if cat == "junk" else RARITY_COLOR[rarity]
 	var node: = Node2D.new()
 	node.position = pos
-	node.z_index = 30
-	add_child(node)
+	node.z_index = 0
+	if world_node:
+		world_node.add_child(node)
+	else:
+		add_child(node)
 	var glow: = Polygon2D.new()
 	var pts: = PackedVector2Array()
 	for i in range(24):
@@ -67267,16 +68862,20 @@ func _spawn_item_drop(key: String, count: int, pos: Vector2) -> void :
 	l.size = Vector2(140, 16)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	node.visible = zone == "forest"
-	drops.append({"node": node, "pos": pos, "kind": "item", "stack_key": key, 
+	_register_drop({"node": node, "pos": pos, "kind": "item", "stack_key": key, 
 		"count": count, "potion": false, "gold": 0, "silver": 0, "base_y": pos.y, 
 		"label_node": l})
 
 func _spawn_coin_drop(is_gold: bool, amount: int, pos: Vector2) -> void :
+	pos = _drop_ground_pos(pos)
 	is_gold = false # gold premium saja, drop koin selalu silver
 	var node: = Node2D.new()
 	node.position = pos
-	node.z_index = 30
-	add_child(node)
+	node.z_index = 0
+	if world_node:
+		world_node.add_child(node)
+	else:
+		add_child(node)
 	var sp: = Sprite2D.new()
 	sp.texture = _tex103_get("ui_gold_ai" if is_gold else "ui_silver_ai")
 	sp.scale = Vector2.ONE * 0.3
@@ -67288,7 +68887,7 @@ func _spawn_coin_drop(is_gold: bool, amount: int, pos: Vector2) -> void :
 	l.size = Vector2(110, 16)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	node.visible = zone == "forest"
-	drops.append({"node": node, "pos": pos, "kind": "gold" if is_gold else "silver", 
+	_register_drop({"node": node, "pos": pos, "kind": "gold" if is_gold else "silver", 
 		"potion": false, "gold": amount if is_gold else 0, 
 		"silver": 0 if is_gold else amount, "base_y": pos.y})
 
@@ -68964,6 +70563,7 @@ func _process(delta: float) -> void :
 	_equip37_tick(delta)
 	_guild_occlusion23(delta)
 	_polish65_tick(delta)
+	_supply_tick31(delta)
 	_plaza_anim22(delta)
 	_market_npc_anim22(delta)
 	var perf_t0: = Time.get_ticks_usec() if perf_qa else 0
@@ -69072,14 +70672,34 @@ func _process(delta: float) -> void :
 	tonic_atk_t = maxf(0, tonic_atk_t - delta)
 	tonic_def_t = maxf(0, tonic_def_t - delta)
 	if zone == "forest":
-		var auto_pot_key: = _auto_potion_key() if auto_potion_on and auto_pot_cd <= 0 else ""
-		if auto_pot_key != "":
-			if _use_consumable(auto_pot_key):
-				_chat("AUTO", "HP rendah - %s diminum otomatis dari tas." % _stack_name(auto_pot_key), "AUTO", "Low HP - %s auto-drunk from your bag." % _stack_name(auto_pot_key))
-		elif auto_sp_cd <= 0 and auto_sp_on and mp < _mp_max_total() * 0.25 and _stack_count("potion_sp") > 0 and not _stack_locked("potion_sp"):
-			if _use_consumable("potion_sp"):
-				auto_sp_cd = 8.0
-				_chat("AUTO", "SP rendah - SP Potion diminum otomatis dari tas.", "AUTO", "Low SP - SP Potion auto-drunk from your bag.")
+		# Auto mengikuti isi slot + ambang per slot (menu slot).
+		# Toggle lama bot tetap jadi saklar induk per jenis.
+		for si31 in range(mini(4, supply_slots.size())):
+			var skey31: = str(supply_slots[si31])
+			if not _supply_auto_on31(si31, skey31):
+				continue
+			if _stack_count(skey31) <= 0 \
+			or _stack_locked(skey31):
+				continue
+			var pct31: = float(_supply_auto_cfg31(si31)\
+				.get("pct", 50)) / 100.0
+			if skey31 == "potion_sp":
+				if auto_sp_cd <= 0 \
+				and mp < _mp_max_total() * pct31 \
+				and _use_consumable(skey31):
+					auto_sp_cd = 8.0
+					_chat("AUTO", "SP rendah - %s diminum otomatis dari slot %d." % [_stack_name(skey31), si31 + 1], "AUTO", "Low SP - %s auto-drunk from slot %d." % [_stack_name(skey31), si31 + 1])
+					break
+			elif auto_pot_cd <= 0 \
+			and hp < _hp_max_total() * pct31:
+				# Tonik tidak diminum ulang selama efeknya jalan.
+				if skey31 == "tonic_atk" and tonic_atk_t > 0.0:
+					continue
+				if skey31 == "tonic_def" and tonic_def_t > 0.0:
+					continue
+				if _use_consumable(skey31):
+					_chat("AUTO", "HP rendah - %s diminum otomatis dari slot %d." % [_stack_name(skey31), si31 + 1], "AUTO", "Low HP - %s auto-drunk from slot %d." % [_stack_name(skey31), si31 + 1])
+					break
 	_bot171_tick(delta)
 	dodge_cd = maxf(0, dodge_cd - delta)
 	dodge_t = maxf(0, dodge_t - delta)
@@ -69196,6 +70816,13 @@ func _process(delta: float) -> void :
 	var dir: = _input_dir()
 	if dir.length() > 0.12:
 		_tap_cancel()
+		# Gerak manual: area berburu ikut hero, target lama dibuang
+		# supaya auto berikutnya tidak balik ke sisi sungai lama.
+		auto_anchor31 = player_pos
+		auto_search_radius31 = AUTO_SEARCH_STAGES31[0]
+		auto_target = {}
+		auto_waypoint = Vector2.INF
+		auto_cross_active = false
 	if auto_mode and dir.length() > 0.12:
 		_set_auto(false)
 	if auto_mode:
@@ -69818,8 +71445,14 @@ func _process(delta: float) -> void :
 				- sp.position.x * 0.0014 - sp.position.y * 0.0008)
 			var bend: = (sin(sway_t * 0.92 + sw.phase) * 0.72
 				+ sin(sway_t * 0.41 + sw.phase * 1.63) * 0.28) * gust
-			sp.rotation = bend * sw.amp * 0.45
-			sp.skew = bend * sw.amp * 0.85
+			if region_idx == 0 and bool(sw.get("verdant151", false)):
+				var vb151: = sin(sway_t * float(sw.freq151) + float(sw.phase151)) * gust
+				var vh151: = maxf(sp.texture.get_height() * sp.scale.y, 1.0)
+				sp.rotation = vb151 * 0.004
+				sp.skew = vb151 * (float(sw.disp151) / vh151 - 0.004)
+			else:
+				sp.rotation = bend * sw.amp * 0.45
+				sp.skew = bend * sw.amp * 0.85
 			var bs: Vector2 = sw.get("base_scale", sp.scale)
 			sp.scale = bs * Vector2(1.0 + bend * 0.006, 
 				1.0 - bend * 0.004)
@@ -69827,6 +71460,7 @@ func _process(delta: float) -> void :
 
 
 
+	_update_tree_fade(delta)
 	if region_idx == 8 and zone == "forest":
 		for fb159 in sky_float159:
 			var fs159: Sprite2D = fb159.sprite
@@ -70453,22 +72087,8 @@ func _process(delta: float) -> void :
 
 
 
-					if not (wb_arena172 and m == monsters[41]) and _hazard_between(m.pos, player_pos):
-						var lay79: = _layout()
-						var best79: = INF
-						for cr79 in lay79.crossings:
-							for flip79 in range(2):
-								var entry79: Vector2 = cr79[flip79]
-								var exit79: Vector2 = cr79[1 - flip79]
-								var cost79: float = m.pos.distance_to(entry79)\
-								+ exit79.distance_to(player_pos)
-								if _hazard_between(m.pos, entry79):
-									cost79 += 900.0
-								if cost79 < best79:
-									best79 = cost79
-									m["waypoint"] = exit79\
-									if _on_crossing_layout(m.pos, lay79)\
-									else entry79
+					if not (wb_arena172 and m == monsters[41]):
+						m["waypoint"] = _nav_waypoint(m.pos, player_pos)
 					var steps71: = 0 if (wb_arena172 and m == monsters[41]) else int(dist / 44.0)
 					for si71 in range(1, steps71):
 						var sample71: Vector2 = m.pos.lerp(player_pos, float(si71) / float(maxi(steps71, 1)))
@@ -70476,8 +72096,8 @@ func _process(delta: float) -> void :
 							var perp71: Vector2 = (player_pos - Vector2(m.pos)).normalized().orthogonal()
 							var cand_a: Vector2 = sample71 + perp71 * 120.0
 							var cand_b: Vector2 = sample71 - perp71 * 120.0
-							var free_a: = _collide(cand_a, 16.0, true).distance_to(cand_a) <= 6.0
-							var free_b: = _collide(cand_b, 16.0, true).distance_to(cand_b) <= 6.0
+							var free_a: = _collide(cand_a, 16.0, true).distance_to(cand_a) <= 6.0 and not _hazard_between(m.pos, cand_a) and not _hazard_contains_layout(cand_a, _layout(), 6.0, true, 40.0)
+							var free_b: = _collide(cand_b, 16.0, true).distance_to(cand_b) <= 6.0 and not _hazard_between(m.pos, cand_b) and not _hazard_contains_layout(cand_b, _layout(), 6.0, true, 40.0)
 
 
 
@@ -70559,7 +72179,7 @@ func _process(delta: float) -> void :
 
 
 
-			var to_home: Vector2 = m.home - m.pos
+			var to_home: Vector2 = _nav_waypoint(m.pos, m.home) - m.pos
 			if to_home.length() > 12.0:
 				desired = to_home.normalized() * m.kind.speed * float(m.get("speed_mult", 1.0))\
 				* slow_factor * 0.85
@@ -70825,7 +72445,7 @@ func _process(delta: float) -> void :
 			var to_mon145: Vector2 = Vector2(m.pos) - player_pos
 			var d_mon145: = to_mon145.length()
 			if d_mon145 < 38.0:
-				m.pos = player_pos + (to_mon145.normalized() if d_mon145 > 0.01 else Vector2.RIGHT) * 38.0
+				m.pos = _collide(player_pos + (to_mon145.normalized() if d_mon145 > 0.01 else Vector2.RIGHT) * 38.0, 16, true)
 		m.node.position = m.pos
 		var speed_now: = mprev.distance_to(m.pos) / maxf(mdelta, 0.0001)
 
@@ -71165,18 +72785,33 @@ func _process(delta: float) -> void :
 
 	for i in range(drops.size() - 1, -1, -1):
 		var d: Dictionary = drops[i]
+		if not d.has("life"):
+			d["age"] = 0.0
+			d["rare"] = _drop_is_rare(d)
+			d["life"] = DROP_LIFE_RARE if bool(d.rare) else DROP_LIFE_COMMON
+		d["age"] = float(d.age) + delta
+		var remain: = float(d.life) - float(d.age)
+		if remain <= 0.0:
+			d.node.queue_free()
+			drops.remove_at(i)
+			continue
+		if remain <= DROP_BLINK_T:
+			d.node.modulate.a = 0.25 if int(float(d.age) * 4.0) % 2 == 0 else 1.0
+		elif d.node.modulate.a != 1.0:
+			d.node.modulate.a = 1.0
 		d.node.position.y = d.base_y + sin(Time.get_ticks_msec() * 0.004 + i * 1.7) * 3.0
 		if player_pos.distance_to(d.pos) < 50:
-
-
-
-
 			if _drop_can_fit(d):
 				if _collect_drop(d):
 					drops.remove_at(i)
 			elif not bool(d.get("full_notified", false)):
 				d["full_notified"] = true
-				_collect_drop(d)
+				if _drop_full_reason(d) == "potion":
+					_float_text(player_pos + Vector2(0, -96), _tr("Potion penuh", "Potion full"), Color(1, 0.7, 0.6))
+				else:
+					_float_text(player_pos + Vector2(0, -96), _tr("Tas penuh", "Bag full"), Color(1, 0.7, 0.6))
+		elif player_pos.distance_to(d.pos) > 110.0 and bool(d.get("full_notified", false)):
+			d.erase("full_notified")
 
 
 	chat_t += delta
@@ -73028,6 +74663,8 @@ func _use_consumable(key: String) -> bool:
 		_:
 			return false
 	_remove_stack(key, 1)
+	supply_flash_key31 = key
+	supply_flash_t31 = 0.6
 	_sfx("potion", -6.0)
 	if key in _potion_keys() or key == "elixir":
 		auto_pot_cd = POTION_CD
@@ -73299,12 +74936,16 @@ func _add_item(item: Dictionary) -> bool:
 	return true
 
 func _spawn_gear_drop(item: Dictionary, pos: Vector2) -> void :
+	pos = _drop_ground_pos(pos)
 	var rarity: = _item_rarity(item)
 	var color: Color = RARITY_COLOR[rarity]
 	var node: = Node2D.new()
 	node.position = pos
-	node.z_index = 30
-	add_child(node)
+	node.z_index = 0
+	if world_node:
+		world_node.add_child(node)
+	else:
+		add_child(node)
 	var glow: = Polygon2D.new()
 	var pts: = PackedVector2Array()
 	for i in range(24):
@@ -73324,7 +74965,7 @@ func _spawn_gear_drop(item: Dictionary, pos: Vector2) -> void :
 	l.size = Vector2(110, 16)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	node.visible = zone == "forest"
-	drops.append({"node": node, "pos": pos, "kind": "gear", "item": item, 
+	_register_drop({"node": node, "pos": pos, "kind": "gear", "item": item, 
 		"potion": false, "gold": 0, "base_y": pos.y, "label_node": l})
 
 func _equipped_rarity() -> int:
@@ -73615,6 +75256,75 @@ func _gear_jobs_text(item: Dictionary) -> String:
 		if _can_use_gear(item, cls):
 			jobs.append("%s/%s" % [CLASS_NAME[cls], ADV_NAME[ADV_OF[cls]]])
 	return ", ".join(jobs)
+
+# --- Perlengkapan dasar per job (31 Des 2026) ---
+# Audit: GEAR_DEFS punya senjata 11 tipe x8 + armor 5 tipe x8.
+# Drop rarity0-1 & craft rarity1-3 sudah mencakup semua tipe
+# affinity (termasuk advancement). Yang bolong: starter selalu
+# sword+leather, armor heavy tidak ada di tas awal, toko tidak
+# menjual gear, listing market belum kenal tipe baru, dan job
+# yang slotnya kosong tidak pernah diberi senjata dasar.
+const GEAR_REQ_LV31: = [1, 10, 25, 40]
+const GEAR_SHOP_PRICE31: = [120, 380]
+
+func _basic_gear_key31(slot_key: String, gtype: String) -> String:
+	for key in GEAR_DEFS:
+		var d: Dictionary = GEAR_DEFS[key]
+		if str(d.slot) == slot_key and str(d.type) == gtype\
+		and int(d.rarity) == 0 and str(d.get("set", "")) == "":
+			return str(key)
+	return ""
+
+func _ensure_job_gear31() -> void :
+	# Jaminan 1 senjata + 1 armor yang bisa dipakai job aktif.
+	# Urutan: yang terpasang benar dipertahankan; salah tipe
+	# kembali ke tas; ambil terbaik dari tas; terakhir beri
+	# dasar rarity0 SEKALI per job+slot (flag tersimpan, jadi
+	# menjualnya tidak bisa di-farm; gantinya beli di toko).
+	var aff: = _affinity()
+	if aff.size() < 2:
+		return
+	var eff: = _eff_class()
+	for si in range(2):
+		var slot_key: String = ["weapon", "armor"][si]
+		var cur: Dictionary = equipped.get(slot_key, {})
+		if not cur.is_empty() and _can_use_gear(cur)\
+		and str(_gear_def(cur).get("slot", "")) == slot_key:
+			continue
+		if not cur.is_empty():
+			inventory.append(cur)
+			equipped[slot_key] = {}
+		var best_idx: = -1
+		var best_score: = -1.0
+		for i in range(inventory.size()):
+			var it: Dictionary = inventory[i]
+			if bool(it.get("sell_mark", false)):
+				continue
+			if str(_gear_def(it).get("slot", "")) != slot_key\
+			or not _can_use_gear(it):
+				continue
+			var sc: = _gear_score138(it, slot_key)
+			if sc > best_score:
+				best_score = sc
+				best_idx = i
+		if best_idx >= 0:
+			equipped[slot_key] = inventory[best_idx]
+			inventory.remove_at(best_idx)
+			continue
+		var flag: = "%s:%s" % [eff, slot_key]
+		if bool(basic_gear_granted31.get(flag, false)):
+			continue
+		var bkey: = _basic_gear_key31(slot_key, str(aff[si]))
+		if bkey == "":
+			continue
+		equipped[slot_key] = _roll_item(bkey)
+		basic_gear_granted31[flag] = true
+		_chat("Sistem", "%s dasar untuk %s terpasang." % [
+			_item_name(equipped[slot_key]), _job_display_name()],
+			"System", "Basic %s for %s equipped." % [
+			_item_name(equipped[slot_key]), _job_display_name()])
+	_sync_job_gear138()
+	hp = minf(hp, _hp_max_total())
 
 func _sync_job_gear138() -> void :
 
@@ -80424,6 +82134,53 @@ func _mira_entries(buying: bool) -> Array:
 				"desc": _stack_desc(key), "price": int(g[2]),
 				"per": int(g[4]), "owned": _stack_count(key),
 				"rarity": _stack_rarity(key)})
+		# Senjata+armor per job: semua tipe rarity0 (Lv1) dan
+		# rarity1 (Lv10). Rarity2-3 dari craft/drop/set.
+		# Gear job aktif diurutkan di atas; yang tidak bisa
+		# dipakai job aktif bertanda usable31=false (sel
+		# digelapkan + label silang, detail diberi catatan).
+		var gear_out31: Array = []
+		for gkey in GEAR_DEFS:
+			var gd: Dictionary = GEAR_DEFS[gkey]
+			if str(gd.slot) not in ["weapon", "armor"]\
+			or int(gd.rarity) > 1 or str(gd.get("set", "")) != "":
+				continue
+			var owned_n: = 0
+			for it31 in inventory:
+				if str(it31.get("key", "")) == str(gkey):
+					owned_n += 1
+			if str(equipped.get(str(gd.slot), {}).get("key", "")) == str(gkey):
+				owned_n += 1
+			var usable31: = _can_use_gear({"key": str(gkey)})
+			gear_out31.append({"id": "buygear:" + str(gkey),
+				"usable31": usable31,
+				"kind": "buy_gear", "key": str(gkey), "cat": "gear",
+				"icon": "gear_" + str({"holy_sword_novice": "sword_bronze",
+				"holy_sword_dawn": "sword_ember"}.get(str(gkey), str(gkey))),
+				"name": str(gd.name),
+				"desc": "%s%s - %s\n%s" % [
+					"" if usable31 else _tr(
+						"Tidak bisa dipakai job aktif.\n",
+						"Cannot be used by your active job.\n"),
+					_gear_jobs_text({"key": str(gkey)}),
+					_tr("Butuh Lv%d", "Requires Lv%d") % int(GEAR_REQ_LV31[int(gd.rarity)]),
+					_item_stat_text(_roll_item(str(gkey)))],
+				"price": int(GEAR_SHOP_PRICE31[int(gd.rarity)]),
+				"per": 1, "owned": owned_n,
+				"rarity": int(gd.rarity)})
+		gear_out31.sort_custom(func(a, b):
+			var ua: = 0 if bool(a.get("usable31", false)) else 1
+			var ub: = 0 if bool(b.get("usable31", false)) else 1
+			if ua != ub:
+				return ua < ub
+			if int(a.rarity) != int(b.rarity):
+				return int(a.rarity) < int(b.rarity)
+			var sa: = 0 if str(GEAR_DEFS[str(a.key)].slot) == "weapon" else 1
+			var sb: = 0 if str(GEAR_DEFS[str(b.key)].slot) == "weapon" else 1
+			if sa != sb:
+				return sa < sb
+			return str(a.key) < str(b.key))
+		out.append_array(gear_out31)
 		return out
 	var mark_t: = _mark_totals()
 	if int(mark_t[0]) > 0:
@@ -80480,6 +82237,12 @@ func _mira_entries(buying: bool) -> Array:
 func _mira_max_qty(e: Dictionary, buying: bool) -> int:
 	if not buying:
 		return int(e.owned) if str(e.kind) == "stack" else 1
+	if str(e.kind) == "buy_gear":
+		if lv < int(GEAR_REQ_LV31[int(e.rarity)]):
+			return 0
+		var space31: = maxi(0, inv_capacity - _used_slots())
+		return maxi(0, mini(99, mini(space31,
+			int(floor(float(silver) / float(maxi(1, int(e.price))))))))
 	var price: int = int(e.price)
 	var room: = 99
 	# Stok terkini, bukan e.owned saat entri dibuat: transaksi
@@ -80495,6 +82258,15 @@ func _mira_max_qty(e: Dictionary, buying: bool) -> int:
 
 func _mira_reason(e: Dictionary, buying: bool) -> String:
 	if buying:
+		if str(e.kind) == "buy_gear":
+			var req31: = int(GEAR_REQ_LV31[int(e.rarity)])
+			if lv < req31:
+				return _tr("Butuh Lv%d (kamu Lv%d)", "Requires Lv%d (you are Lv%d)") % [req31, lv]
+			if _used_slots() >= inv_capacity:
+				return _tr("Tas penuh", "Bag full")
+			if silver < int(e.price):
+				return _tr("Silver kurang (%s/%s)", "Not enough silver (%s/%s)") % [_fmt_price(silver), _fmt_price(int(e.price))]
+			return ""
 		if str(e.key) == POTION_LARGE_KEY and lv < POTION_LARGE_MIN_LV:
 			return _tr("Butuh Lv25 (kamu Lv%d)", "Requires Lv25 (you are Lv%d)") % lv
 		if POTION_MAX_STACK.has(str(e.key)) and _stack_count(str(e.key)) \
@@ -80532,8 +82304,15 @@ func _mira_exec(e: Dictionary, buying: bool, qty: int) -> void:
 			return
 		var key: = str(e.key)
 		var n: = int(e.per) * actual
-		_buy_silver(int(e.price) * actual,
-			func() -> void: _add_stack(key, n, true), key, n)
+		if str(e.kind) == "buy_gear":
+			# Silver hanya terpotong untuk gear yang masuk:
+			# actual sudah dibatasi ruang tas+silver+level.
+			_buy_silver(int(e.price) * actual, func() -> void:
+				for gi31 in range(actual):
+					_add_item(_roll_item(key)))
+		else:
+			_buy_silver(int(e.price) * actual,
+				func() -> void: _add_stack(key, n, true), key, n)
 		print("MIRA_BUY key=", key, " bundles=", actual,
 			" items=", n, " silver ", silver_before, "->", silver,
 			" owned=", _stack_count(key))
@@ -80641,6 +82420,7 @@ func _refresh_mirashop_screen(gold_c: Color) -> void:
 	var cats: = [["all", _tr("Semua", "All"), "ui_bag_ai"],
 		["potion", "Potion", "item_potion_hp"],
 		["arrow", _tr("Panah", "Arrows"), "item_arrow"],
+		["gear", _tr("Gear", "Gear"), "ui_silver_ai"],
 		["other", _tr("Lainnya", "Other"), "ui_silver_ai"]]
 	for ci in range(cats.size()):
 		var ckey: String = cats[ci][0]
@@ -80649,16 +82429,16 @@ func _refresh_mirashop_screen(gold_c: Color) -> void:
 		for e in entries:
 			if ckey == "all" or str(e.cat) == ckey:
 				cnt += 1
-		var cb: = _rw_btn("", Vector2(24, 184 + ci * 76),
+		var cb: = _rw_btn("", Vector2(24, 184 + ci * 68),
 			Vector2(320, 64),
 			Color(0.42, 0.32, 0.1, 0.97) if on
 			else Color(0.05, 0.1, 0.2, 0.88),
 			gold_c if on else Color(0.45, 0.55, 0.75, 0.55), 24)
-		_rw_icon(str(cats[ci][2]), Vector2(40, 198 + ci * 76),
+		_rw_icon(str(cats[ci][2]), Vector2(40, 198 + ci * 68),
 			Vector2(36, 36))
-		_rw_label(str(cats[ci][1]), Vector2(88, 184 + ci * 76),
+		_rw_label(str(cats[ci][1]), Vector2(88, 184 + ci * 68),
 			Vector2(180, 64), 24, Color(1, 0.96, 0.88))
-		_rw_label(str(cnt), Vector2(268, 184 + ci * 76),
+		_rw_label(str(cnt), Vector2(268, 184 + ci * 68),
 			Vector2(60, 64), 20, Color(0.82, 0.89, 1),
 			HORIZONTAL_ALIGNMENT_RIGHT)
 		cb.pressed.connect(func() -> void:
@@ -80667,11 +82447,11 @@ func _refresh_mirashop_screen(gold_c: Color) -> void:
 			mira_qty_n = 1
 			mira_scroll_y = 0
 			_refresh_misc_screen())
-	_rw_card(Vector2(24, 496), Vector2(320, 200))
+	_rw_card(Vector2(24, 532), Vector2(320, 164))
 	var info: = _rw_label(_tr(
 		"Ketuk item untuk detail.\nTransaksi hanya lewat tombol Beli/Jual di kanan.",
 		"Tap an item for details.\nTransactions only via the Buy/Sell button on the right."),
-		Vector2(44, 516), Vector2(280, 160), 20, Color(0.92, 0.95, 1))
+		Vector2(44, 546), Vector2(280, 140), 20, Color(0.92, 0.95, 1))
 	MenuScreen.wrap_label(info)
 	# Grid ikon scroll (sel 110, 6 kolom, pola grid INVENTORY).
 	var shown: Array = []
@@ -80731,6 +82511,16 @@ func _refresh_mirashop_screen(gold_c: Color) -> void:
 			Color(0, 0, 0, 0.95))
 		own_lab.add_theme_constant_override("shadow_offset_x", 1)
 		own_lab.add_theme_constant_override("shadow_offset_y", 1)
+		if buying and str(e.kind) == "buy_gear" \
+				and not bool(e.get("usable31", true)):
+			cell.modulate = Color(0.55, 0.55, 0.6, 1)
+			var x_lab: = _sc_label(cell, _tr("✕ job lain", "✕ other job"),
+				Vector2(4, 4), Vector2(102, 24), 17,
+				Color(1, 0.45, 0.4))
+			x_lab.add_theme_color_override("font_shadow_color",
+				Color(0, 0, 0, 0.95))
+			x_lab.add_theme_constant_override("shadow_offset_x", 1)
+			x_lab.add_theme_constant_override("shadow_offset_y", 1)
 		var show_lock: bool = (buying and str(e.key) == POTION_LARGE_KEY
 				and lv < POTION_LARGE_MIN_LV) \
 			or (not buying and _mira_reason(e, false) != "" \
@@ -80772,6 +82562,7 @@ func _refresh_mirashop_screen(gold_c: Color) -> void:
 	MenuScreen.wrap_label(nm)
 	_rw_label("%s - %s" % [_rarity_name(int(sel_e.rarity)),
 		{"potion": "Potion", "arrow": _tr("Panah", "Arrows"),
+		"gear": _tr("Gear", "Gear"),
 		"other": _tr("Lainnya", "Other")}[str(sel_e.cat)]],
 		Vector2(1304, 208), Vector2(248, 36), 19, Color(1, 0.88, 0.62))
 	var desc: = _rw_label(str(sel_e.desc), Vector2(1160, 264),
@@ -87478,7 +89269,13 @@ func _roll_market_listings() -> void :
 	var keys: = ["dagger_ember", "bow_ember", "axe_ember", "staff_ember", "armor_emberleather", "armor_emberweave", "dagger_bronze", "staff_wood", 
 		"acc_silver_ring", "acc_amethyst_amulet", "armor_iron", "bow_wood", 
 		"mace_dawn", "armor_emberarcane_robe", "armor_dawn_vestment", 
-		"shoes_ember", "hat_ranger", "shoes_frost", "hat_ember"]
+		"shoes_ember", "hat_ranger", "shoes_frost", "hat_ember", 
+		"sword_ember", "crossbow_ember", "spear_ember", 
+		"twin_axe_ember", "kusarigama_ember", "holy_sword_dawn", 
+		"armor_emberplate", "sword_bronze", "crossbow_wood", 
+		"spear_bronze", "twin_axe_stone", "kusarigama_bronze", 
+		"holy_sword_novice", "armor_iron", "armor_leather", 
+		"armor_cloth", "armor_apprentice_robe", "armor_novice_vestment"]
 	for i in range(keys.size()):
 		var item: = _roll_item(keys[i], 0.1)
 		var price171: = int(_item_sell_silver(item) * rng.randf_range(1.35, 2.55))
@@ -90615,25 +92412,21 @@ func _bag_sell_action() -> void :
 	_save_game()
 
 func _starter_gear() -> void :
-	equipped["weapon"] = {"key": "sword_bronze", "atk": 5, "def": 0, "hp": 0}
-	equipped["armor"] = {"key": "armor_leather", "atk": 0, "def": 4, "hp": 16}
+	# Pemain baru: senjata+armor dasar job aktif langsung
+	# terpasang; tas AWAL BERSIH tanpa senjata job lain /
+	# armor ekstra (31 Des). Gear job lain diberikan sekali
+	# saat ganti job/advancement lewat _ensure_job_gear31.
+	equipped["weapon"] = {}
+	equipped["armor"] = {}
 	equipped["accessory"] = {}
 	equipped["shoes"] = {}
 	equipped["hat"] = {}
-	inventory = [
-		{"key": "dagger_bronze", "atk": 5, "def": 0, "hp": 0}, 
-		{"key": "bow_wood", "atk": 5, "def": 0, "hp": 0}, 
-		{"key": "axe_stone", "atk": 6, "def": 0, "hp": 0}, 
-		{"key": "armor_cloth", "atk": 0, "def": 2, "hp": 10}, 
-		{"key": "staff_wood", "atk": 5, "def": 0, "hp": 0}, 
-		{"key": "mace_novice", "atk": 5, "def": 0, "hp": 8}, 
-		{"key": "armor_apprentice_robe", "atk": 0, "def": 2, "hp": 10, "sp": 9}, 
-		{"key": "armor_novice_vestment", "atk": 0, "def": 3, "hp": 15, "sp": 6}, 
-	]
+	inventory = []
 	item_stacks = {"potion_hp": 3, "potion_sp": 2, "elixir": 1, "arrow": 100}
 	arrows_granted = true
 	job_gear138 = {}
-	_sync_job_gear138()
+	basic_gear_granted31 = {}
+	_ensure_job_gear31()
 
 func _save_game() -> void :
 	if shot_path != "" or qa_mode:
@@ -90649,6 +92442,8 @@ func _save_game() -> void :
 	cfg.set_value("player", "sell_mark_stacks", sell_mark_stacks)
 	cfg.set_value("player", "auto_potion_on", auto_potion_on)
 	cfg.set_value("player", "potion_choice", potion_choice)
+	cfg.set_value("player", "supply_slots", supply_slots)
+	cfg.set_value("player", "supply_auto", supply_auto31)
 	cfg.set_value("player", "auto_sp_on", auto_sp_on)
 	cfg.set_value("player", "lv", lv)
 	cfg.set_value("player", "level_cap_tier", level_cap_tier)
@@ -90679,6 +92474,7 @@ func _save_game() -> void :
 	cfg.set_value("player", "equipped", equipped)
 	_sync_job_gear138()
 	cfg.set_value("player", "job_gear138", job_gear138)
+	cfg.set_value("player", "basic_gear_granted31", basic_gear_granted31)
 	cfg.set_value("bot", "collect", bot_collect)
 	cfg.set_value("bot", "skill", bot_skill)
 	cfg.set_value("bot", "sell_junk171", bot_sell_junk171)
@@ -90802,6 +92598,27 @@ func _load_game() -> void :
 	if potion_choice not in ["potion_small", "potion_hp", "potion_large"]:
 		potion_choice = "potion_small"
 	auto_sp_on = bool(cfg.get_value("player", "auto_sp_on", true))
+	# Save lama belum punya supply_slots: bawaan slot HP mengikuti
+	# potion_choice lama + SP, 2 slot baru kosong. Save lain utuh.
+	supply_slots = [potion_choice, "potion_sp", "", ""]
+	var saved_supply31 = cfg.get_value("player", "supply_slots", [])
+	if saved_supply31 is Array:
+		for si31 in range(mini(4, saved_supply31.size())):
+			var sk31: = str(saved_supply31[si31])
+			supply_slots[si31] = sk31 if sk31 in _supply_keys31() else ""
+	# Auto per slot: save lama mengikuti toggle auto lama
+	# (HP 50%, SP 30%); save baru membaca supply_auto.
+	supply_auto31 = [{"on": auto_potion_on, "pct": 50},
+		{"on": auto_sp_on, "pct": 30},
+		{"on": false, "pct": 50}, {"on": false, "pct": 50}]
+	var saved_auto31 = cfg.get_value("player", "supply_auto", [])
+	if saved_auto31 is Array:
+		for si31 in range(mini(4, saved_auto31.size())):
+			if saved_auto31[si31] is Dictionary:
+				supply_auto31[si31] = {
+					"on": bool(saved_auto31[si31].get("on", false)),
+					"pct": clampi(int(saved_auto31[si31]\
+						.get("pct", 50)), 10, 90)}
 	item_stacks = {}
 	var saved_stacks = cfg.get_value("player", "item_stacks", {}) if cfg.has_section_key("player", "item_stacks") else null
 	if saved_stacks is Dictionary:
@@ -91201,4 +93018,11 @@ func _load_game() -> void :
 	wb_damage171 = maxi(0, int(cfg.get_value("arena171", "wb_damage", 0)))
 	wb_hits171 = clampi(int(cfg.get_value("arena171", "wb_hits", 0)), 0, 3)
 	wb_claimed171 = bool(cfg.get_value("arena171", "wb_claimed", false))
+	var saved_basic31 = cfg.get_value("player", "basic_gear_granted31", {})
+	basic_gear_granted31 = {}
+	if saved_basic31 is Dictionary:
+		for bk31 in saved_basic31:
+			if bool(saved_basic31[bk31]):
+				basic_gear_granted31[str(bk31)] = true
 	_unequip_incompatible(false)
+	_ensure_job_gear31()

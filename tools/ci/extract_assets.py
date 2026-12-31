@@ -504,10 +504,10 @@ def apply_darkwraith_overrides(root, extract):
         print(f"darkwraith override applied: {name} "
               f"{os.path.getsize(src)} bytes")
 
-# Verdant tahap 1 (v3.24, 30 Des 2026): kolam hutan + 4 batu
+# Verdant (v3.24 kolam+batu; v3.25 kolam tertutup edit, 4 daun kering, sungai seamless):
 # pijakan upload manual ke assets_override/world/scenery/ nama
 # persis (daftar eksplisit 5) masuk ke assets/world/scenery/.
-VERDANT_SCENERY_OVERRIDES = ['verdant_forest_pond.png', 'verdant_stepping_stone_0.png', 'verdant_stepping_stone_1.png', 'verdant_stepping_stone_2.png', 'verdant_stepping_stone_3.png']
+VERDANT_SCENERY_OVERRIDES = ['verdant_forest_pond.png', 'verdant_stepping_stone_0.png', 'verdant_stepping_stone_1.png', 'verdant_stepping_stone_2.png', 'verdant_stepping_stone_3.png', 'verdant_dry_leaf_0.png', 'verdant_dry_leaf_1.png', 'verdant_dry_leaf_2.png', 'verdant_dry_leaf_3.png', 'river_water_seamless.png']
 
 def apply_verdant_scenery_overrides(root, extract):
     dst_dir = os.path.join(extract, "assets", "world", "scenery")

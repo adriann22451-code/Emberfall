@@ -115,3 +115,12 @@ Kolam hutan `verdant_forest_pond.png` dan 4 batu pijakan
 atas permintaan Zico, lalu dibersihkan lokal. Izin penggunaan
 komersial Muse Image belum terkonfirmasi; jangan klaim aset
 ini bebas hak komersial.
+
+## Aset Verdant v3.25 (31 Des 2026)
+
+Daun kering `verdant_dry_leaf_0..3.png` dibuat dengan Muse Image
+atas permintaan Zico, dibersihkan lokal. Kolam `verdant_forest_pond.png`
+diedit lokal (saluran ditutup tepi berlumput). Tekstur sungai
+`river_water_seamless.png` dibuat lokal dari aset sungai asli
+`river_water_lumi77.png` (blend wrap seamless). Izin penggunaan
+komersial Muse Image belum terkonfirmasi; jangan klaim bebas hak komersial.

@@ -53,8 +53,8 @@ const BRIDGES: = [
 ]
 
 # Penyeberangan batu pijakan sementara (prosedural di main.gd,
-# margin collision 28, lebih sempit dari jembatan 56).
-const STEPPING_STONES: = [Vector2(1856, 1478), Vector2(2192, 1478)]
+# margin batu elips, jembatan 36).
+const STEPPING_STONES: = [Vector2(1856, 1380), Vector2(2192, 1380)]
 const CROSSING_MARGINS: = [56.0, 56.0, 28.0]
 
 # Tahap 1 (30 Des 2026): cerminan MAP_LAYOUTS[0] di main.gd.
@@ -67,10 +67,8 @@ const RIVER_POINTS: = [
 ]
 const POND_CENTER: = Vector2(1680, 1580)
 const POND_RADII: = Vector2(148, 102)
-const POND_CHANNEL_POINTS: = [
-	Vector2(1800, 1586), Vector2(1862, 1592), Vector2(1918, 1614), Vector2(1952, 1642), Vector2(1978, 1670), 
-]
-const POND_CHANNEL_HALF: = 26.0
+# Kolam tertutup (31 Des): saluran ke sungai dihapus, tepi
+# berlumput aset kolam menutup mulutnya, jarak rumput ke sungai.
 const PATH_POINTS: = [
 	[Vector2(1464, 750), Vector2(1580, 728), Vector2(1720, 742), Vector2(1856, 750)], 
 	[Vector2(2192, 750), Vector2(2420, 720), Vector2(2680, 742), Vector2(2960, 718), Vector2(3260, 744), Vector2(3560, 728), Vector2(3816, 750)], 
